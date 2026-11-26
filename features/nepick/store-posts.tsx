@@ -7,6 +7,7 @@ import { deleteNepickPost, fetchNepickStorePosts, NepickApiError } from "./api";
 import CommentInput from "./comment-input";
 import DeletePostConfirm from "./delete-post-confirm";
 import PostItem from "./post-item";
+import ReportDialog from "./report-dialog";
 import type { NepickCardActions } from "./types";
 
 interface StorePostsProps {
@@ -36,6 +37,21 @@ function DeletePostButton({ post, disabled, onSelect }: DeletePostButtonProps) {
   );
 }
 
+interface ReportPostButtonProps {
+  post: NepickPostItem;
+  onSelect: (post: NepickPostItem) => void;
+}
+
+/** 남의 글 옆의 신고 버튼. 누르면 신고 확인창을 띄운다 (비로그인이면 로그인 안내) */
+function ReportPostButton({ post, onSelect }: ReportPostButtonProps) {
+  const handleClick = useCallback(() => onSelect(post), [onSelect, post]);
+  return (
+    <button type="button" onClick={handleClick} className={TEXT_BUTTON}>
+      신고
+    </button>
+  );
+}
+
 /**
  * 가게 카드의 글 영역. 접혀 있으면 앞의 글 2개, 펼치면 글 전체와 댓글 입력칸을 보여 준다.
  * 새 댓글은 맨 뒤에 붙으므로 쓰고 나면 펼친 상태로 다시 불러온다.
@@ -49,6 +65,12 @@ export default function StorePosts({ slug, store, previewPosts, actions }: Store
   const [deleteTarget, setDeleteTarget] = useState<NepickPostItem | null>(null);
   // 접으면 올려서, 접기 전에 보낸 전체 글 요청의 응답을 버린다
   const loadIdRef = useRef(0);
+  // 신고 확인창을 띄운 글
+  const [reportTarget, setReportTarget] = useState<NepickPostItem | null>(null);
+
+  const handleReportSelect = useCallback((post: NepickPostItem) => {
+    if (actions.ensureLogin()) setReportTarget(post);
+  }, [actions]);
 
   const loadAll = useCallback(async () => {
     const loadId = ++loadIdRef.current;
@@ -124,8 +146,10 @@ export default function StorePosts({ slug, store, previewPosts, actions }: Store
             <PostItem
               key={post.post_id}
               post={post}
-              action={post.is_mine && (
+              action={post.is_mine ? (
                 <DeletePostButton post={post} disabled={deletingId === post.post_id} onSelect={setDeleteTarget} />
+              ) : (
+                <ReportPostButton post={post} onSelect={handleReportSelect} />
               )}
             />
           ))}
@@ -158,6 +182,17 @@ export default function StorePosts({ slug, store, previewPosts, actions }: Store
         >
           {isLoading ? "불러오는 중…" : openLabel}
         </button>
+      )}
+
+      {reportTarget && (
+        <ReportDialog
+          post={reportTarget}
+          onClose={() => setReportTarget(null)}
+          onDone={(message) => {
+            setReportTarget(null);
+            actions.notify(message);
+          }}
+        />
       )}
     </div>
   );
