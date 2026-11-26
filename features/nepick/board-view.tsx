@@ -1,23 +1,34 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Header from "@/components/layout/Header";
-import type { NepickPostItem } from "@/types/database";
-import { fetchNepickBoard } from "./api";
+import Button from "@/components/ui/Button";
+import Toast from "@/components/ui/Toast";
+import { openLoginPrompt } from "@/features/auth/login-prompt-events";
+import { useToast } from "@/hooks/use-toast";
+import type { NepickBoardStoreItem, NepickPickResult, NepickPostItem } from "@/types/database";
+import { fetchNepickBoard, NepickApiError, unpickNepickStore } from "./api";
 import BoardStoreCard from "./board-store-card";
 import LoadState from "./load-state";
+import PickSheet from "./pick-sheet";
 import { useNepickResource } from "./use-nepick-resource";
 
 interface BoardViewProps {
   slug: string;
 }
 
+/** 추천하기 시트 상태. null이면 닫힘, storeId는 카드에서 열었을 때 미리 고를 가게 */
+type SheetState = { initialStoreId: number | null } | null;
+
 /** 게시판 페이지. 글 읽기부터 추천까지 모두 이 한 페이지에서 한다 */
 export default function BoardView({ slug }: BoardViewProps) {
   const router = useRouter();
   const load = useCallback(() => fetchNepickBoard(slug), [slug]);
   const { data, error, reload } = useNepickResource(load);
+  const { toast, showToast } = useToast(2600);
+  const [sheet, setSheet] = useState<SheetState>(null);
+  const [withdrawingId, setWithdrawingId] = useState<number | null>(null);
 
   const postsByStore = useMemo(() => {
     const grouped = new Map<number, NepickPostItem[]>();
@@ -31,6 +42,46 @@ export default function BoardView({ slug }: BoardViewProps) {
 
   const foodName = data?.board.food_name;
   const myPick = data?.stores.find((store) => store.is_my_pick);
+  const isAuthenticated = data?.isAuthenticated ?? false;
+
+  /** 쓰기 동작은 로그인한 사람만. 비로그인이면 로그인 뒤 이 게시판으로 돌아온다 */
+  const openSheet = useCallback((initialStoreId: number | null) => {
+    if (!isAuthenticated) {
+      openLoginPrompt(`/nepick/${slug}`);
+      return;
+    }
+    setSheet({ initialStoreId });
+  }, [isAuthenticated, slug]);
+
+  const handlePickStore = useCallback((store: NepickBoardStoreItem) => {
+    openSheet(store.store_id);
+  }, [openSheet]);
+
+  const handlePicked = useCallback((result: NepickPickResult) => {
+    setSheet(null);
+    const action = result.previous_board_store_id ? "추천 가게를 바꿨어요." : "추천했어요.";
+    showToast(result.record_created ? `${action} 내 기록에도 저장했어요.` : action);
+    void reload();
+  }, [reload, showToast]);
+
+  const handleWithdraw = useCallback(async (store: NepickBoardStoreItem) => {
+    setWithdrawingId(store.board_store_id);
+    try {
+      await unpickNepickStore(slug);
+      showToast("추천을 철회했어요. 쓴 글은 그대로 남아 있어요.");
+      await reload();
+    } catch (withdrawError) {
+      if (withdrawError instanceof NepickApiError && withdrawError.status === 401) {
+        openLoginPrompt(`/nepick/${slug}`);
+        return;
+      }
+      showToast(withdrawError instanceof NepickApiError ? withdrawError.message : "철회하지 못했어요. 다시 시도해 주세요.");
+    } finally {
+      setWithdrawingId(null);
+    }
+  }, [reload, showToast, slug]);
+
+  const pickButtonLabel = myPick ? "다른 가게로 바꾸기" : "+ 추천 가게 추가하기";
 
   return (
     <>
@@ -52,6 +103,12 @@ export default function BoardView({ slug }: BoardViewProps) {
                   내 추천 <strong className="font-bold">{myPick.name}</strong>
                 </p>
               )}
+              {/* 웹은 하단 고정 대신 내용 흐름 안에 둔다 */}
+              <div className="mt-4 hidden md:block">
+                <Button variant={myPick ? "secondary" : "primary"} size="md" onClick={() => openSheet(null)}>
+                  {pickButtonLabel}
+                </Button>
+              </div>
             </div>
 
             {data.stores.length === 0 ? (
@@ -67,6 +124,9 @@ export default function BoardView({ slug }: BoardViewProps) {
                       rank={index + 1}
                       store={store}
                       previewPosts={postsByStore.get(store.board_store_id) ?? []}
+                      onPick={handlePickStore}
+                      onWithdraw={(target) => void handleWithdraw(target)}
+                      isWithdrawing={withdrawingId === store.board_store_id}
                     />
                   </li>
                 ))}
@@ -75,6 +135,28 @@ export default function BoardView({ slug }: BoardViewProps) {
           </div>
         )}
       </div>
+
+      {/* 모바일은 하단 탭 바로 위에 고정 */}
+      {data && (
+        <div className="border-t border-divider bg-surface px-5 py-3 md:hidden">
+          <Button variant={myPick ? "secondary" : "primary"} fullWidth onClick={() => openSheet(null)}>
+            {pickButtonLabel}
+          </Button>
+        </div>
+      )}
+
+      {sheet && data && (
+        <PickSheet
+          slug={slug}
+          foodName={data.board.food_name}
+          stores={data.stores}
+          initialStoreId={sheet.initialStoreId}
+          onClose={() => setSheet(null)}
+          onPicked={handlePicked}
+        />
+      )}
+
+      <Toast message={toast.message} visible={toast.visible} />
     </>
   );
 }
