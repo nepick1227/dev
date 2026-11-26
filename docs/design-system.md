@@ -278,6 +278,7 @@ UI 작업 전 아래 순서로 판단한다.
 
 - 화면은 게시판 목록(`/nepick`)과 게시판(`/nepick/[slug]`) 두 개뿐이다. 가게별 페이지를 만들지 않고 게시판 한 페이지에서 모든 동작을 한다.
 - 모바일 목록은 white surface, 게시판은 `bg` 위 흰 카드다. 웹은 둘 다 `bg` 위 흰 카드이며 읽기 폭(720px)을 쓴다.
+- 게시판 목록 카드는 카드 전체에 음식 사진을 깔고(최소 높이 148px), 아래쪽을 검은 그라데이션으로 덮어 흰 글자를 올린다. 사진이 없으면 text-body → text-primary 그라데이션 배경이다. 사진 출처와 규칙은 `docs/nepick-board-photos.md`를 따른다.
 - 카드는 radius 18px, border, padding 16px다.
 - 순위 1~3은 primary, 이후는 text-tertiary다.
 - 네픽지수 배지는 1 이상이면 primary-soft, 0이면 neutral-soft다.
