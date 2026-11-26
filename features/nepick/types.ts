@@ -20,3 +20,13 @@ export interface NepickMyPost {
   board_store_id: number;
   body: string;
 }
+
+/** 게시판 화면이 가게 카드에 내려 주는 공통 동작 */
+export interface NepickCardActions {
+  /** 로그인했으면 true. 아니면 로그인 안내를 띄우고 false (로그인 뒤 이 게시판으로 돌아온다) */
+  ensureLogin: () => boolean;
+  /** 게시판(순위, 추천 수, 미리보기 글)을 다시 불러온다 */
+  refresh: () => Promise<void>;
+  /** 토스트 안내 */
+  notify: (message: string) => void;
+}

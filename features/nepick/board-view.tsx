@@ -12,6 +12,7 @@ import { fetchNepickBoard, NepickApiError, unpickNepickStore } from "./api";
 import BoardStoreCard from "./board-store-card";
 import LoadState from "./load-state";
 import PickSheet from "./pick-sheet";
+import type { NepickCardActions } from "./types";
 import WithdrawConfirm from "./withdraw-confirm";
 import { useNepickResource } from "./use-nepick-resource";
 
@@ -48,13 +49,23 @@ export default function BoardView({ slug }: BoardViewProps) {
   const isAuthenticated = data?.isAuthenticated ?? false;
 
   /** 쓰기 동작은 로그인한 사람만. 비로그인이면 로그인 뒤 이 게시판으로 돌아온다 */
-  const openSheet = useCallback((initialStoreId: number | null) => {
-    if (!isAuthenticated) {
-      openLoginPrompt(`/nepick/${slug}`);
-      return;
-    }
-    setSheet({ initialStoreId });
+  const ensureLogin = useCallback(() => {
+    if (isAuthenticated) return true;
+    openLoginPrompt(`/nepick/${slug}`);
+    return false;
   }, [isAuthenticated, slug]);
+
+  /** 가게 카드 안의 추천/비추천, 댓글, 삭제가 함께 쓰는 동작 */
+  const cardActions = useMemo<NepickCardActions>(() => ({
+    ensureLogin,
+    refresh: reload,
+    notify: showToast,
+  }), [ensureLogin, reload, showToast]);
+
+  const openSheet = useCallback((initialStoreId: number | null) => {
+    if (!ensureLogin()) return;
+    setSheet({ initialStoreId });
+  }, [ensureLogin]);
 
   const handlePickStore = useCallback((store: NepickBoardStoreItem) => {
     openSheet(store.store_id);
@@ -130,6 +141,7 @@ export default function BoardView({ slug }: BoardViewProps) {
                       rank={index + 1}
                       store={store}
                       previewPosts={postsByStore.get(store.board_store_id) ?? []}
+                      actions={cardActions}
                       onPick={handlePickStore}
                       onWithdraw={setWithdrawTarget}
                       isWithdrawing={withdrawingId === store.board_store_id}

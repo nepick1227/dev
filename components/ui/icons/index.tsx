@@ -228,3 +228,29 @@ export function RestaurantIcon({ size = 20, color = "currentColor", className }:
     </svg>
   );
 }
+
+const THUMB_PATH = "M7 10V20H4V10H7ZM7 10L11 3C12.4 3 13.5 4.1 13.5 5.5V9H19C20.2 9 21.2 10.1 21 11.3L19.8 18.3C19.6 19.3 18.8 20 17.8 20H7";
+
+export function ThumbUpIcon({ size = 16, color = "currentColor", className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path d={THUMB_PATH} stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function ThumbDownIcon({ size = 16, color = "currentColor", className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path d={THUMB_PATH} transform="rotate(180 12 12)" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function SendIcon({ size = 18, color = "currentColor", className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path d="M4 12L20 4L14 20L11.5 13.5L4 12Z" stroke={color} strokeWidth="2" strokeLinejoin="round" />
+    </svg>
+  );
+}
