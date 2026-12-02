@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import type { ChangeEvent, FormEvent } from "react";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Modal from "@/components/ui/Modal";
@@ -41,7 +42,17 @@ export default function SuggestSheet({ onClose, onSent }: SuggestSheetProps) {
     }
   }, [onClose, onSent, trimmed]);
 
-  const handleClose = isSending ? () => {} : onClose;
+  const handleClose = useCallback(() => {
+    if (!isSending) onClose();
+  }, [isSending, onClose]);
+  const handleSubmitClick = useCallback(() => void submit(), [submit]);
+  const handleFormSubmit = useCallback((event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void submit();
+  }, [submit]);
+  const handleNameChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
+    setFoodName(event.target.value.slice(0, NEPICK_FOOD_NAME_MAX_LENGTH));
+  }, []);
 
   return (
     <Modal
@@ -55,7 +66,7 @@ export default function SuggestSheet({ onClose, onSent }: SuggestSheetProps) {
             <Button variant="secondary" className="flex-1" onClick={handleClose} disabled={isSending}>
               취소
             </Button>
-            <Button className="flex-2" onClick={() => void submit()} disabled={!trimmed} isLoading={isSending}>
+            <Button className="flex-2" onClick={handleSubmitClick} disabled={!trimmed} isLoading={isSending}>
               제안 보내기
             </Button>
           </div>
@@ -64,10 +75,7 @@ export default function SuggestSheet({ onClose, onSent }: SuggestSheetProps) {
     >
       <form
         className="flex flex-col gap-4"
-        onSubmit={(event) => {
-          event.preventDefault();
-          void submit();
-        }}
+        onSubmit={handleFormSubmit}
       >
         <p className="-mt-2 text-[13px] leading-normal text-text-secondary">
           게시판으로 만들었으면 하는 음식을 알려 주세요. 운영자만 볼 수 있어요.
@@ -78,7 +86,7 @@ export default function SuggestSheet({ onClose, onSent }: SuggestSheetProps) {
             id="nepick-suggest-name"
             placeholder="예: 칼국수"
             value={foodName}
-            onChange={(event) => setFoodName(event.target.value.slice(0, NEPICK_FOOD_NAME_MAX_LENGTH))}
+            onChange={handleNameChange}
             maxLength={NEPICK_FOOD_NAME_MAX_LENGTH}
             autoComplete="off"
           />

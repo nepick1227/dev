@@ -29,6 +29,13 @@ export default function BoardList() {
     setIsSuggesting(true);
   }, []);
 
+  const handleSuggestClick = useCallback(() => void openSuggest(), [openSuggest]);
+  const closeSuggest = useCallback(() => setIsSuggesting(false), []);
+  const handleSuggestSent = useCallback(() => {
+    setIsSuggesting(false);
+    showToast("제안을 보냈어요. 운영자가 검토할게요.");
+  }, [showToast]);
+
   if (!boards) {
     return <LoadState message={error?.message} onRetry={() => void reload()} />;
   }
@@ -51,7 +58,7 @@ export default function BoardList() {
 
       <button
         type="button"
-        onClick={() => void openSuggest()}
+        onClick={handleSuggestClick}
         className="mt-3 flex min-h-13 w-full items-center justify-center gap-2 rounded-[18px] border border-dashed border-text-muted bg-bg-soft text-[14px] font-bold text-text-body active:bg-bg"
       >
         <PlusIcon size={18} />
@@ -60,11 +67,8 @@ export default function BoardList() {
 
       {isSuggesting && (
         <SuggestSheet
-          onClose={() => setIsSuggesting(false)}
-          onSent={() => {
-            setIsSuggesting(false);
-            showToast("제안을 보냈어요. 운영자가 검토할게요.");
-          }}
+          onClose={closeSuggest}
+          onSent={handleSuggestSent}
         />
       )}
 

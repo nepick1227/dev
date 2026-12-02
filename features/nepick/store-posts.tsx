@@ -72,6 +72,17 @@ export default function StorePosts({ slug, store, previewPosts, actions }: Store
     if (actions.ensureLogin()) setReportTarget(post);
   }, [actions]);
 
+  const closeReport = useCallback(() => setReportTarget(null), []);
+  const handleReported = useCallback(() => {
+    setReportTarget(null);
+    actions.notify("신고가 접수됐어요. 운영자가 확인할게요.");
+  }, [actions]);
+  /** 이미 신고함 등은 안내 문구로, 로그인이 풀렸으면 로그인 안내로 (PR 4의 handleError와 같은 처리) */
+  const handleReportFailed = useCallback((error: unknown) => {
+    setReportTarget(null);
+    actions.handleError(error, "신고하지 못했어요. 다시 시도해 주세요.");
+  }, [actions]);
+
   const loadAll = useCallback(async () => {
     const loadId = ++loadIdRef.current;
     setIsLoading(true);
@@ -187,11 +198,9 @@ export default function StorePosts({ slug, store, previewPosts, actions }: Store
       {reportTarget && (
         <ReportDialog
           post={reportTarget}
-          onClose={() => setReportTarget(null)}
-          onDone={(message) => {
-            setReportTarget(null);
-            actions.notify(message);
-          }}
+          onClose={closeReport}
+          onReported={handleReported}
+          onFailed={handleReportFailed}
         />
       )}
     </div>
