@@ -78,6 +78,19 @@ export default function PickSheet({ slug, foodName, stores, myPosts, initialStor
     setError("");
     try {
       const storeId = await resolveStoreId(choice);
+      // 검색으로 고른 가게가 이미 게시판에 있고 예전에 쓴 글이 있으면, 그 글을 보여 준 뒤에만 고친다
+      if (choice.kind === "kakao") {
+        const boardStore = boardStores.find((store) => store.store_id === storeId);
+        const boardChoice = boardStore ? boardStoreToChoice(boardStore) : null;
+        const oldBody = findMyPost(myPosts, boardChoice);
+        if (boardChoice && oldBody !== null && oldBody !== trimmedReason) {
+          setChoice(boardChoice);
+          setReason(oldBody);
+          prefilledRef.current = oldBody;
+          setError("이 가게에 예전에 쓴 글이 있어서 불러왔어요. 고쳐서 다시 추천해 주세요.");
+          return;
+        }
+      }
       if (myPick && !allowSwitch && storeId !== myPick.store_id) {
         setStep("confirm");
         return;
@@ -100,7 +113,7 @@ export default function PickSheet({ slug, foodName, stores, myPosts, initialStor
     } finally {
       setIsSubmitting(false);
     }
-  }, [choice, trimmedReason, resolveStoreId, myPick, onPicked, slug, onClose]);
+  }, [choice, trimmedReason, resolveStoreId, boardStores, myPosts, myPick, onPicked, slug, onClose]);
 
   const handleClose = isSubmitting ? () => {} : onClose;
 

@@ -22,6 +22,11 @@ async function requestJson<T>(path: string, init?: RequestInit, fallbackError = 
     throw new NepickApiError("네트워크 연결을 확인하고 다시 시도해 주세요.", 0);
   }
 
+  // 로그인이 풀려 proxy가 로그인 페이지로 보낸 경우 (redirect: "manual"로 보낸 요청)
+  if (response.type === "opaqueredirect") {
+    throw new NepickApiError("로그인이 필요해요.", 401);
+  }
+
   const data = await response.json().catch(() => null) as (T & { error?: string; code?: string }) | null;
   if (!response.ok || !data) {
     throw new NepickApiError(data?.error ?? fallbackError, response.status, data?.code);
@@ -29,12 +34,16 @@ async function requestJson<T>(path: string, init?: RequestInit, fallbackError = 
   return data;
 }
 
-/** 쓰기 요청. 실패 문구는 저장 실패 기준으로 안내한다 */
+/**
+ * 쓰기 요청. 실패 문구는 저장 실패 기준으로 안내한다.
+ * 로그인 페이지로 리다이렉트되면 따라가지 않고 401로 처리한다 (/api/stores/resolve는 proxy가 리다이렉트한다)
+ */
 function sendJson<T>(path: string, method: "POST" | "DELETE", body?: unknown) {
   return requestJson<T>(
     path,
     {
       method,
+      redirect: "manual",
       headers: body === undefined ? undefined : { "Content-Type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
     },

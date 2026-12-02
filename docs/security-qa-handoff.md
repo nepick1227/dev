@@ -46,6 +46,7 @@
 - `20261118000000_monthly_menu_three_generations.sql`: 월간 메뉴판 한 달 생성 횟수 2회 → 3회 (CHECK 제약과 `claim_monthly_menu_generation` 교체). **이 PR을 운영에 배포하기 전에 적용**해야 3번째 생성이 막히지 않음
 - `20261125000000_nepick_boards.sql`: 네 픽 게시판 테이블 7개, 집계 뷰 2개, 함수 13개. 모두 브라우저 접근 차단, `service_role`만 사용. 게시판 데이터는 들어 있지 않음
 - `20261125010000_nepick_review_fixes.sql`: 위 파일의 리뷰 반영(인덱스, 보이지 않는 문자 검사, 숨겨진 추천 다시 하기, 목록 조회 개선). 위 파일 다음에 적용
+- `20261202000000_nepick_pick_reuse_post.sql`, `20261202010000_nepick_pick_keep_record.sql`, `20261202020000_nepick_pick_edit_guard.sql`: 추천하기에서 같은 가게의 예전 글 다시 쓰기·고치기. 셋 다 `nepick_pick_store`를 다시 정의하므로 이 순서대로 모두 적용해야 최종 동작(작성 제한·신고된 글 보호 포함)이 됨
 
 ## 운영 DB 확인 SQL
 
