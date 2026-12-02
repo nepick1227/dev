@@ -20,7 +20,7 @@ export default function BoardListCard({ board, isAboveFold }: BoardListCardProps
   return (
     <Link
       href={`/nepick/${board.slug}`}
-      className="relative isolate flex min-h-[148px] flex-col justify-end gap-1.5 overflow-hidden rounded-[18px] bg-linear-to-br from-text-body to-text-primary p-4 text-white transition-transform active:scale-[0.99]"
+      className="group relative isolate flex min-h-[148px] flex-col justify-end gap-1.5 overflow-hidden rounded-[18px] bg-linear-to-br from-text-body to-text-primary p-4 text-white transition-transform active:scale-[0.99]"
     >
       {photo && (
         <Image
@@ -29,14 +29,14 @@ export default function BoardListCard({ board, isAboveFold }: BoardListCardProps
           fill
           sizes="(min-width: 768px) 720px, 100vw"
           priority={isAboveFold}
-          className="-z-10 object-cover"
+          className="-z-10 object-cover transition-[filter] duration-200 md:group-hover:brightness-110"
         />
       )}
       {/* 사진 위 글자가 읽히도록 아래쪽을 어둡게 */}
       <span aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-black/80 via-black/45 to-black/5" />
 
       <span className="flex items-center justify-between gap-2">
-        <span className="min-w-0 truncate text-[20px] font-[800] tracking-[-0.4px]">{board.food_name}</span>
+        <span className="min-w-0 truncate text-[20px] font-[800] tracking-[-0.5px]">{board.food_name}</span>
         {board.is_picked && <PickerBadge />}
       </span>
       <span className="text-[14px] leading-snug text-white/90">
