@@ -77,12 +77,17 @@ export function badRequest(error: string, code?: string) {
   return NextResponse.json({ error, code }, { status: 400 });
 }
 
+/** 금칙어가 들어간 글. 닉네임 검사(utils/validation.ts)와 같은 문구 */
+export function bannedWordFound() {
+  return badRequest("사용할 수 없는 단어가 포함되어 있어요.", "nepick_banned_word");
+}
+
 /** 네 픽 쓰기 함수가 내는 오류 이름 → 상태 코드와 안내 문구 */
 const WRITE_ERRORS: Record<NepickErrorCode, { status: number; message: string }> = {
   nepick_authentication_required: { status: 401, message: "로그인이 필요해요." },
   nepick_profile_inactive: { status: 403, message: "닉네임이 있는 계정만 네 픽에 글을 쓸 수 있어요." },
   nepick_invalid_text: { status: 400, message: "글은 1자 이상 200자 이하로 써 주세요." },
-  nepick_rate_limited: { status: 429, message: "글을 너무 빨리 쓰고 있어요. 잠시 후 다시 써 주세요." },
+  nepick_rate_limited: { status: 429, message: "잠시 후 다시 써 주세요." },
   nepick_board_not_found: { status: 404, message: "게시판을 찾을 수 없어요." },
   nepick_store_not_found: { status: 404, message: "가게를 찾을 수 없어요." },
   nepick_store_hidden: { status: 403, message: "운영자가 숨긴 가게라 추천할 수 없어요." },

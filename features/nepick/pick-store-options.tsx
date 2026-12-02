@@ -68,7 +68,7 @@ export default function PickStoreOptions({ boardStores, choice, onChoose, onClea
                 <button
                   type="button"
                   onClick={() => onChoose(boardStoreToChoice(store))}
-                  className="flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors active:bg-bg"
+                  className="flex w-full items-start gap-3 px-4 py-3.5 text-left transition-all active:scale-[0.97] active:bg-bg"
                 >
                   <MapPinIcon size={16} color="var(--color-primary)" className="mt-0.5 shrink-0" />
                   <div className="flex flex-col gap-0.5 overflow-hidden">

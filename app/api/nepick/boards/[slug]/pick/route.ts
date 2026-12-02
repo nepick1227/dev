@@ -5,6 +5,7 @@ import { containsBannedPostWord } from "@/utils/banned-words";
 import type { NepickPickResult } from "@/types/database";
 import {
   badRequest,
+  bannedWordFound,
   boardNotFound,
   createNepickClient,
   findActiveBoard,
@@ -49,7 +50,7 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
     return badRequest(`추천하는 이유를 1자 이상 ${NEPICK_POST_MAX_LENGTH}자 이하로 써 주세요.`);
   }
   if (containsBannedPostWord(reason)) {
-    return badRequest("쓸 수 없는 표현이 들어 있어요. 고쳐서 다시 써 주세요.", "nepick_banned_word");
+    return bannedWordFound();
   }
 
   try {

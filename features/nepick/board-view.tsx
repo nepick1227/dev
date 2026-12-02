@@ -27,7 +27,7 @@ export default function BoardView({ slug }: BoardViewProps) {
   const router = useRouter();
   const load = useCallback(() => fetchNepickBoard(slug), [slug]);
   const { data, error, reload } = useNepickResource(load);
-  const { toast, showToast } = useToast(2600);
+  const { toast, showToast } = useToast();
   const [sheet, setSheet] = useState<SheetState>(null);
   const [withdrawingId, setWithdrawingId] = useState<number | null>(null);
   // 철회 확인창을 띄운 가게
