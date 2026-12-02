@@ -16,7 +16,7 @@ import { useNepickResource } from "./use-nepick-resource";
 
 export default function BoardList() {
   const { data: boards, error, reload } = useNepickResource(fetchNepickBoards);
-  const { toast, showToast } = useToast(2600);
+  const { toast, showToast } = useToast();
   const [isSuggesting, setIsSuggesting] = useState(false);
 
   /** 음식 제안은 로그인한 사람만. 화면만 가르는 확인이고, 서버가 다시 확인한다 */

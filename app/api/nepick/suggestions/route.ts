@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { NEPICK_FOOD_NAME_MAX_LENGTH } from "@/lib/nepick";
 import { checkRateLimit, readJsonBody } from "@/lib/security/http";
 import { containsBannedPostWord } from "@/utils/banned-words";
-import { badRequest, createNepickClient, getViewerId, loginRequired, writeFailed } from "../_lib/server";
+import { badRequest, bannedWordFound, createNepickClient, getViewerId, loginRequired, writeFailed } from "../_lib/server";
 
 interface SuggestionBody {
   foodName?: unknown;
@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
     return badRequest(`음식 이름은 1자 이상 ${NEPICK_FOOD_NAME_MAX_LENGTH}자 이하로 써 주세요.`);
   }
   if (containsBannedPostWord(foodName)) {
-    return badRequest("쓸 수 없는 표현이 들어 있어요. 고쳐서 다시 써 주세요.", "nepick_banned_word");
+    return bannedWordFound();
   }
 
   try {
