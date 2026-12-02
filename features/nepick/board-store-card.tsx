@@ -65,7 +65,7 @@ export default function BoardStoreCard({
       </div>
 
       <div className="flex items-center gap-1.5">
-        {!store.is_my_pick && <StoreVoteButtons slug={slug} store={store} actions={actions} />}
+        <StoreVoteButtons slug={slug} store={store} actions={actions} />
         <span className="flex-1" />
         {store.is_my_pick ? (
           <Button variant="secondary" size="sm" onClick={() => onWithdraw(store)} isLoading={isWithdrawing}>

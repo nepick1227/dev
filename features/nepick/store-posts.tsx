@@ -5,6 +5,7 @@ import { NEPICK_PREVIEW_POST_COUNT } from "@/lib/nepick";
 import type { NepickBoardStoreItem, NepickPostItem } from "@/types/database";
 import { deleteNepickPost, fetchNepickStorePosts, NepickApiError } from "./api";
 import CommentInput from "./comment-input";
+import DeletePostConfirm from "./delete-post-confirm";
 import PostItem from "./post-item";
 import type { NepickCardActions } from "./types";
 
@@ -27,6 +28,8 @@ export default function StorePosts({ slug, store, previewPosts, actions }: Store
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  // 삭제 확인창을 띄운 글
+  const [deleteTarget, setDeleteTarget] = useState<NepickPostItem | null>(null);
 
   const loadAll = useCallback(async () => {
     setIsLoading(true);
@@ -49,9 +52,11 @@ export default function StorePosts({ slug, store, previewPosts, actions }: Store
     setDeletingId(post.post_id);
     try {
       await deleteNepickPost(post.post_id);
+      setDeleteTarget(null);
       actions.notify("댓글을 삭제했어요.");
       await reloadAfterWrite();
     } catch (deleteError) {
+      setDeleteTarget(null);
       actions.notify(deleteError instanceof NepickApiError ? deleteError.message : "삭제하지 못했어요. 다시 시도해 주세요.");
     } finally {
       setDeletingId(null);
@@ -66,6 +71,14 @@ export default function StorePosts({ slug, store, previewPosts, actions }: Store
 
   return (
     <div className="flex flex-col">
+      {deleteTarget && (
+        <DeletePostConfirm
+          isSubmitting={deletingId === deleteTarget.post_id}
+          onCancel={() => setDeleteTarget(null)}
+          onConfirm={() => void handleDelete(deleteTarget)}
+        />
+      )}
+
       {posts.length > 0 && (
         <ul className="border-t border-divider">
           {posts.map((post) => (
@@ -75,7 +88,7 @@ export default function StorePosts({ slug, store, previewPosts, actions }: Store
               action={post.is_mine && (
                 <button
                   type="button"
-                  onClick={() => void handleDelete(post)}
+                  onClick={() => setDeleteTarget(post)}
                   disabled={deletingId === post.post_id}
                   className={TEXT_BUTTON}
                 >
