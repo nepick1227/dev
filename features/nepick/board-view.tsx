@@ -55,12 +55,22 @@ export default function BoardView({ slug }: BoardViewProps) {
     return false;
   }, [isAuthenticated, slug]);
 
+  /** 쓰기 실패: 로그인이 풀렸으면 로그인 안내, 아니면 토스트 */
+  const handleCardError = useCallback((cardError: unknown, fallback: string) => {
+    if (cardError instanceof NepickApiError && cardError.status === 401) {
+      openLoginPrompt(`/nepick/${slug}`);
+      return;
+    }
+    showToast(cardError instanceof NepickApiError ? cardError.message : fallback);
+  }, [showToast, slug]);
+
   /** 가게 카드 안의 추천/비추천, 댓글, 삭제가 함께 쓰는 동작 */
   const cardActions = useMemo<NepickCardActions>(() => ({
     ensureLogin,
     refresh: reload,
     notify: showToast,
-  }), [ensureLogin, reload, showToast]);
+    handleError: handleCardError,
+  }), [ensureLogin, handleCardError, reload, showToast]);
 
   const openSheet = useCallback((initialStoreId: number | null) => {
     if (!ensureLogin()) return;

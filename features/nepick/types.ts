@@ -29,4 +29,6 @@ export interface NepickCardActions {
   refresh: () => Promise<void>;
   /** 토스트 안내 */
   notify: (message: string) => void;
+  /** 쓰기 실패 처리. 로그인이 풀렸으면(401) 로그인 안내를 띄우고, 아니면 오류 문구(없으면 fallback)를 토스트로 */
+  handleError: (error: unknown, fallback: string) => void;
 }

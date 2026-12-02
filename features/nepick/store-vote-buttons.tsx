@@ -4,13 +4,20 @@ import { useCallback, useState } from "react";
 import { ThumbDownIcon, ThumbUpIcon } from "@/components/ui/icons";
 import { formatVoteCount } from "@/lib/nepick";
 import type { NepickBoardStoreItem } from "@/types/database";
-import { NepickApiError, voteNepickStore } from "./api";
+import { voteNepickStore } from "./api";
 import type { NepickCardActions } from "./types";
 
 interface StoreVoteButtonsProps {
   slug: string;
   store: NepickBoardStoreItem;
   actions: NepickCardActions;
+}
+
+interface SentVote {
+  /** 저장할 때 보고 있던 가게 데이터 */
+  base: NepickBoardStoreItem;
+  myVote: NepickBoardStoreItem["my_vote"];
+  upCount: number;
 }
 
 // 주소와 같은 13px 글자 버튼. 터치 영역은 40px를 유지하고, 글자 위치는 주소와 맞도록 좌우 여백만큼 당긴다
@@ -29,24 +36,34 @@ const DISABLED = "font-semibold text-disabled-text";
  */
 export default function StoreVoteButtons({ slug, store, actions }: StoreVoteButtonsProps) {
   const [isSending, setIsSending] = useState(false);
+  // 저장에 성공한 값. 게시판 새로고침이 실패해도 버튼이 예전 상태로 남지 않게 한다.
+  // 새로고침에 성공해 store가 바뀌면 base가 달라져 서버 값을 쓴다
+  const [sent, setSent] = useState<SentVote | null>(null);
   const isLocked = store.is_my_pick;
+  const current = sent && sent.base === store ? sent : { myVote: store.my_vote, upCount: store.up_count };
 
   const vote = useCallback(async (direction: 1 | -1) => {
     if (isLocked || !actions.ensureLogin()) return;
+    const nextVote = current.myVote === direction ? 0 : direction;
     setIsSending(true);
     try {
-      await voteNepickStore(slug, store.board_store_id, store.my_vote === direction ? 0 : direction);
+      await voteNepickStore(slug, store.board_store_id, nextVote);
+      const upCount = current.upCount - (current.myVote === 1 ? 1 : 0) + (nextVote === 1 ? 1 : 0);
+      setSent({ base: store, myVote: nextVote, upCount: Math.max(0, upCount) });
       await actions.refresh();
     } catch (error) {
-      actions.notify(error instanceof NepickApiError ? error.message : "반영하지 못했어요. 다시 시도해 주세요.");
+      actions.handleError(error, "반영하지 못했어요. 다시 시도해 주세요.");
     } finally {
       setIsSending(false);
     }
-  }, [actions, isLocked, slug, store.board_store_id, store.my_vote]);
+  }, [actions, current.myVote, current.upCount, isLocked, slug, store]);
+
+  const handleUp = useCallback(() => void vote(1), [vote]);
+  const handleDown = useCallback(() => void vote(-1), [vote]);
 
   // 내 추천 가게는 가볼래요가 눌린 것으로 보여 준다 (DB도 추천하기와 함께 추천(1)을 저장한다)
-  const isUp = isLocked || store.my_vote === 1;
-  const isDown = !isLocked && store.my_vote === -1;
+  const isUp = isLocked || current.myVote === 1;
+  const isDown = !isLocked && current.myVote === -1;
   const styleFor = (isOn: boolean, onStyle: string) => {
     if (isSending) return DISABLED;
     if (isOn) return `${onStyle} ${isLocked ? "" : PRESSABLE}`;
@@ -57,19 +74,19 @@ export default function StoreVoteButtons({ slug, store, actions }: StoreVoteButt
     <div className="flex items-center gap-3" title={isLocked ? "내가 추천한 가게예요" : undefined}>
       <button
         type="button"
-        onClick={() => void vote(1)}
+        onClick={handleUp}
         disabled={isSending || isLocked}
         aria-pressed={isUp}
-        aria-label={`가볼래요 ${store.up_count}`}
+        aria-label={`가볼래요 ${current.upCount}`}
         className={`${BASE} ${styleFor(isUp, UP_ON)}`}
       >
         <ThumbUpIcon size={15} />
-        가볼래요 {formatVoteCount(store.up_count)}
+        가볼래요 {formatVoteCount(current.upCount)}
       </button>
       <span aria-hidden="true" className="text-[13px] text-text-muted">·</span>
       <button
         type="button"
-        onClick={() => void vote(-1)}
+        onClick={handleDown}
         disabled={isSending || isLocked}
         aria-pressed={isDown}
         className={`${BASE} ${styleFor(isDown, DOWN_ON)}`}

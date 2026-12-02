@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import type { ChangeEvent, FormEvent } from "react";
 import { SendIcon } from "@/components/ui/icons";
 import { NEPICK_POST_MAX_LENGTH } from "@/lib/nepick";
 import type { NepickBoardStoreItem } from "@/types/database";
-import { addNepickPost, NepickApiError } from "./api";
+import { addNepickPost } from "./api";
 import type { NepickCardActions } from "./types";
 
 interface CommentInputProps {
@@ -34,25 +35,28 @@ export default function CommentInput({ slug, store, actions, onSent }: CommentIn
       setText("");
       await onSent();
     } catch (error) {
-      actions.notify(error instanceof NepickApiError ? error.message : "저장하지 못했어요. 다시 시도해 주세요.");
+      actions.handleError(error, "저장하지 못했어요. 다시 시도해 주세요.");
     } finally {
       setIsSending(false);
     }
   }, [actions, isSending, onSent, slug, store.board_store_id, trimmed]);
 
+  const handleSubmit = useCallback((event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void send();
+  }, [send]);
+
+  const handleChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
+    setText(event.target.value.slice(0, NEPICK_POST_MAX_LENGTH));
+  }, []);
+
   return (
-    <form
-      className="flex flex-col gap-1.5"
-      onSubmit={(event) => {
-        event.preventDefault();
-        void send();
-      }}
-    >
+    <form className="flex flex-col gap-1.5" onSubmit={handleSubmit}>
       <div className="flex items-center gap-2">
         <input
           type="text"
           value={text}
-          onChange={(event) => setText(event.target.value.slice(0, NEPICK_POST_MAX_LENGTH))}
+          onChange={handleChange}
           maxLength={NEPICK_POST_MAX_LENGTH}
           placeholder={`댓글을 남겨 보세요 (${NEPICK_POST_MAX_LENGTH}자)`}
           aria-label={`${store.name}에 댓글 입력`}
