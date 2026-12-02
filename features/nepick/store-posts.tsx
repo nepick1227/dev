@@ -17,7 +17,8 @@ interface StorePostsProps {
   actions: NepickCardActions;
 }
 
-const TEXT_BUTTON = "-mx-2 min-h-11 px-2 text-[12px] text-text-secondary disabled:text-disabled-text";
+// 글자 버튼은 누르면 글자색이 진해진다 (눌림 상태)
+const TEXT_BUTTON = "-mx-2 min-h-11 px-2 text-[12px] text-text-secondary active:text-text-primary disabled:text-disabled-text";
 
 /**
  * 가게 카드의 글 영역. 접혀 있으면 앞의 글 2개, 펼치면 글 전체와 댓글 입력칸을 보여 준다.
@@ -53,7 +54,7 @@ export default function StorePosts({ slug, store, previewPosts, actions }: Store
     try {
       await deleteNepickPost(post.post_id);
       setDeleteTarget(null);
-      actions.notify("댓글을 삭제했어요.");
+      actions.notify("댓글을 삭제했어요");
       await reloadAfterWrite();
     } catch (deleteError) {
       setDeleteTarget(null);
@@ -110,7 +111,7 @@ export default function StorePosts({ slug, store, previewPosts, actions }: Store
             type="button"
             onClick={() => setAllPosts(null)}
             aria-expanded="true"
-            className="-mb-3 min-h-11 text-left text-[13px] font-bold text-text-secondary"
+            className="-mb-3 min-h-11 text-left text-[13px] font-bold text-text-secondary active:text-text-primary"
           >
             접기
           </button>
@@ -121,7 +122,7 @@ export default function StorePosts({ slug, store, previewPosts, actions }: Store
           onClick={() => void loadAll()}
           disabled={isLoading}
           aria-expanded="false"
-          className={`-mb-3 min-h-11 text-left text-[13px] font-bold text-text-body disabled:text-disabled-text ${
+          className={`-mb-3 min-h-11 text-left text-[13px] font-bold text-text-body active:text-text-primary disabled:text-disabled-text ${
             posts.length > 0 ? "" : "border-t border-divider"
           }`}
         >

@@ -64,9 +64,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
 
   const boardStoreId = input?.boardStoreId;
   const body = typeof input?.body === "string" ? input.body.trim() : "";
-  if (!isPositiveId(boardStoreId)) return badRequest("잘못된 요청이에요.");
+  if (!isPositiveId(boardStoreId)) return badRequest("잘못된 요청이에요");
   if (body.length < 1 || body.length > NEPICK_POST_MAX_LENGTH) {
-    return badRequest(`댓글은 1자 이상 ${NEPICK_POST_MAX_LENGTH}자 이하로 써 주세요.`);
+    return badRequest(`댓글은 1자 이상 ${NEPICK_POST_MAX_LENGTH}자 이하로 써 주세요`);
   }
   if (containsBannedPostWord(body)) {
     return bannedWordFound();

@@ -32,7 +32,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
   const boardStoreId = body?.boardStoreId;
   const value = body?.value;
   if (!isPositiveId(boardStoreId) || (value !== 1 && value !== 0 && value !== -1)) {
-    return badRequest("잘못된 요청이에요.");
+    return badRequest("잘못된 요청이에요");
   }
 
   try {

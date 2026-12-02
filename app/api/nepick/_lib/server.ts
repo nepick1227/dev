@@ -143,5 +143,5 @@ export async function boardHasStore(client: NepickClient, boardId: number, board
 }
 
 export function storeNotFound() {
-  return NextResponse.json({ error: "가게를 찾을 수 없어요.", code: "nepick_store_not_found" }, { status: 404 });
+  return NextResponse.json({ error: "가게를 찾을 수 없어요", code: "nepick_store_not_found" }, { status: 404 });
 }

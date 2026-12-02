@@ -16,7 +16,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ p
   const { postId: rawPostId } = await params;
   const postId = Number(rawPostId);
   if (!/^\d{1,15}$/.test(rawPostId) || !Number.isSafeInteger(postId) || postId <= 0) {
-    return badRequest("잘못된 요청이에요.");
+    return badRequest("잘못된 요청이에요");
   }
 
   try {
