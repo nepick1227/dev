@@ -36,21 +36,21 @@ export default function ReportDialog({ post, onClose, onDone }: ReportDialogProp
     <Modal
       isOpen
       variant="dialog"
-      title="이 글을 신고할까요?"
+      title="이 글을 신고하시겠어요?"
       onClose={isSending ? () => {} : onClose}
       footer={
-        <div className="flex gap-2">
+        <div className="flex gap-2.5">
           <Button variant="secondary" fullWidth onClick={onClose} disabled={isSending}>
             취소
           </Button>
-          <Button fullWidth onClick={() => void submit()} isLoading={isSending}>
-            신고하기
+          <Button variant="danger" fullWidth onClick={() => void submit()} isLoading={isSending}>
+            신고
           </Button>
         </div>
       }
     >
       <div className="flex flex-col gap-4 text-left">
-        <p className="break-keep text-center text-[14px] leading-relaxed text-text-body">
+        <p className="break-keep text-center text-[14px] leading-relaxed text-text-secondary">
           운영자가 확인한 뒤 규칙에 맞지 않으면 숨겨요.
         </p>
         <Textarea

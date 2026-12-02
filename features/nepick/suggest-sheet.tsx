@@ -50,7 +50,7 @@ export default function SuggestSheet({ onClose, onSent }: SuggestSheetProps) {
       footer={
         <div className="flex flex-col gap-2">
           {error && <p className="text-[13px] text-primary" role="alert">{error}</p>}
-          <div className="flex gap-2">
+          <div className="flex gap-2.5">
             <Button variant="secondary" className="flex-1" onClick={handleClose} disabled={isSending}>
               취소
             </Button>
