@@ -1,12 +1,11 @@
 "use client";
 
-import { useCallback, useState } from "react";
 import Button from "@/components/ui/Button";
-import { NEPICK_PREVIEW_POST_COUNT } from "@/lib/nepick";
 import { formatStoreArea } from "@/utils/format";
 import type { NepickBoardStoreItem, NepickPostItem } from "@/types/database";
-import { fetchNepickStorePosts, NepickApiError } from "./api";
-import PostItem from "./post-item";
+import StorePosts from "./store-posts";
+import StoreVoteButtons from "./store-vote-buttons";
+import type { NepickCardActions } from "./types";
 
 interface BoardStoreCardProps {
   slug: string;
@@ -14,6 +13,7 @@ interface BoardStoreCardProps {
   store: NepickBoardStoreItem;
   /** 접었을 때 보여 주는 앞의 글 */
   previewPosts: NepickPostItem[];
+  actions: NepickCardActions;
   /** "내 한 곳으로": 이 가게를 골라 둔 추천하기 시트를 연다 */
   onPick: (store: NepickBoardStoreItem) => void;
   /** "추천 철회": 내 추천 가게에서만 보인다 */
@@ -22,34 +22,17 @@ interface BoardStoreCardProps {
   isWithdrawing: boolean;
 }
 
-/** 게시판 안 가게 한 곳. 카드를 펼치면 그 자리에서 글 전체를 보여 준다 */
+/** 게시판 안 가게 한 곳. 추천/비추천, 내 한 곳으로, 글 읽기와 댓글을 모두 카드 안에서 한다 */
 export default function BoardStoreCard({
   slug,
   rank,
   store,
   previewPosts,
+  actions,
   onPick,
   onWithdraw,
   isWithdrawing,
 }: BoardStoreCardProps) {
-  const [allPosts, setAllPosts] = useState<NepickPostItem[] | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState("");
-
-  const expand = useCallback(async () => {
-    setIsLoading(true);
-    setError("");
-    try {
-      setAllPosts(await fetchNepickStorePosts(slug, store.board_store_id));
-    } catch (loadError) {
-      setError(loadError instanceof NepickApiError ? loadError.message : "글을 불러오지 못했어요. 다시 시도해 주세요.");
-    } finally {
-      setIsLoading(false);
-    }
-  }, [slug, store.board_store_id]);
-
-  const isExpanded = allPosts !== null;
-  const posts = allPosts ?? previewPosts;
   const area = formatStoreArea(store.address);
 
   return (
@@ -68,59 +51,34 @@ export default function BoardStoreCard({
               </span>
             )}
           </div>
-          <p className="mt-[3px] text-[13px] text-text-secondary">
-            {area ? `${area} · 추천 ${store.up_count}` : `추천 ${store.up_count}`}
-          </p>
+          {area && <p className="mt-[3px] text-[13px] text-text-secondary">{area}</p>}
+          {/* 가볼래요 / 안 가볼래요: 주소와 같은 크기의 글자 버튼 */}
+          <div className="mt-0.5">
+            <StoreVoteButtons slug={slug} store={store} actions={actions} />
+          </div>
         </div>
-        <span
-          className={`shrink-0 rounded-full px-2.5 py-1 text-[12px] font-bold ${
-            store.nepick_index > 0 ? "bg-primary-soft text-primary" : "bg-rating-neutral-soft text-text-secondary"
-          }`}
-        >
-          네픽지수 {store.nepick_index}
-        </span>
+        {/* 네픽지수 뱃지 아래에 내 한 곳 버튼. 가볼래요/안 가볼래요와 떨어뜨려 헷갈리지 않게 한다 */}
+        <div className="flex shrink-0 flex-col items-end gap-2">
+          <span
+            className={`rounded-full px-2.5 py-1 text-[12px] font-bold ${
+              store.nepick_index > 0 ? "bg-primary-soft text-primary" : "bg-rating-neutral-soft text-text-secondary"
+            }`}
+          >
+            네픽지수 {store.nepick_index}
+          </span>
+          {store.is_my_pick ? (
+            <Button variant="secondary" size="sm" onClick={() => onWithdraw(store)} isLoading={isWithdrawing}>
+              추천 철회
+            </Button>
+          ) : (
+            <Button size="sm" onClick={() => onPick(store)}>
+              내 한 곳으로
+            </Button>
+          )}
+        </div>
       </div>
 
-      <div className="flex justify-end">
-        {store.is_my_pick ? (
-          <Button variant="secondary" size="sm" onClick={() => onWithdraw(store)} isLoading={isWithdrawing}>
-            추천 철회
-          </Button>
-        ) : (
-          <Button size="sm" onClick={() => onPick(store)}>
-            내 한 곳으로
-          </Button>
-        )}
-      </div>
-
-      {posts.length > 0 && (
-        <ul className="border-t border-divider">
-          {posts.map((post) => <PostItem key={post.post_id} post={post} />)}
-        </ul>
-      )}
-
-      {error && <p className="text-[13px] text-primary" role="alert">{error}</p>}
-
-      {isExpanded ? (
-        <button
-          type="button"
-          onClick={() => setAllPosts(null)}
-          aria-expanded="true"
-          className="-mb-3 -mt-3 min-h-11 text-left text-[13px] font-bold text-text-secondary"
-        >
-          접기
-        </button>
-      ) : store.post_count > NEPICK_PREVIEW_POST_COUNT && (
-        <button
-          type="button"
-          onClick={() => void expand()}
-          disabled={isLoading}
-          aria-expanded="false"
-          className="-mb-3 -mt-3 min-h-11 text-left text-[13px] font-bold text-text-body disabled:text-disabled-text"
-        >
-          {isLoading ? "불러오는 중…" : `댓글 ${store.post_count}개 모두 보기`}
-        </button>
-      )}
+      <StorePosts slug={slug} store={store} previewPosts={previewPosts} actions={actions} />
     </article>
   );
 }

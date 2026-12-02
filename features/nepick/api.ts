@@ -98,6 +98,30 @@ export async function unpickNepickStore(slug: string) {
   return withdrawn;
 }
 
+/** 일반 댓글 쓰기 */
+export async function addNepickPost(slug: string, boardStoreId: number, body: string) {
+  const { postId } = await sendJson<{ postId: number }>(
+    `/api/nepick/boards/${encodeURIComponent(slug)}/posts`,
+    "POST",
+    { boardStoreId, body }
+  );
+  return postId;
+}
+
+/** 본인 글 삭제 */
+export async function deleteNepickPost(postId: number) {
+  await sendJson<{ deleted: boolean }>(`/api/nepick/posts/${postId}`, "DELETE");
+}
+
+/** 추천(1) / 비추천(-1) / 취소(0) */
+export async function voteNepickStore(slug: string, boardStoreId: number, value: 1 | 0 | -1) {
+  await sendJson<{ value: number }>(
+    `/api/nepick/boards/${encodeURIComponent(slug)}/vote`,
+    "POST",
+    { boardStoreId, value }
+  );
+}
+
 interface KakaoPlaceInput {
   id: string;
   place_name: string;

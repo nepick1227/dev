@@ -123,3 +123,25 @@ export function writeFailed(scope: string, error: unknown) {
     { status: 500 }
   );
 }
+
+/** 요청 본문의 id 값 검사: 1 이상의 안전한 정수만 */
+export function isPositiveId(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value > 0;
+}
+
+/** 주소의 게시판에 올라온 가게인지 확인한다 (다른 게시판 가게에 쓰는 것을 막는다) */
+export async function boardHasStore(client: NepickClient, boardId: number, boardStoreId: number) {
+  const { data, error } = await client
+    .from("nepick_board_stores")
+    .select("id")
+    .eq("id", boardStoreId)
+    .eq("board_id", boardId)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data !== null;
+}
+
+export function storeNotFound() {
+  return NextResponse.json({ error: "가게를 찾을 수 없어요", code: "nepick_store_not_found" }, { status: 404 });
+}
