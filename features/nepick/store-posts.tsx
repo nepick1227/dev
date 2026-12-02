@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { NEPICK_PREVIEW_POST_COUNT } from "@/lib/nepick";
 import type { NepickBoardStoreItem, NepickPostItem } from "@/types/database";
 import { deleteNepickPost, fetchNepickStorePosts, NepickApiError } from "./api";
@@ -30,6 +30,7 @@ export default function StorePosts({ slug, store, previewPosts, actions }: Store
   const [deletingId, setDeletingId] = useState<number | null>(null);
   // 삭제 확인창을 띄운 글
   const [deleteTarget, setDeleteTarget] = useState<NepickPostItem | null>(null);
+  const listRef = useRef<HTMLUListElement>(null);
 
   const loadAll = useCallback(async () => {
     setIsLoading(true);
@@ -65,6 +66,12 @@ export default function StorePosts({ slug, store, previewPosts, actions }: Store
 
   const isExpanded = allPosts !== null;
   const posts = allPosts ?? previewPosts;
+
+  // 펼치거나 새 글을 쓴 뒤에는 목록 맨 아래(가장 최신 글)부터 보여 준다. 입력칸 바로 위에 최신 글이 오게
+  useEffect(() => {
+    const list = listRef.current;
+    if (list && allPosts) list.scrollTop = list.scrollHeight;
+  }, [allPosts]);
   const openLabel = store.post_count > NEPICK_PREVIEW_POST_COUNT
     ? `댓글 ${store.post_count}개 모두 보기 · 댓글 쓰기`
     : "댓글 쓰기";
@@ -80,7 +87,11 @@ export default function StorePosts({ slug, store, previewPosts, actions }: Store
       )}
 
       {posts.length > 0 && (
-        <ul className="border-t border-divider">
+        <ul
+          ref={listRef}
+          // 펼쳤을 때는 화면의 약 40%까지만 보이고 안에서 스크롤한다 (입력칸이 늘 목록 바로 아래에 보이게)
+          className={`border-t border-divider ${isExpanded ? "hide-scrollbar max-h-[40dvh] overflow-y-auto" : ""}`}
+        >
           {posts.map((post) => (
             <PostItem
               key={post.post_id}
