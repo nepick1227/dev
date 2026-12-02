@@ -20,7 +20,7 @@ export default function BoardListCard({ board, isAboveFold }: BoardListCardProps
   return (
     <Link
       href={`/nepick/${board.slug}`}
-      className="group relative isolate flex min-h-[148px] flex-col justify-end gap-1.5 overflow-hidden rounded-[18px] bg-linear-to-br from-text-body to-text-primary p-4 text-white transition-transform active:scale-[0.99]"
+      className="relative isolate flex min-h-[148px] flex-col justify-end gap-1.5 overflow-hidden rounded-[18px] bg-linear-to-br from-text-body to-text-primary p-4 text-white transition-[transform,filter] duration-200 active:scale-[0.99] md:hover:brightness-110"
     >
       {photo && (
         <Image
@@ -29,7 +29,7 @@ export default function BoardListCard({ board, isAboveFold }: BoardListCardProps
           fill
           sizes="(min-width: 768px) 720px, 100vw"
           priority={isAboveFold}
-          className="-z-10 object-cover transition-[filter] duration-200 md:group-hover:brightness-110"
+          className="-z-10 object-cover"
         />
       )}
       {/* 사진 위 글자가 읽히도록 아래쪽을 어둡게 */}

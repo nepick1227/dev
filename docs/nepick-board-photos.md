@@ -32,7 +32,15 @@
 
 ## 시작 게시판 10개 (운영자가 Supabase SQL Editor에서 실행)
 
-엠브레인 「2024 직장인 점심식사 및 구내식당 관련 인식조사」를 참고한 순서다. 이미 있는 주소는 이름과 순서만 맞춘다.
+엠브레인 「2024 직장인 점심식사 및 구내식당 관련 인식조사」를 참고한 순서다. 이미 있는 주소는 이름과 순서만 맞추고, 꺼 둔 게시판(`is_active = false`)은 다시 켜지 않는다.
+
+`food_name`도 중복이 안 되므로, 먼저 아래 쿼리로 같은 음식 이름이 다른 주소로 이미 있는지 확인한다. 결과가 나오면 그 행의 이름이나 주소를 먼저 정리한 뒤 실행한다. 그대로 실행하면 오류가 나서 10개 모두 들어가지 않는다.
+
+```sql
+SELECT slug, food_name FROM public.nepick_boards
+WHERE food_name IN ('제육볶음','김치찌개','돈가스','짜장면','햄버거','백반','짬뽕','김밥','떡볶이','순댓국')
+  AND slug NOT IN ('jeyuk-bokkeum','kimchi-jjigae','donkatsu','jjajangmyeon','hamburger','baekban','jjamppong','gimbap','tteokbokki','sundaeguk');
+```
 
 ```sql
 INSERT INTO public.nepick_boards (slug, food_name, sort_order) VALUES
@@ -48,8 +56,7 @@ INSERT INTO public.nepick_boards (slug, food_name, sort_order) VALUES
   ('sundaeguk',     '순댓국',  100)
 ON CONFLICT (slug) DO UPDATE
   SET food_name = EXCLUDED.food_name,
-      sort_order = EXCLUDED.sort_order,
-      is_active = true;
+      sort_order = EXCLUDED.sort_order;
 ```
 
 개발 DB의 시험용 게시판 `cheonggukjang`(청국장)은 위 목록에 없다. 운영 DB에는 넣지 않고, 개발 DB에서 내리려면 `is_active`를 끈다.
