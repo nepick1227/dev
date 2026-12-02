@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import Button from "@/components/ui/Button";
 import { NEPICK_PREVIEW_POST_COUNT } from "@/lib/nepick";
 import { formatStoreArea } from "@/utils/format";
 import type { NepickBoardStoreItem, NepickPostItem } from "@/types/database";
@@ -13,10 +14,24 @@ interface BoardStoreCardProps {
   store: NepickBoardStoreItem;
   /** 접었을 때 보여 주는 앞의 글 */
   previewPosts: NepickPostItem[];
+  /** "내 한 곳으로": 이 가게를 골라 둔 추천하기 시트를 연다 */
+  onPick: (store: NepickBoardStoreItem) => void;
+  /** "추천 철회": 내 추천 가게에서만 보인다 */
+  onWithdraw: (store: NepickBoardStoreItem) => void;
+  /** 철회 요청을 보내는 중이면 버튼을 막는다 */
+  isWithdrawing: boolean;
 }
 
 /** 게시판 안 가게 한 곳. 카드를 펼치면 그 자리에서 글 전체를 보여 준다 */
-export default function BoardStoreCard({ slug, rank, store, previewPosts }: BoardStoreCardProps) {
+export default function BoardStoreCard({
+  slug,
+  rank,
+  store,
+  previewPosts,
+  onPick,
+  onWithdraw,
+  isWithdrawing,
+}: BoardStoreCardProps) {
   const [allPosts, setAllPosts] = useState<NepickPostItem[] | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
@@ -64,6 +79,18 @@ export default function BoardStoreCard({ slug, rank, store, previewPosts }: Boar
         >
           네픽지수 {store.nepick_index}
         </span>
+      </div>
+
+      <div className="flex justify-end">
+        {store.is_my_pick ? (
+          <Button variant="secondary" size="sm" onClick={() => onWithdraw(store)} isLoading={isWithdrawing}>
+            추천 철회
+          </Button>
+        ) : (
+          <Button size="sm" onClick={() => onPick(store)}>
+            내 한 곳으로
+          </Button>
+        )}
       </div>
 
       {posts.length > 0 && (

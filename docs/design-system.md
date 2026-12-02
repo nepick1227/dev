@@ -145,7 +145,7 @@ UI 작업 전 아래 순서로 판단한다.
 | `Chip` | 높이 36px, pill, 1.5px border, 14px. 선택 상태는 primary 배경과 흰 글자 |
 | `Badge` | 추천은 primary-soft, 보통은 neutral-soft, 비추천은 orange 계열. compact는 11px, 기본은 12px |
 | `Modal` | z-index 100. 모바일 dim 0.4, 웹 dim 0.45. 중앙 dialog 최대 380px, radius 20px |
-| `Toast` | 화면 하단 중앙, 최대 폭 `100vw - 32px`, radius 14px, 14.5px semibold |
+| `Toast` | 화면 하단 중앙, 최대 폭 `100vw - 32px`, radius 14px, 14.5px semibold. 가장 아래 고정 UI보다 20px 위에 뜬다. 모바일에서 하단 탭 위에 고정 버튼 줄이 더 있으면 `position="above-action-bar"` |
 | `Header` | 모바일 56px 기본, 큰 제목 68px. 웹 콘텐츠 폭 최대 720px. 뒤로가기 아이콘 24px |
 | `FloatingRecordButton` | primary pill, `+ 기록`, 13px semibold, `px-4 py-2.5`, hover primary-dark |
 | `BottomSheet` | collapsed 88px, half 50%, full 100%, 상단 radius 26px, z-index 30 |
@@ -162,6 +162,8 @@ UI 작업 전 아래 순서로 판단한다.
 - 필수 표시는 레이블 뒤의 primary `*`만 사용한다. `*필수`로 쓰지 않는다.
 - 닉네임은 최대 12자, 한줄소개는 최대 100자, 코멘트는 최대 500자다.
 - 글자 수는 입력 박스 안이 아니라 바로 아래 우측에 표시한다.
+- 시트·확인창 안의 입력 항목 제목은 기록 추가 화면과 같은 14.5px bold다. 네 픽은 `features/nepick/section-label.tsx`를 쓴다.
+- 토스트와 안내 문구는 한 문장이면 마침표 없이(`댓글을 삭제했어요`), 두 문장이면 마침표를 찍는다(`저장에 실패했어요. 다시 시도해 주세요.`).
 - 이미지 업로드는 JPEG, PNG, WebP, HEIC, HEIF와 5MB 이하를 허용한다.
 - 모바일 CTA는 하단 고정, 웹 CTA는 카드 흐름 안에 배치하는 현재 `actionPlacement` 규칙을 따른다.
 
@@ -279,10 +281,19 @@ UI 작업 전 아래 순서로 판단한다.
 - 카드는 radius 18px, border, padding 16px다.
 - 순위 1~3은 primary, 이후는 text-tertiary다.
 - 네픽지수 배지는 1 이상이면 primary-soft, 0이면 neutral-soft다.
-- [추천완료] 딱지는 `picker-badge.tsx`만 사용한다.
+- [추천완료] 딱지는 `picker-badge.tsx`만 사용한다. `내 추천`과 같은 rounded-full, 11px bold, primary-soft다.
 - 카드에는 글 2개까지 보이고, 더 있으면 `댓글 N개 모두 보기`로 그 자리에서 펼친다.
 - 비추천 수는 어디에도 표시하지 않는다.
 - 탈퇴한 사람의 닉네임은 `탈퇴한 사용자`로 표시한다.
+- 글은 닉네임 옆에 12px text-tertiary로 날짜를 표시한다. 올해는 `12.02 (수)`, 다른 해는 `2025.12.02 (화)`다.
+- 게시판의 추천 CTA는 `+ 최고의 {음식} 추천하기`(primary), 이미 추천했으면 `다른 가게로 바꾸기`(secondary)다. 모바일은 하단 탭 바로 위에 고정하고, 웹은 질문 아래 내용 흐름 안에 둔다.
+- 가게 카드에는 `내 한 곳으로`(primary sm), 내 추천 가게에는 `추천 철회`(secondary sm)를 오른쪽에 둔다.
+- 추천하기는 하단 시트(`pick-sheet`)에서 가게를 고르고 이유(200자)를 쓴다. 섹션 제목은 기록 추가 화면과 같은 14.5px bold + primary `*`다. 설명 문구는 스크롤 영역 밖에 둔다.
+- 가게 선택은 기록 추가 화면과 같은 흐름이다. 고르기 전에는 게시판 가게 목록(검색 결과와 같은 모양)과 `StoreSearch`, 고른 뒤에는 선택한 가게 카드(bg 배경, 위치 아이콘, X로 다시 고르기)만 보인다.
+- 고른 가게에 내가 쓴 글이 있으면 이유 칸에 그 글을 미리 채운다. 그대로 보내면 그 글을 다시 쓰고, 고쳐서 보내면 그 글이 고쳐진다. 어느 쪽이든 글 날짜는 그날로 바뀐다.
+- 네 픽 확인창은 기존 확인창 규격을 따른다: 제목 `~하시겠어요?`, 14px text-secondary 설명 한 줄, 버튼 간격 10px, `취소` + 동작 이름. 되돌리기 어려운 동작(철회, 삭제, 신고)은 danger 버튼이다.
+- 이미 추천한 게시판에서 다른 가게를 고르면 `추천 가게를 바꾸시겠어요?`, 추천 철회는 `추천을 철회하시겠어요?` 확인을 받는다.
+- 쓰기 동작은 비로그인이면 로그인 프롬프트를 띄우고, 로그인 뒤 그 게시판으로 돌아온다.
 
 ## 12. 프로필과 하위 화면
 

@@ -109,3 +109,17 @@ export function containsBannedWord(nickname: string): boolean {
     normalized.includes(word.toLowerCase())
   );
 }
+
+/** 글에 쓰는 금칙어. 시스템 예약어는 사칭 방지용이라 뺀다 ("네픽지수", "운영자가 친절해요"는 쓸 수 있어야 한다) */
+const POST_BANNED_WORDS: string[] = [...PROFANITY, ...SEXUAL, ...HATE];
+
+/**
+ * 네 픽 글(추천 이유, 댓글)에 금칙어가 포함되어 있는지 검사
+ * - 대소문자 무시, 공백 제거 후 검사 (닉네임 검사와 같은 방식)
+ */
+export function containsBannedPostWord(text: string): boolean {
+  const normalized = text.toLowerCase().replace(/\s/g, "");
+  return POST_BANNED_WORDS.some((word) =>
+    normalized.includes(word.toLowerCase())
+  );
+}

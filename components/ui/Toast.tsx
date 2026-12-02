@@ -3,17 +3,27 @@
 interface ToastProps {
   message: string;
   visible: boolean;
+  /**
+   * 토스트는 가장 아래 고정 UI보다 20px 위에 뜬다.
+   * - default: 하단 탭이나 하단 고정 버튼 하나 위 (기존 모든 화면)
+   * - above-action-bar: 모바일에서 하단 탭 위에 고정 버튼 줄이 하나 더 있는 화면 (네 픽 게시판).
+   *   하단 탭 76px + 버튼 줄 77px + 20px. 웹(768px 이상)은 둘 다 없으므로 기본 위치와 같다.
+   */
+  position?: "default" | "above-action-bar";
 }
 
-export default function Toast({ message, visible }: ToastProps) {
+export default function Toast({ message, visible, position = "default" }: ToastProps) {
+  const isRaised = position === "above-action-bar";
+
   return (
     <div
       aria-live="polite"
       role="status"
       className={`pointer-events-none fixed left-1/2 z-50 max-w-[calc(100vw-2rem)] -translate-x-1/2 break-keep rounded-[14px] bg-text-primary px-[22px] py-[14px] text-center text-[14.5px] font-semibold text-white shadow-[0_10px_24px_rgba(0,0,0,0.2)] transition-all duration-300 ${
-        visible ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
-      }`}
-      style={{ bottom: "calc(6rem + env(safe-area-inset-bottom))" }}
+        isRaised
+          ? "bottom-[calc(173px+env(safe-area-inset-bottom))] md:bottom-[calc(6rem+env(safe-area-inset-bottom))]"
+          : "bottom-[calc(6rem+env(safe-area-inset-bottom))]"
+      } ${visible ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"}`}
     >
       {message}
     </div>

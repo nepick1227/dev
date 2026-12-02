@@ -12,4 +12,11 @@ export interface NepickBoardDetail {
   stores: NepickBoardStoreItem[];
   /** 가게마다 앞의 글 2개 */
   posts: NepickPostItem[];
+  /** 가게마다 내가 쓴 가장 최근 글. 다시 추천할 때 추천 이유로 다시 쓴다 (비로그인은 빈 목록) */
+  myPosts: NepickMyPost[];
+}
+
+export interface NepickMyPost {
+  board_store_id: number;
+  body: string;
 }
