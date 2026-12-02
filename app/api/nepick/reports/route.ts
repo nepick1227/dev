@@ -23,11 +23,11 @@ export async function POST(req: NextRequest) {
   if (bodyError) return bodyError;
 
   const postId = body?.postId;
-  if (body?.reason !== undefined && typeof body.reason !== "string") return badRequest("잘못된 요청이에요.");
+  if (body?.reason !== undefined && typeof body.reason !== "string") return badRequest("잘못된 요청이에요");
   const reason = typeof body?.reason === "string" ? body.reason.trim() : "";
-  if (!isPositiveId(postId)) return badRequest("잘못된 요청이에요.");
+  if (!isPositiveId(postId)) return badRequest("잘못된 요청이에요");
   if (reason.length > NEPICK_POST_MAX_LENGTH) {
-    return badRequest(`신고 이유는 ${NEPICK_POST_MAX_LENGTH}자 이하로 써 주세요.`);
+    return badRequest(`신고 이유는 ${NEPICK_POST_MAX_LENGTH}자 이하로 써 주세요`);
   }
 
   try {

@@ -7,6 +7,7 @@ import Modal from "@/components/ui/Modal";
 import { openLoginPrompt } from "@/features/auth/login-prompt-events";
 import { NEPICK_FOOD_NAME_MAX_LENGTH } from "@/lib/nepick";
 import { NepickApiError, suggestNepickFood } from "./api";
+import SectionLabel from "./section-label";
 
 interface SuggestSheetProps {
   onClose: () => void;
@@ -71,15 +72,17 @@ export default function SuggestSheet({ onClose, onSent }: SuggestSheetProps) {
         <p className="-mt-2 text-[13px] leading-normal text-text-secondary">
           게시판으로 만들었으면 하는 음식을 알려 주세요. 운영자만 볼 수 있어요.
         </p>
-        <Input
-          id="nepick-suggest-name"
-          label="음식 이름"
-          placeholder="예: 순대국"
-          value={foodName}
-          onChange={(event) => setFoodName(event.target.value.slice(0, NEPICK_FOOD_NAME_MAX_LENGTH))}
-          maxLength={NEPICK_FOOD_NAME_MAX_LENGTH}
-          autoComplete="off"
-        />
+        <div>
+          <SectionLabel htmlFor="nepick-suggest-name" required>음식 이름</SectionLabel>
+          <Input
+            id="nepick-suggest-name"
+            placeholder="예: 칼국수"
+            value={foodName}
+            onChange={(event) => setFoodName(event.target.value.slice(0, NEPICK_FOOD_NAME_MAX_LENGTH))}
+            maxLength={NEPICK_FOOD_NAME_MAX_LENGTH}
+            autoComplete="off"
+          />
+        </div>
       </form>
     </Modal>
   );

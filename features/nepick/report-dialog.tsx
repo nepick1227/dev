@@ -7,6 +7,7 @@ import Textarea from "@/components/ui/Textarea";
 import { NEPICK_POST_MAX_LENGTH } from "@/lib/nepick";
 import type { NepickPostItem } from "@/types/database";
 import { NepickApiError, reportNepickPost } from "./api";
+import SectionLabel from "./section-label";
 
 interface ReportDialogProps {
   post: NepickPostItem;
@@ -53,15 +54,18 @@ export default function ReportDialog({ post, onClose, onDone }: ReportDialogProp
         <p className="break-keep text-center text-[14px] leading-relaxed text-text-secondary">
           운영자가 확인한 뒤 규칙에 맞지 않으면 숨겨요.
         </p>
-        <Textarea
-          label="신고 이유 (선택)"
-          placeholder="어떤 점이 문제인지 알려 주세요"
-          rows={3}
-          value={reason}
-          onChange={(event) => setReason(event.target.value)}
-          maxLength={NEPICK_POST_MAX_LENGTH}
-          currentLength={reason.length}
-        />
+        <div>
+          <SectionLabel htmlFor="nepick-report-reason">신고 이유 (선택)</SectionLabel>
+          <Textarea
+            id="nepick-report-reason"
+            placeholder="어떤 점이 문제인지 알려 주세요"
+            rows={3}
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+            maxLength={NEPICK_POST_MAX_LENGTH}
+            currentLength={reason.length}
+          />
+        </div>
       </div>
     </Modal>
   );

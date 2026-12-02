@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
 
   const foodName = typeof body?.foodName === "string" ? body.foodName.trim() : "";
   if (foodName.length < 1 || foodName.length > NEPICK_FOOD_NAME_MAX_LENGTH) {
-    return badRequest(`음식 이름은 1자 이상 ${NEPICK_FOOD_NAME_MAX_LENGTH}자 이하로 써 주세요.`);
+    return badRequest(`음식 이름은 1자 이상 ${NEPICK_FOOD_NAME_MAX_LENGTH}자 이하로 써 주세요`);
   }
   if (containsBannedPostWord(foodName)) {
     return bannedWordFound();
