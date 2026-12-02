@@ -30,7 +30,8 @@ export default function StorePosts({ slug, store, previewPosts, actions }: Store
   const [deletingId, setDeletingId] = useState<number | null>(null);
   // 삭제 확인창을 띄운 글
   const [deleteTarget, setDeleteTarget] = useState<NepickPostItem | null>(null);
-  const listRef = useRef<HTMLUListElement>(null);
+  // 펼쳤을 때의 댓글 입력칸 영역 (페이지를 이 위치까지 내린다)
+  const composerRef = useRef<HTMLDivElement>(null);
 
   const loadAll = useCallback(async () => {
     setIsLoading(true);
@@ -67,11 +68,12 @@ export default function StorePosts({ slug, store, previewPosts, actions }: Store
   const isExpanded = allPosts !== null;
   const posts = allPosts ?? previewPosts;
 
-  // 펼치거나 새 글을 쓴 뒤에는 목록 맨 아래(가장 최신 글)부터 보여 준다. 입력칸 바로 위에 최신 글이 오게
+  // 펼치거나 새 글을 쓴 뒤에는 입력칸이 화면 아래(모바일은 하단 추천 버튼 바로 위)에 오도록 페이지를 내린다.
+  // 그러면 바로 위에 가장 최신 글이 보인다. 입력칸이 이미 화면 안에 있으면 움직이지 않는다
   useEffect(() => {
-    const list = listRef.current;
-    if (list && allPosts) list.scrollTop = list.scrollHeight;
+    if (allPosts) composerRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [allPosts]);
+
   const openLabel = store.post_count > NEPICK_PREVIEW_POST_COUNT
     ? `댓글 ${store.post_count}개 모두 보기 · 댓글 쓰기`
     : "댓글 쓰기";
@@ -87,11 +89,7 @@ export default function StorePosts({ slug, store, previewPosts, actions }: Store
       )}
 
       {posts.length > 0 && (
-        <ul
-          ref={listRef}
-          // 펼쳤을 때는 화면의 약 40%까지만 보이고 안에서 스크롤한다 (입력칸이 늘 목록 바로 아래에 보이게)
-          className={`border-t border-divider ${isExpanded ? "hide-scrollbar max-h-[40dvh] overflow-y-auto" : ""}`}
-        >
+        <ul className="border-t border-divider">
           {posts.map((post) => (
             <PostItem
               key={post.post_id}
@@ -114,7 +112,7 @@ export default function StorePosts({ slug, store, previewPosts, actions }: Store
       {error && <p className="pt-2 text-[13px] text-primary" role="alert">{error}</p>}
 
       {isExpanded ? (
-        <div className="flex flex-col gap-1 border-t border-divider pt-3">
+        <div ref={composerRef} className="flex scroll-mb-3 flex-col gap-1 border-t border-divider pt-3">
           <CommentInput slug={slug} store={store} actions={actions} onSent={reloadAfterWrite} />
           <button
             type="button"
