@@ -62,8 +62,9 @@ export default function BoardView({ slug }: BoardViewProps) {
 
   const handlePicked = useCallback((result: NepickPickResult) => {
     setSheet(null);
-    const action = result.previous_board_store_id ? "추천 가게를 바꿨어요." : "추천했어요.";
-    showToast(result.record_created ? `${action} 내 기록에도 저장했어요.` : action);
+    // 토스트 문장부호는 기존 화면과 같게: 한 문장이면 마침표 없이, 두 문장이면 마침표
+    const action = result.previous_board_store_id ? "추천 가게를 바꿨어요" : "추천했어요";
+    showToast(result.record_created ? `${action}. 내 기록에도 저장했어요.` : action);
     void reload();
   }, [reload, showToast]);
 

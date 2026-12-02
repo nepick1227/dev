@@ -9,6 +9,7 @@ import { NEPICK_POST_MAX_LENGTH } from "@/lib/nepick";
 import type { NepickBoardStoreItem, NepickPickResult } from "@/types/database";
 import { NepickApiError, pickNepickStore, resolveKakaoStore } from "./api";
 import PickStoreOptions, { boardStoreToChoice, type PickChoice } from "./pick-store-options";
+import SectionLabel from "./section-label";
 import SwitchConfirm from "./switch-confirm";
 import type { NepickMyPost } from "./types";
 
@@ -22,18 +23,6 @@ interface PickSheetProps {
   initialStoreId: number | null;
   onClose: () => void;
   onPicked: (result: NepickPickResult) => void;
-}
-
-/** 섹션 제목: 기록 추가 화면(RecordForm)과 같은 규격 */
-function SectionLabel({ htmlFor, children }: { htmlFor?: string; children: string }) {
-  const className = "mb-[9px] block text-[14.5px] font-bold text-text-primary";
-  const content = (
-    <>
-      {children}
-      <span className="ml-1 text-primary">*</span>
-    </>
-  );
-  return htmlFor ? <label htmlFor={htmlFor} className={className}>{content}</label> : <p className={className}>{content}</p>;
 }
 
 function findMyPost(myPosts: NepickMyPost[], choice: PickChoice | null) {
@@ -152,7 +141,7 @@ export default function PickSheet({ slug, foodName, stores, myPosts, initialStor
       </p>
       <div className="hide-scrollbar -mx-5 flex max-h-[min(55dvh,520px)] flex-col gap-6 overflow-y-auto px-5 pb-1">
         <section>
-          <SectionLabel>가게 선택</SectionLabel>
+          <SectionLabel required>가게 선택</SectionLabel>
           <PickStoreOptions
             boardStores={boardStores}
             choice={choice}
@@ -161,7 +150,7 @@ export default function PickSheet({ slug, foodName, stores, myPosts, initialStor
           />
         </section>
         <section>
-          <SectionLabel htmlFor="nepick-pick-reason">추천하는 이유</SectionLabel>
+          <SectionLabel htmlFor="nepick-pick-reason" required>추천하는 이유</SectionLabel>
           <Textarea
             id="nepick-pick-reason"
             placeholder="왜 이 집이 최고인지 알려 주세요"

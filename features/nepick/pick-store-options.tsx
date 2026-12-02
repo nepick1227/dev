@@ -40,7 +40,7 @@ export default function PickStoreOptions({ boardStores, choice, onChoose, onClea
           <p className="truncate text-[15px] font-bold text-text-primary">{choice.name}</p>
           <p className="truncate text-[12px] text-text-description">{choice.address}</p>
         </div>
-        <button type="button" onClick={onClear} className="-m-2 shrink-0 p-2" aria-label="가게 선택 취소">
+        <button type="button" onClick={onClear} className="-m-[11px] shrink-0 p-[11px]" aria-label="가게 선택 취소">
           <CloseIcon size={18} color="var(--color-text-tertiary)" />
         </button>
       </div>

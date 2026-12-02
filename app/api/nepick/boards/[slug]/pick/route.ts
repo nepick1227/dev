@@ -43,11 +43,11 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
   const allowSwitch = body?.allowSwitch === true;
 
   if (typeof storeId !== "number" || !Number.isSafeInteger(storeId) || storeId <= 0) {
-    return badRequest("가게를 다시 골라 주세요.");
+    return badRequest("가게를 다시 골라 주세요");
   }
   // 그 가게에 쓴 내 글이 있으면 DB가 새 글 대신 그 글을 다시 쓰거나 고친다 (화면은 이유 칸에 미리 채워 준다)
   if (reason.length < 1 || reason.length > NEPICK_POST_MAX_LENGTH) {
-    return badRequest(`추천하는 이유를 1자 이상 ${NEPICK_POST_MAX_LENGTH}자 이하로 써 주세요.`);
+    return badRequest(`추천하는 이유를 1자 이상 ${NEPICK_POST_MAX_LENGTH}자 이하로 써 주세요`);
   }
   if (containsBannedPostWord(reason)) {
     return bannedWordFound();

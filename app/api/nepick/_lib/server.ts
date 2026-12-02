@@ -67,7 +67,7 @@ export function loadFailed(scope: string, error: unknown) {
 /** 쓰기 라우트는 로그인 관문(proxy.ts)이 막아 주지 않으므로 각자 이 응답으로 401을 돌려준다 */
 export function loginRequired() {
   return NextResponse.json(
-    { error: "로그인이 필요해요.", code: "nepick_authentication_required" },
+    { error: "로그인이 필요해요", code: "nepick_authentication_required" },
     { status: 401 }
   );
 }
@@ -79,25 +79,25 @@ export function badRequest(error: string, code?: string) {
 
 /** 금칙어가 들어간 글. 닉네임 검사(utils/validation.ts)와 같은 문구 */
 export function bannedWordFound() {
-  return badRequest("사용할 수 없는 단어가 포함되어 있어요.", "nepick_banned_word");
+  return badRequest("사용할 수 없는 단어가 포함되어 있어요", "nepick_banned_word");
 }
 
 /** 네 픽 쓰기 함수가 내는 오류 이름 → 상태 코드와 안내 문구 */
 const WRITE_ERRORS: Record<NepickErrorCode, { status: number; message: string }> = {
-  nepick_authentication_required: { status: 401, message: "로그인이 필요해요." },
-  nepick_profile_inactive: { status: 403, message: "닉네임이 있는 계정만 네 픽에 글을 쓸 수 있어요." },
-  nepick_invalid_text: { status: 400, message: "글은 1자 이상 200자 이하로 써 주세요." },
-  nepick_rate_limited: { status: 429, message: "잠시 후 다시 써 주세요." },
-  nepick_board_not_found: { status: 404, message: "게시판을 찾을 수 없어요." },
-  nepick_store_not_found: { status: 404, message: "가게를 찾을 수 없어요." },
-  nepick_store_hidden: { status: 403, message: "운영자가 숨긴 가게라 추천할 수 없어요." },
-  nepick_already_picked: { status: 409, message: "이미 이 가게를 추천했어요." },
-  nepick_switch_required: { status: 409, message: "이 게시판에 이미 추천한 가게가 있어요." },
-  nepick_post_not_found: { status: 404, message: "글을 찾을 수 없어요." },
-  nepick_invalid_vote: { status: 400, message: "잘못된 요청이에요." },
-  nepick_vote_on_my_pick: { status: 409, message: "내가 추천한 가게에는 누를 수 없어요." },
-  nepick_invalid_report: { status: 400, message: "잘못된 신고예요." },
-  nepick_already_reported: { status: 409, message: "이미 신고한 내용이에요." },
+  nepick_authentication_required: { status: 401, message: "로그인이 필요해요" },
+  nepick_profile_inactive: { status: 403, message: "닉네임이 있는 계정만 네 픽에 글을 쓸 수 있어요" },
+  nepick_invalid_text: { status: 400, message: "글은 1자 이상 200자 이하로 써 주세요" },
+  nepick_rate_limited: { status: 429, message: "잠시 후 다시 써 주세요" },
+  nepick_board_not_found: { status: 404, message: "게시판을 찾을 수 없어요" },
+  nepick_store_not_found: { status: 404, message: "가게를 찾을 수 없어요" },
+  nepick_store_hidden: { status: 403, message: "운영자가 숨긴 가게라 추천할 수 없어요" },
+  nepick_already_picked: { status: 409, message: "이미 이 가게를 추천했어요" },
+  nepick_switch_required: { status: 409, message: "이 게시판에 이미 추천한 가게가 있어요" },
+  nepick_post_not_found: { status: 404, message: "글을 찾을 수 없어요" },
+  nepick_invalid_vote: { status: 400, message: "잘못된 요청이에요" },
+  nepick_vote_on_my_pick: { status: 409, message: "내가 추천한 가게에는 누를 수 없어요" },
+  nepick_invalid_report: { status: 400, message: "잘못된 신고예요" },
+  nepick_already_reported: { status: 409, message: "이미 신고한 내용이에요" },
 };
 
 function findWriteErrorCode(message: string): NepickErrorCode | null {
