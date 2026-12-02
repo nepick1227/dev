@@ -122,6 +122,16 @@ export async function voteNepickStore(slug: string, boardStoreId: number, value:
   );
 }
 
+/** 글 신고. 이유는 선택 */
+export async function reportNepickPost(postId: number, reason: string) {
+  await sendJson<{ reported: boolean }>("/api/nepick/reports", "POST", { postId, reason });
+}
+
+/** 음식 제안 */
+export async function suggestNepickFood(foodName: string) {
+  await sendJson<{ suggested: boolean }>("/api/nepick/suggestions", "POST", { foodName });
+}
+
 interface KakaoPlaceInput {
   id: string;
   place_name: string;

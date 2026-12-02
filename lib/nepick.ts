@@ -12,6 +12,9 @@ export function formatVoteCount(count: number) {
   return count >= 100 ? "99+" : String(count);
 }
 
+/** 음식 제안의 음식 이름 최대 길이. DB의 nepick_suggest_food 검사와 같다 */
+export const NEPICK_FOOD_NAME_MAX_LENGTH = 20;
+
 /** 예: "청국장 네픽지수 3" */
 export function formatNepickIndex(foodName: string, index: number) {
   return `${foodName} 네픽지수 ${new Intl.NumberFormat("ko-KR").format(index)}`;
