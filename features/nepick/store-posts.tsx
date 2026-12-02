@@ -77,7 +77,10 @@ export default function StorePosts({ slug, store, previewPosts, actions }: Store
     setReportTarget(null);
     actions.notify("신고가 접수됐어요. 운영자가 확인할게요.");
   }, [actions]);
-  /** 이미 신고함 등은 안내 문구로, 로그인이 풀렸으면 로그인 안내로 (PR 4의 handleError와 같은 처리) */
+  /**
+   * 다시 해도 소용없는 실패(이미 신고함, 글 없음, 로그인 풀림)만 여기로 온다. 창을 닫고 안내 문구나 로그인 안내를 띄운다.
+   * 다시 시도할 수 있는 오류는 ReportDialog가 창 안에 안내한다
+   */
   const handleReportFailed = useCallback((error: unknown) => {
     setReportTarget(null);
     actions.handleError(error, "신고하지 못했어요. 다시 시도해 주세요.");

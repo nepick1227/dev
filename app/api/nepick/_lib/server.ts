@@ -105,16 +105,32 @@ function findWriteErrorCode(message: string): NepickErrorCode | null {
   return code && code in WRITE_ERRORS ? (code as NepickErrorCode) : null;
 }
 
+/** 24시간 한도(신고·음식 제안)에 걸렸을 때. 잠시 뒤 다시 해도 계속 실패하므로 따로 안내한다 */
+export const DAILY_LIMIT_MESSAGE = "오늘은 더 보낼 수 없어요. 내일 다시 보내 주세요";
+
+// DB의 nepick_clean_text가 양 끝에서 지우는 문자와 같게 맞춘다 (공백, 눈에 안 보이는 문자)
+const NEPICK_TRIM_PATTERN = /^[ \t\r\n ᅟᅠ​‌‍⁠　ㅤ﻿ﾠ]+|[ \t\r\n ᅟᅠ​‌‍⁠　ㅤ﻿ﾠ]+$/g;
+
+/** DB의 nepick_clean_text와 같은 기준으로 양 끝을 지운다. 길이 검사를 DB와 맞추려고 쓴다 */
+export function cleanNepickText(value: string) {
+  return value.replace(NEPICK_TRIM_PATTERN, "");
+}
+
 /**
  * 쓰기 실패 응답. DB가 알려 준 nepick_ 오류는 안내 문구와 code로 바꾸고,
  * 그 밖의 오류 원문은 서버 로그에만 남긴다.
+ * messages로 라우트마다 안내 문구를 바꿀 수 있다 (예: 신고·제안의 하루 한도).
  */
-export function writeFailed(scope: string, error: unknown) {
+export function writeFailed(
+  scope: string,
+  error: unknown,
+  messages?: Partial<Record<NepickErrorCode, string>>
+) {
   const message = errorMessageOf(error);
   const code = findWriteErrorCode(message);
   if (code) {
-    const { status, message: userMessage } = WRITE_ERRORS[code];
-    return NextResponse.json({ error: userMessage, code }, { status });
+    const { status, message: defaultMessage } = WRITE_ERRORS[code];
+    return NextResponse.json({ error: messages?.[code] ?? defaultMessage, code }, { status });
   }
 
   console.error(`[Nepick:${scope}]`, message);

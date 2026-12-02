@@ -1,7 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { NEPICK_POST_MAX_LENGTH } from "@/lib/nepick";
 import { checkRateLimit, readJsonBody } from "@/lib/security/http";
-import { badRequest, createNepickClient, getViewerId, isPositiveId, loginRequired, writeFailed } from "../_lib/server";
+import {
+  badRequest,
+  createNepickClient,
+  DAILY_LIMIT_MESSAGE,
+  getViewerId,
+  isPositiveId,
+  loginRequired,
+  writeFailed,
+} from "../_lib/server";
 
 interface ReportBody {
   postId?: unknown;
@@ -42,6 +50,6 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ reported: true });
   } catch (error) {
-    return writeFailed("report", error);
+    return writeFailed("report", error, { nepick_rate_limited: DAILY_LIMIT_MESSAGE });
   }
 }

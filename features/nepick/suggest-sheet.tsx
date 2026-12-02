@@ -24,7 +24,8 @@ export default function SuggestSheet({ onClose, onSent }: SuggestSheetProps) {
   const trimmed = foodName.trim();
 
   const submit = useCallback(async () => {
-    if (!trimmed) return;
+    // 보내는 중에 Enter를 다시 눌러도 한 번만 보낸다
+    if (!trimmed || isSending) return;
     setIsSending(true);
     setError("");
     try {
@@ -40,7 +41,7 @@ export default function SuggestSheet({ onClose, onSent }: SuggestSheetProps) {
     } finally {
       setIsSending(false);
     }
-  }, [onClose, onSent, trimmed]);
+  }, [isSending, onClose, onSent, trimmed]);
 
   const handleClose = useCallback(() => {
     if (!isSending) onClose();

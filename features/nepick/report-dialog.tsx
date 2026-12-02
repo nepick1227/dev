@@ -7,15 +7,18 @@ import Modal from "@/components/ui/Modal";
 import Textarea from "@/components/ui/Textarea";
 import { NEPICK_POST_MAX_LENGTH } from "@/lib/nepick";
 import type { NepickPostItem } from "@/types/database";
-import { reportNepickPost } from "./api";
+import { NepickApiError, reportNepickPost } from "./api";
 import SectionLabel from "./section-label";
+
+// 로그인 풀림(401), 글 없음(404), 이미 신고함(409)은 다시 해도 같으므로 창을 닫는다
+const CLOSING_STATUSES = new Set([401, 404, 409]);
 
 interface ReportDialogProps {
   post: NepickPostItem;
   onClose: () => void;
   /** 접수했을 때 */
   onReported: () => void;
-  /** 실패했을 때 (이미 신고함, 로그인 풀림 등). 부모가 안내하거나 로그인 안내를 띄운다 */
+  /** 다시 해도 소용없는 실패 (로그인 풀림, 글 없음, 이미 신고함). 부모가 창을 닫고 안내하거나 로그인 안내를 띄운다 */
   onFailed: (error: unknown) => void;
 }
 
@@ -23,18 +26,26 @@ interface ReportDialogProps {
 export default function ReportDialog({ post, onClose, onReported, onFailed }: ReportDialogProps) {
   const [reason, setReason] = useState("");
   const [isSending, setIsSending] = useState(false);
+  const [error, setError] = useState("");
 
   const submit = useCallback(async () => {
+    if (isSending) return;
     setIsSending(true);
+    setError("");
     try {
       await reportNepickPost(post.post_id, reason.trim());
       onReported();
-    } catch (error) {
-      onFailed(error);
+    } catch (reportError) {
+      // 다시 해도 소용없는 오류만 부모에 넘겨 창을 닫는다. 나머지는 쓴 이유를 지키고 창 안에 안내한다
+      if (reportError instanceof NepickApiError && CLOSING_STATUSES.has(reportError.status)) {
+        onFailed(reportError);
+        return;
+      }
+      setError(reportError instanceof NepickApiError ? reportError.message : "신고하지 못했어요. 다시 시도해 주세요.");
     } finally {
       setIsSending(false);
     }
-  }, [onFailed, onReported, post.post_id, reason]);
+  }, [isSending, onFailed, onReported, post.post_id, reason]);
 
   const handleSubmit = useCallback(() => void submit(), [submit]);
   const handleClose = useCallback(() => {
@@ -51,13 +62,16 @@ export default function ReportDialog({ post, onClose, onReported, onFailed }: Re
       title="이 글을 신고하시겠어요?"
       onClose={handleClose}
       footer={
-        <div className="flex gap-2.5">
-          <Button variant="secondary" fullWidth onClick={onClose} disabled={isSending}>
-            취소
-          </Button>
-          <Button variant="danger" fullWidth onClick={handleSubmit} isLoading={isSending}>
-            신고
-          </Button>
+        <div className="flex flex-col gap-2">
+          {error && <p className="text-[13px] text-primary" role="alert">{error}</p>}
+          <div className="flex gap-2.5">
+            <Button variant="secondary" fullWidth onClick={onClose} disabled={isSending}>
+              취소
+            </Button>
+            <Button variant="danger" fullWidth onClick={handleSubmit} isLoading={isSending}>
+              신고
+            </Button>
+          </div>
         </div>
       }
     >
