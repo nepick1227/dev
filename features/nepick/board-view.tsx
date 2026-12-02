@@ -12,6 +12,7 @@ import { fetchNepickBoard, NepickApiError, unpickNepickStore } from "./api";
 import BoardStoreCard from "./board-store-card";
 import LoadState from "./load-state";
 import PickSheet from "./pick-sheet";
+import WithdrawConfirm from "./withdraw-confirm";
 import { useNepickResource } from "./use-nepick-resource";
 
 interface BoardViewProps {
@@ -29,6 +30,8 @@ export default function BoardView({ slug }: BoardViewProps) {
   const { toast, showToast } = useToast(2600);
   const [sheet, setSheet] = useState<SheetState>(null);
   const [withdrawingId, setWithdrawingId] = useState<number | null>(null);
+  // 철회 확인창을 띄운 가게
+  const [withdrawTarget, setWithdrawTarget] = useState<NepickBoardStoreItem | null>(null);
 
   const postsByStore = useMemo(() => {
     const grouped = new Map<number, NepickPostItem[]>();
@@ -68,9 +71,11 @@ export default function BoardView({ slug }: BoardViewProps) {
     setWithdrawingId(store.board_store_id);
     try {
       await unpickNepickStore(slug);
+      setWithdrawTarget(null);
       showToast("추천을 철회했어요. 쓴 글은 그대로 남아 있어요.");
       await reload();
     } catch (withdrawError) {
+      setWithdrawTarget(null);
       if (withdrawError instanceof NepickApiError && withdrawError.status === 401) {
         openLoginPrompt(`/nepick/${slug}`);
         return;
@@ -125,7 +130,7 @@ export default function BoardView({ slug }: BoardViewProps) {
                       store={store}
                       previewPosts={postsByStore.get(store.board_store_id) ?? []}
                       onPick={handlePickStore}
-                      onWithdraw={(target) => void handleWithdraw(target)}
+                      onWithdraw={setWithdrawTarget}
                       isWithdrawing={withdrawingId === store.board_store_id}
                     />
                   </li>
@@ -157,7 +162,16 @@ export default function BoardView({ slug }: BoardViewProps) {
         />
       )}
 
-      <Toast message={toast.message} visible={toast.visible} />
+      {withdrawTarget && (
+        <WithdrawConfirm
+          isSubmitting={withdrawingId === withdrawTarget.board_store_id}
+          onCancel={() => setWithdrawTarget(null)}
+          onConfirm={() => void handleWithdraw(withdrawTarget)}
+        />
+      )}
+
+      {/* 하단 탭 위에 추천 버튼 줄이 고정돼 있어서 토스트를 그 위로 올린다 */}
+      <Toast message={toast.message} visible={toast.visible} position={data ? "above-action-bar" : "default"} />
     </>
   );
 }

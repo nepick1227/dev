@@ -1,93 +1,91 @@
 "use client";
 
-import { useState } from "react";
+import { CloseIcon, MapPinIcon } from "@/components/ui/icons";
 import StoreSearch, { type KakaoPlace } from "@/features/record/StoreSearch";
-import { formatStoreArea } from "@/utils/format";
 import type { NepickBoardStoreItem } from "@/types/database";
 
 /** 추천하기 시트에서 고른 가게. 게시판에 있는 가게이거나 카카오 검색으로 새로 찾은 가게 */
 export type PickChoice =
-  | { kind: "board"; storeId: number; name: string; area: string }
-  | { kind: "kakao"; place: KakaoPlace; name: string; area: string };
+  | { kind: "board"; storeId: number; boardStoreId: number; name: string; address: string }
+  | { kind: "kakao"; place: KakaoPlace; name: string; address: string };
+
+export function boardStoreToChoice(store: NepickBoardStoreItem): PickChoice {
+  return {
+    kind: "board",
+    storeId: store.store_id,
+    boardStoreId: store.board_store_id,
+    name: store.name,
+    address: store.road_address || store.address,
+  };
+}
 
 interface PickStoreOptionsProps {
   /** 이 게시판에 올라와 있고 내가 추천하지 않은 가게 */
   boardStores: NepickBoardStoreItem[];
   choice: PickChoice | null;
   onChoose: (choice: PickChoice) => void;
+  onClear: () => void;
 }
 
-function isSameChoice(a: PickChoice | null, b: PickChoice) {
-  if (!a || a.kind !== b.kind) return false;
-  return a.kind === "board" && b.kind === "board"
-    ? a.storeId === b.storeId
-    : a.kind === "kakao" && b.kind === "kakao" && a.place.id === b.place.id;
-}
-
-/** 가게 선택: 게시판에 있는 가게 목록 + 카카오 검색으로 새 가게 찾기 */
-export default function PickStoreOptions({ boardStores, choice, onChoose }: PickStoreOptionsProps) {
-  // 검색으로 고른 가게. 다른 가게를 눌러도 목록에서 사라지지 않게 따로 기억한다
-  const [searched, setSearched] = useState<PickChoice | null>(null);
-
-  const options: PickChoice[] = boardStores.map((store) => ({
-    kind: "board",
-    storeId: store.store_id,
-    name: store.name,
-    area: formatStoreArea(store.address),
-  }));
-  // 검색으로 고른 가게는 목록 맨 위에 둔다
-  if (searched) options.unshift(searched);
+/**
+ * 가게 선택. 기록 추가 화면(RecordForm)과 같은 흐름이다.
+ * 고르기 전에는 게시판 가게 목록과 카카오 검색, 고른 뒤에는 선택한 가게 카드만 보여 준다 (X로 다시 고르기).
+ */
+export default function PickStoreOptions({ boardStores, choice, onChoose, onClear }: PickStoreOptionsProps) {
+  if (choice) {
+    return (
+      <div className="flex items-center gap-3 rounded-xl border border-border bg-bg p-4">
+        <MapPinIcon size={18} color="var(--color-primary)" className="shrink-0" />
+        <div className="flex-1 overflow-hidden">
+          <p className="truncate text-[15px] font-bold text-text-primary">{choice.name}</p>
+          <p className="truncate text-[12px] text-text-description">{choice.address}</p>
+        </div>
+        <button type="button" onClick={onClear} className="-m-2 shrink-0 p-2" aria-label="가게 선택 취소">
+          <CloseIcon size={18} color="var(--color-text-tertiary)" />
+        </button>
+      </div>
+    );
+  }
 
   const handleSearchSelect = (place: KakaoPlace) => {
-    const next: PickChoice = {
+    onChoose({
       kind: "kakao",
       place,
       name: place.place_name,
-      area: formatStoreArea(place.address_name),
-    };
-    setSearched(next);
-    onChoose(next);
+      address: place.road_address_name || place.address_name,
+    });
   };
 
   return (
-    <div className="flex flex-col gap-2">
-      <p className="text-[14px] font-bold text-text-primary">가게 선택</p>
-
-      {options.length > 0 && (
-        <ul className="flex flex-col gap-2">
-          {options.map((option) => {
-            const isSelected = isSameChoice(choice, option);
-            const key = option.kind === "board" ? `board-${option.storeId}` : `kakao-${option.place.id}`;
-            return (
-              <li key={key}>
+    <div className="flex flex-col gap-3">
+      {boardStores.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <p className="text-[13px] text-text-secondary">이 게시판에 올라온 가게</p>
+          {/* 검색 결과 목록(StoreSearch)과 같은 모양 */}
+          <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border">
+            {boardStores.map((store) => (
+              <li key={store.board_store_id}>
                 <button
                   type="button"
-                  onClick={() => onChoose(option)}
-                  aria-pressed={isSelected}
-                  className={`flex min-h-14 w-full items-center justify-between gap-2 rounded-[14px] px-3.5 py-2.5 text-left ${
-                    isSelected
-                      ? "border-2 border-primary bg-primary-soft"
-                      : "border border-border bg-surface active:bg-bg-soft"
-                  }`}
+                  onClick={() => onChoose(boardStoreToChoice(store))}
+                  className="flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors active:bg-bg"
                 >
-                  <span className="flex min-w-0 flex-col gap-0.5">
-                    <span className={`truncate text-[15px] text-text-primary ${isSelected ? "font-[800]" : "font-bold"}`}>
-                      {option.name}
-                    </span>
-                    {option.area && <span className="truncate text-[12px] text-text-secondary">{option.area}</span>}
-                  </span>
-                  <span className={`shrink-0 text-[12px] ${isSelected ? "font-bold text-primary" : "text-text-secondary"}`}>
-                    {isSelected ? "선택됨" : option.kind === "kakao" ? "새로 등록" : "게시판에 있는 가게"}
-                  </span>
+                  <MapPinIcon size={16} color="var(--color-primary)" className="mt-0.5 shrink-0" />
+                  <div className="flex flex-col gap-0.5 overflow-hidden">
+                    <span className="truncate text-[14px] font-semibold text-text-primary">{store.name}</span>
+                    <span className="truncate text-[12px] text-text-secondary">{store.road_address || store.address}</span>
+                  </div>
                 </button>
               </li>
-            );
-          })}
-        </ul>
+            ))}
+          </ul>
+        </div>
       )}
 
-      <p className="pt-2 text-[13px] text-text-secondary">찾는 가게가 없으면 검색해서 올려 주세요.</p>
-      <StoreSearch onSelect={handleSearchSelect} />
+      <div className="flex flex-col gap-2">
+        <p className="text-[13px] text-text-secondary">찾는 가게가 없으면 검색해서 올려 주세요.</p>
+        <StoreSearch onSelect={handleSearchSelect} />
+      </div>
     </div>
   );
 }

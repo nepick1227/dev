@@ -53,6 +53,15 @@ export function formatDateGroupLabel(date: Date | string): string {
 }
 
 /**
+ * Date → 올해면 "12.02 (수)", 다른 해면 "2025.12.02 (화)" (네 픽 글 날짜용)
+ */
+export function formatPostDate(date: Date | string, now: Date = new Date()): string {
+  const d = typeof date === "string" ? new Date(date) : date;
+  const full = formatDateGroupLabel(d);
+  return d.getFullYear() === now.getFullYear() ? full.slice(5) : full;
+}
+
+/**
  * 지번 주소 → 앞 두 마디 (예: "서울 성동구"). 주소가 없으면 빈 문자열
  */
 export function formatStoreArea(address: string | null | undefined) {

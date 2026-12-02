@@ -1,14 +1,21 @@
 -- ============================================================
--- 네 픽 추천하기: 이미 쓴 글을 추천 이유로 다시 쓰기
+-- 네 픽 추천하기 보완 (#51 PR 3 QA 반영)
 --
--- 문제: 추천을 철회한 뒤(또는 다른 가게로 바꿨다가) 같은 가게를 다시 추천하면
---       이유 글을 새로 써야 해서, 같은 사람의 비슷한 글이 그 가게에 두 번 쌓였다.
--- 바꾼 것: p_reason이 비어 있으면 그 가게에 내가 쓴 글 중 가장 최근 글
---          (삭제·숨김 제외)을 추천 이유로 다시 쓴다. 새 글은 만들지 않는다.
---          그런 글이 없으면 지금처럼 nepick_invalid_text로 거절한다.
---          p_reason이 있으면 지금과 똑같이 새 글을 만든다.
--- 그 밖의 동작(바꾸기 확인, 무효 추천, 자동 기록, 추천/비추천 정리)은 20261125010000과 같다.
--- 기존 migration은 수정하지 않는다.
+-- 1. 다시 추천할 때 글 중복 막기
+--    철회한 뒤(또는 다른 가게로 바꿨다가) 같은 가게를 다시 추천하면 이유 글이 새로 쌓였다.
+--    이제 그 가게에 내가 쓴 글(삭제·숨김 제외, 가장 최근 것)이 있으면 새 글을 만들지 않고
+--    - 이유가 그 글과 같거나 비어 있으면: 그 글을 추천 이유로 다시 쓴다
+--    - 이유가 다르면: 그 글의 내용을 새 이유로 고친다
+--    어느 쪽이든 그 글의 날짜(created_at)를 지금으로 바꿔 최신 글로 올린다.
+-- 2. 내 픽 기록 코멘트 함께 고치기
+--    글을 고칠 때, 같은 가게의 내 기록 중 코멘트가 예전 글과 똑같은 기록만 새 이유로 고친다.
+--    (네 픽이 자동으로 만든 뒤 손대지 않은 기록. 내 픽에서 직접 쓰거나 고친 기록은 그대로 둔다)
+-- 3. 추천하면 그 가게에 추천 버튼(1)도 누른다
+--    이전에는 추천하면 눌러 둔 추천/비추천을 지웠다. 이제 추천(1)으로 맞춘다.
+--    철회하거나 다른 가게로 바꿔도 추천 버튼은 남는다. 내 추천 가게인 동안은 nepick_set_vote가 막는다.
+--
+-- 그 밖의 동작(바꾸기 확인, 무효 추천, 자동 기록 생성)은 20261125010000과 같다.
+-- 이 파일은 아직 어느 DB에도 적용되지 않은 상태에서 내용을 고쳤다 (PR 3 리뷰 전).
 -- ============================================================
 
 CREATE OR REPLACE FUNCTION public.nepick_pick_store(
@@ -28,8 +35,11 @@ DECLARE
   v_is_hidden boolean;
   v_previous_id bigint;
   v_previous_is_effective boolean;
+  v_reason text := public.nepick_clean_text(p_reason);
   v_post_id bigint;
+  v_old_body text;
   v_reused_post boolean := false;
+  v_edited_post boolean := false;
   v_record_created boolean := false;
 BEGIN
   PERFORM public.nepick_begin_write(p_user_id);
@@ -76,24 +86,42 @@ BEGIN
     RAISE EXCEPTION 'nepick_switch_required';
   END IF;
 
-  IF public.nepick_clean_text(p_reason) = '' THEN
-    -- 이유를 비워 보냈으면 이 가게에 내가 쓴 가장 최근 글을 추천 이유로 다시 쓴다
-    SELECT post.id
-    INTO v_post_id
-    FROM public.nepick_posts AS post
-    WHERE post.board_store_id = v_board_store_id
-      AND post.user_id = p_user_id
-      AND post.deleted_at IS NULL
-      AND NOT post.is_hidden
-    ORDER BY post.created_at DESC, post.id DESC
-    LIMIT 1;
+  IF char_length(v_reason) > 200 THEN
+    RAISE EXCEPTION 'nepick_invalid_text';
+  END IF;
 
-    IF v_post_id IS NULL THEN
-      RAISE EXCEPTION 'nepick_invalid_text';
-    END IF;
+  -- 이 가게에 내가 쓴 가장 최근 글 (화면이 이유 칸에 미리 채워 주는 글과 같은 기준)
+  SELECT post.id, post.body
+  INTO v_post_id, v_old_body
+  FROM public.nepick_posts AS post
+  WHERE post.board_store_id = v_board_store_id
+    AND post.user_id = p_user_id
+    AND post.deleted_at IS NULL
+    AND NOT post.is_hidden
+  ORDER BY post.created_at DESC, post.id DESC
+  LIMIT 1;
+
+  IF v_post_id IS NULL THEN
+    -- 처음 쓰는 가게: 지금처럼 새 글 (1~200자, 연속 작성 제한)
+    v_post_id := public.nepick_insert_post(p_user_id, v_board_store_id, p_reason);
+  ELSIF v_reason = '' OR v_reason = v_old_body THEN
+    -- 예전 글 그대로: 날짜만 오늘로
+    UPDATE public.nepick_posts AS post SET created_at = now() WHERE post.id = v_post_id;
     v_reused_post := true;
   ELSE
-    v_post_id := public.nepick_insert_post(p_user_id, v_board_store_id, p_reason);
+    -- 예전 글을 고쳐서: 내용과 날짜를 바꾸고, 손대지 않은 자동 기록의 코멘트도 함께 고친다
+    UPDATE public.nepick_posts AS post
+    SET body = v_reason, created_at = now()
+    WHERE post.id = v_post_id;
+
+    UPDATE public.records AS record
+    SET comment = v_reason, updated_at = now()
+    WHERE record.user_id = p_user_id
+      AND record.store_id = p_store_id
+      AND record.comment = v_old_body;
+
+    v_reused_post := true;
+    v_edited_post := true;
   END IF;
 
   DELETE FROM public.nepick_picks AS pick
@@ -102,9 +130,10 @@ BEGIN
   INSERT INTO public.nepick_picks (board_id, board_store_id, user_id, reason_post_id)
   VALUES (p_board_id, v_board_store_id, p_user_id, v_post_id);
 
-  -- 내 한 곳으로 고른 가게에는 추천/비추천을 누를 수 없으므로 눌러 둔 것을 지운다
-  DELETE FROM public.nepick_votes AS vote
-  WHERE vote.board_store_id = v_board_store_id AND vote.user_id = p_user_id;
+  -- 추천하면 그 가게에 추천 버튼(1)도 누른다. 비추천(-1)을 눌러 뒀으면 추천으로 바꾼다
+  INSERT INTO public.nepick_votes (board_store_id, user_id, value)
+  VALUES (v_board_store_id, p_user_id, 1)
+  ON CONFLICT (board_store_id, user_id) DO UPDATE SET value = 1;
 
   -- 이 가게에 내 기록이 없을 때만 자동으로 남긴다
   IF NOT EXISTS (
@@ -124,7 +153,8 @@ BEGIN
     'post_id', v_post_id,
     'previous_board_store_id', v_previous_id,
     'record_created', v_record_created,
-    'reused_post', v_reused_post
+    'reused_post', v_reused_post,
+    'edited_post', v_edited_post
   );
 END;
 $$;
