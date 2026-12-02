@@ -1,7 +1,34 @@
 import { NextRequest, NextResponse } from "next/server";
 import { NEPICK_PREVIEW_POST_COUNT } from "@/lib/nepick";
 import { checkRateLimit } from "@/lib/security/http";
-import { boardNotFound, createNepickClient, findActiveBoard, getViewerId, loadFailed } from "../../_lib/server";
+import type { NepickBoardStoreItem } from "@/types/database";
+import { boardNotFound, createNepickClient, findActiveBoard, getViewerId, loadFailed, type NepickClient } from "../../_lib/server";
+
+/**
+ * 가게마다 내가 쓴 가장 최근 글 (삭제·숨김 제외).
+ * 철회했다가 다시 추천할 때 이 글을 추천 이유로 다시 쓸 수 있게 화면에 알려 준다.
+ * DB의 nepick_pick_store가 이유를 비워 보냈을 때 고르는 글과 같은 기준이다.
+ */
+async function findMyLatestPosts(client: NepickClient, viewerId: string, stores: NepickBoardStoreItem[]) {
+  if (stores.length === 0) return [];
+
+  const { data, error } = await client
+    .from("nepick_posts")
+    .select("board_store_id, body")
+    .eq("user_id", viewerId)
+    .in("board_store_id", stores.map((store) => store.board_store_id))
+    .is("deleted_at", null)
+    .eq("is_hidden", false)
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false });
+  if (error) throw error;
+
+  const latest = new Map<number, string>();
+  for (const post of (data ?? []) as { board_store_id: number; body: string }[]) {
+    if (!latest.has(post.board_store_id)) latest.set(post.board_store_id, post.body);
+  }
+  return [...latest].map(([board_store_id, body]) => ({ board_store_id, body }));
+}
 
 /** 게시판 한 개: 가게 순위와 가게마다 앞의 글 2개. 비로그인도 볼 수 있다 */
 export async function GET(req: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
@@ -26,11 +53,15 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
     if (storesRes.error) throw storesRes.error;
     if (postsRes.error) throw postsRes.error;
 
+    const stores = (storesRes.data ?? []) as NepickBoardStoreItem[];
+    const myPosts = viewerId ? await findMyLatestPosts(client, viewerId, stores) : [];
+
     return NextResponse.json({
       board,
       isAuthenticated: viewerId !== null,
-      stores: storesRes.data ?? [],
+      stores,
       posts: postsRes.data ?? [],
+      myPosts,
     });
   } catch (error) {
     return loadFailed("board", error);

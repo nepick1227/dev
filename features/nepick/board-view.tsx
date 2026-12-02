@@ -81,7 +81,7 @@ export default function BoardView({ slug }: BoardViewProps) {
     }
   }, [reload, showToast, slug]);
 
-  const pickButtonLabel = myPick ? "다른 가게로 바꾸기" : "+ 추천 가게 추가하기";
+  const pickButtonLabel = myPick ? "다른 가게로 바꾸기" : `+ 최고의 ${foodName ?? ""} 추천하기`;
 
   return (
     <>
@@ -150,6 +150,7 @@ export default function BoardView({ slug }: BoardViewProps) {
           slug={slug}
           foodName={data.board.food_name}
           stores={data.stores}
+          myPosts={data.myPosts ?? []}
           initialStoreId={sheet.initialStoreId}
           onClose={() => setSheet(null)}
           onPicked={handlePicked}

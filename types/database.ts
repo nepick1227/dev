@@ -167,6 +167,8 @@ export interface NepickPickResult {
   post_id: number;
   previous_board_store_id: number | null;
   record_created: boolean;
+  /** 이유를 비워 보내 그 가게에 쓴 내 글을 추천 이유로 다시 썼으면 true (20261202000000 migration) */
+  reused_post?: boolean;
 }
 
 // nepick_begin_write, nepick_insert_post, nepick_clean_text,

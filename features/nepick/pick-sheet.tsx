@@ -9,12 +9,16 @@ import { NEPICK_POST_MAX_LENGTH } from "@/lib/nepick";
 import type { NepickBoardStoreItem, NepickPickResult } from "@/types/database";
 import { NepickApiError, pickNepickStore, resolveKakaoStore } from "./api";
 import PickStoreOptions, { type PickChoice } from "./pick-store-options";
+import ReusedPostNotice from "./reused-post-notice";
 import SwitchConfirm from "./switch-confirm";
+import type { NepickMyPost } from "./types";
 
 interface PickSheetProps {
   slug: string;
   foodName: string;
   stores: NepickBoardStoreItem[];
+  /** 가게마다 내가 쓴 가장 최근 글. 그 가게를 다시 추천하면 이 글을 추천 이유로 다시 쓴다 */
+  myPosts: NepickMyPost[];
   /** 가게 카드의 "내 한 곳으로"로 열었을 때 미리 골라 둘 가게 */
   initialStoreId: number | null;
   onClose: () => void;
@@ -25,7 +29,7 @@ interface PickSheetProps {
  * 추천하기 시트. 열릴 때마다 새로 그려지도록 부모가 열려 있을 때만 렌더링한다.
  * 이미 추천한 게시판이면 "바꿀까요?" 확인을 받은 뒤에만 바꾼다.
  */
-export default function PickSheet({ slug, foodName, stores, initialStoreId, onClose, onPicked }: PickSheetProps) {
+export default function PickSheet({ slug, foodName, stores, myPosts, initialStoreId, onClose, onPicked }: PickSheetProps) {
   const myPick = stores.find((store) => store.is_my_pick) ?? null;
   const boardStores = stores.filter((store) => !store.is_my_pick);
   const initialStore = boardStores.find((store) => store.store_id === initialStoreId);
@@ -43,7 +47,13 @@ export default function PickSheet({ slug, foodName, stores, initialStoreId, onCl
   const resolvedRef = useRef<{ kakaoId: string; storeId: number } | null>(null);
 
   const trimmedReason = reason.trim();
-  const canSubmit = choice !== null && trimmedReason.length > 0 && !isSubmitting;
+  // 게시판에 있는 가게에 이미 쓴 글이 있으면, 이유를 비워도 그 글이 추천 이유가 된다 (같은 글 중복 방지)
+  const chosenBoardStoreId = choice?.kind === "board"
+    ? boardStores.find((store) => store.store_id === choice.storeId)?.board_store_id
+    : undefined;
+  const reusablePost = myPosts.find((post) => post.board_store_id === chosenBoardStoreId) ?? null;
+  const hasReason = trimmedReason.length > 0 || reusablePost !== null;
+  const canSubmit = choice !== null && hasReason && !isSubmitting;
 
   const resolveStoreId = useCallback(async (picked: PickChoice) => {
     if (picked.kind === "board") return picked.storeId;
@@ -54,7 +64,7 @@ export default function PickSheet({ slug, foodName, stores, initialStoreId, onCl
   }, []);
 
   const submit = useCallback(async (allowSwitch: boolean) => {
-    if (!choice || !trimmedReason) return;
+    if (!choice || !hasReason) return;
     setIsSubmitting(true);
     setError("");
     try {
@@ -81,7 +91,7 @@ export default function PickSheet({ slug, foodName, stores, initialStoreId, onCl
     } finally {
       setIsSubmitting(false);
     }
-  }, [choice, trimmedReason, resolveStoreId, myPick, onPicked, slug, onClose]);
+  }, [choice, hasReason, trimmedReason, resolveStoreId, myPick, onPicked, slug, onClose]);
 
   const handleClose = isSubmitting ? () => {} : onClose;
 
@@ -110,7 +120,7 @@ export default function PickSheet({ slug, foodName, stores, initialStoreId, onCl
               취소
             </Button>
             <Button className="flex-2" onClick={() => void submit(false)} disabled={!canSubmit} isLoading={isSubmitting}>
-              {choice && trimmedReason ? "추천하기" : "가게와 이유를 입력해 주세요"}
+              {choice && hasReason ? "추천하기" : "가게와 이유를 입력해 주세요"}
             </Button>
           </div>
         </div>
@@ -121,9 +131,10 @@ export default function PickSheet({ slug, foodName, stores, initialStoreId, onCl
           이 게시판에서는 한 곳만 추천할 수 있어요. 아직 기록하지 않은 가게면 오늘 날짜로 내 기록에도 저장돼요.
         </p>
         <PickStoreOptions boardStores={boardStores} choice={choice} onChoose={setChoice} />
+        {reusablePost && <ReusedPostNotice body={reusablePost.body} />}
         <Textarea
-          label="추천하는 이유"
-          placeholder="왜 이 집이 최고인지 알려 주세요"
+          label={reusablePost ? "추천하는 이유 (선택)" : "추천하는 이유"}
+          placeholder={reusablePost ? "새로 쓰면 새 글이 추천 이유가 돼요" : "왜 이 집이 최고인지 알려 주세요"}
           rows={3}
           value={reason}
           onChange={(event) => setReason(event.target.value)}
