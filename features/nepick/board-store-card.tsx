@@ -51,31 +51,31 @@ export default function BoardStoreCard({
               </span>
             )}
           </div>
-          <p className="mt-[3px] text-[13px] text-text-secondary">
-            {area ? `${area} · 추천 ${store.up_count}` : `추천 ${store.up_count}`}
-          </p>
+          {area && <p className="mt-[3px] text-[13px] text-text-secondary">{area}</p>}
+          {/* 가볼래요 / 안 가볼래요: 주소와 같은 크기의 글자 버튼 */}
+          <div className="mt-0.5">
+            <StoreVoteButtons slug={slug} store={store} actions={actions} />
+          </div>
         </div>
-        <span
-          className={`shrink-0 rounded-full px-2.5 py-1 text-[12px] font-bold ${
-            store.nepick_index > 0 ? "bg-primary-soft text-primary" : "bg-rating-neutral-soft text-text-secondary"
-          }`}
-        >
-          네픽지수 {store.nepick_index}
-        </span>
-      </div>
-
-      <div className="flex items-center gap-1.5">
-        <StoreVoteButtons slug={slug} store={store} actions={actions} />
-        <span className="flex-1" />
-        {store.is_my_pick ? (
-          <Button variant="secondary" size="sm" onClick={() => onWithdraw(store)} isLoading={isWithdrawing}>
-            추천 철회
-          </Button>
-        ) : (
-          <Button size="sm" onClick={() => onPick(store)}>
-            내 한 곳으로
-          </Button>
-        )}
+        {/* 네픽지수 뱃지 아래에 내 한 곳 버튼. 가볼래요/안 가볼래요와 떨어뜨려 헷갈리지 않게 한다 */}
+        <div className="flex shrink-0 flex-col items-end gap-2">
+          <span
+            className={`rounded-full px-2.5 py-1 text-[12px] font-bold ${
+              store.nepick_index > 0 ? "bg-primary-soft text-primary" : "bg-rating-neutral-soft text-text-secondary"
+            }`}
+          >
+            네픽지수 {store.nepick_index}
+          </span>
+          {store.is_my_pick ? (
+            <Button variant="secondary" size="sm" onClick={() => onWithdraw(store)} isLoading={isWithdrawing}>
+              추천 철회
+            </Button>
+          ) : (
+            <Button size="sm" onClick={() => onPick(store)}>
+              내 한 곳으로
+            </Button>
+          )}
+        </div>
       </div>
 
       <StorePosts slug={slug} store={store} previewPosts={previewPosts} actions={actions} />

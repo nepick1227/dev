@@ -4,6 +4,7 @@ import { checkRateLimit, readJsonBody } from "@/lib/security/http";
 import { containsBannedPostWord } from "@/utils/banned-words";
 import {
   badRequest,
+  bannedWordFound,
   boardHasStore,
   boardNotFound,
   createNepickClient,
@@ -68,7 +69,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
     return badRequest(`댓글은 1자 이상 ${NEPICK_POST_MAX_LENGTH}자 이하로 써 주세요.`);
   }
   if (containsBannedPostWord(body)) {
-    return badRequest("쓸 수 없는 표현이 들어 있어요. 고쳐서 다시 써 주세요.", "nepick_banned_word");
+    return bannedWordFound();
   }
 
   try {
