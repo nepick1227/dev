@@ -144,7 +144,7 @@ UI 작업 전 아래 순서로 판단한다.
 | `Textarea` | radius 12px, 1.5px border, padding 14px, 값 14px. 글자 수는 필드 아래 우측 정렬 |
 | `Chip` | 높이 36px, pill, 1.5px border, 14px. 선택 상태는 primary 배경과 흰 글자 |
 | `Badge` | 추천은 primary-soft, 보통은 neutral-soft, 비추천은 orange 계열. compact는 11px, 기본은 12px |
-| `Modal` | z-index 100. 모바일 dim 0.4, 웹 dim 0.45. 중앙 dialog 최대 380px, radius 20px |
+| `Modal` | `document.body`로 portal 렌더링해 부모 쌓임 맥락에 갇히지 않음. z-index 100. 모바일 dim 0.4, 웹 dim 0.45. 중앙 dialog 최대 380px, radius 20px |
 | `Toast` | 화면 하단 중앙, 최대 폭 `100vw - 32px`, radius 14px, 14.5px semibold. 가장 아래 고정 UI보다 20px 위에 뜬다. 모바일에서 하단 탭 위에 고정 버튼 줄이 더 있으면 `position="above-action-bar"` |
 | `Header` | 모바일 56px 기본, 큰 제목 68px. 웹 콘텐츠 폭 최대 720px. 뒤로가기 아이콘 24px |
 | `FloatingRecordButton` | primary pill, `+ 기록`, 13px semibold, `px-4 py-2.5`, hover primary-dark |

@@ -275,6 +275,8 @@ export default function MapView({ initialPanel = "ranking", panelContent }: MapV
   }, [isDesktopLayout]);
 
   useEffect(() => {
+    // 네 픽 화면의 지도는 홈 패널 전환 이벤트를 받지 않는다 (홈으로 이동하기 전에 사이드바가 바뀌지 않도록)
+    if (initialPanel === "nepick") return;
     const handlePanelView = (event: Event) => {
       const nextView = (event as CustomEvent<PanelView>).detail;
       if (!["ranking", "mypick", "profile"].includes(nextView)) return;
@@ -285,7 +287,7 @@ export default function MapView({ initialPanel = "ranking", panelContent }: MapV
 
     window.addEventListener("nepick:home-panel", handlePanelView);
     return () => window.removeEventListener("nepick:home-panel", handlePanelView);
-  }, [isAuthenticated]);
+  }, [initialPanel, isAuthenticated]);
 
   useEffect(() => {
     if (!isAuthReady || typeof window === "undefined") return;
@@ -303,6 +305,7 @@ export default function MapView({ initialPanel = "ranking", panelContent }: MapV
   }, [isAuthReady, isAuthenticated, panelView]);
 
   useEffect(() => {
+    if (initialPanel === "nepick") return;
     const handleHomeReset = () => {
       setPanelView("ranking");
       setIsMyPickMapMode(false);
@@ -312,7 +315,7 @@ export default function MapView({ initialPanel = "ranking", panelContent }: MapV
     };
     window.addEventListener("nepick:home-reset", handleHomeReset);
     return () => window.removeEventListener("nepick:home-reset", handleHomeReset);
-  }, []);
+  }, [initialPanel]);
 
   const getDesktopInsets = useCallback((sidebarOpen = isDesktopSidebarOpen) => {
     const panelWidth = getDesktopPanelWidth();

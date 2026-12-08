@@ -117,11 +117,13 @@ export default function StorePosts({ slug, store, previewPosts, actions }: Store
   }, [actions, loadAll]);
 
   const isExpanded = allPosts !== null;
+  // 전체 글을 불러오는 중에 쓰거나 지우면, 먼저 보낸 요청은 바뀌기 전 목록을 받아 온다. 그래서 펼친 경우처럼 다시 불러온다
+  const shouldReloadAll = isExpanded || isLoading;
 
-  /** 댓글을 쓴 뒤: 접혀 있으면 미리보기만, 펼쳐 있으면 전체 목록까지 새로 고친다 */
+  /** 댓글을 쓴 뒤: 접혀 있으면 미리보기만, 펼쳐 있거나 펼치는 중이면 전체 목록까지 새로 고친다 */
   const handleSent = useCallback(async () => {
-    await (isExpanded ? reloadAfterWrite() : actions.refresh());
-  }, [actions, isExpanded, reloadAfterWrite]);
+    await (shouldReloadAll ? reloadAfterWrite() : actions.refresh());
+  }, [actions, shouldReloadAll, reloadAfterWrite]);
 
   const handleDelete = useCallback(async (post: NepickPostItem) => {
     setDeletingId(post.post_id);
@@ -130,14 +132,14 @@ export default function StorePosts({ slug, store, previewPosts, actions }: Store
       setDeleteTarget(null);
       actions.notify("댓글을 삭제했어요");
       // 접힌 카드는 펼치지 않고 게시판(미리보기 글)만 새로 고친다
-      await (isExpanded ? reloadAfterWrite() : actions.refresh());
+      await (shouldReloadAll ? reloadAfterWrite() : actions.refresh());
     } catch (deleteError) {
       setDeleteTarget(null);
       actions.handleError(deleteError, "삭제하지 못했어요. 다시 시도해 주세요.");
     } finally {
       setDeletingId(null);
     }
-  }, [actions, isExpanded, reloadAfterWrite]);
+  }, [actions, shouldReloadAll, reloadAfterWrite]);
 
   const handleCancelDelete = useCallback(() => setDeleteTarget(null), []);
   const handleConfirmDelete = useCallback(() => {
