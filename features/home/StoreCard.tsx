@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
+import PickCountBadge from "@/components/ui/PickCountBadge";
 import type { Store } from "@/types/database";
 
 interface Coordinates {
@@ -77,9 +78,7 @@ export default function StoreCard({ store, rank, onClick, userPosition }: StoreC
         </span>
       </div>
 
-      <span className="mt-0.5 shrink-0 rounded-full bg-primary-soft px-2.5 py-1 text-[11px] font-extrabold text-primary">
-        {new Intl.NumberFormat("ko-KR").format(store.pick_count)}픽
-      </span>
+      <PickCountBadge count={store.pick_count} className="mt-0.5" />
     </div>
   );
 }

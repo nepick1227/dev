@@ -3,6 +3,7 @@
 import { useState, useCallback, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { CloseIcon } from "@/components/ui/icons";
+import PickCountBadge from "@/components/ui/PickCountBadge";
 import { pushGtmEvent } from "@/lib/analytics/gtm";
 import { createClient } from "@/lib/supabase/client";
 import { openLoginPrompt } from "@/features/auth/login-prompt-events";
@@ -82,12 +83,12 @@ export default function SelectedStoreCard({ store, rank, onClose, desktopSidebar
           </button>
         </div>
 
-        <p className="mt-2.5 truncate text-[16px] font-[800] text-text-primary md:mt-3 md:text-[17px]">
-          {store.name}
-        </p>
-        <p className="mt-1 text-[12.5px] text-text-secondary md:mt-[5px] md:text-[13px]">
-          픽 {new Intl.NumberFormat("ko-KR").format(store.pick_count)}개
-        </p>
+        <div className="mt-2.5 flex min-w-0 items-center gap-2 md:mt-3">
+          <p className="min-w-0 truncate text-[16px] font-[800] text-text-primary md:text-[17px]">
+            {store.name}
+          </p>
+          <PickCountBadge count={store.pick_count} />
+        </div>
         <StoreBadges storeId={store.id} />
 
         <div className="mt-[9px] flex items-center gap-2 text-[12.5px] text-text-description md:mt-2.5 md:text-[13px]">
