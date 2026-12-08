@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState, useEffect, useMemo, type CSSProperties } from "react";
+import { useCallback, useRef, useState, useEffect, useMemo, type CSSProperties, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import KakaoMap from "@/components/map/KakaoMap";
 import RankingSheet, { type RankingSheetHandle } from "./RankingSheet";
@@ -175,9 +175,11 @@ function createLocationDot(map: kakao.maps.Map, lat: number, lng: number): kakao
 
 interface MapViewProps {
   initialPanel?: PanelView;
+  /** 웹 사이드바에 넣을 화면. initialPanel이 "nepick"일 때 쓴다 (네 픽 게시판 목록·게시판) */
+  panelContent?: ReactNode;
 }
 
-export default function MapView({ initialPanel = "ranking" }: MapViewProps) {
+export default function MapView({ initialPanel = "ranking", panelContent }: MapViewProps) {
   const mapViewportRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<kakao.maps.Map | null>(null);
   const rankingRef = useRef<RankingSheetHandle>(null);
@@ -930,7 +932,10 @@ export default function MapView({ initialPanel = "ranking" }: MapViewProps) {
   ]);
 
   // 플로팅 버튼 위치: 카드 열림 → 카드 위, collapsed → 시트(88px)+gap(8px) 위
-  if (!isAuthReady && panelView !== "ranking") {
+  // 랭킹과 네 픽은 비로그인도 볼 수 있다
+  const isPublicPanel = panelView === "ranking" || panelView === "nepick";
+
+  if (!isAuthReady && !isPublicPanel) {
     return (
       <div className="flex min-h-0 flex-1 items-center justify-center bg-bg">
         <Spinner size={28} />
@@ -938,7 +943,7 @@ export default function MapView({ initialPanel = "ranking" }: MapViewProps) {
     );
   }
 
-  if (isAuthReady && !isAuthenticated && panelView !== "ranking") {
+  if (isAuthReady && !isAuthenticated && !isPublicPanel) {
     return <AuthGate nextPath={panelView === "profile" ? "/profile" : "/mypick"} />;
   }
 
@@ -1044,6 +1049,8 @@ export default function MapView({ initialPanel = "ranking" }: MapViewProps) {
               )}
             </div>
           </>
+        ) : panelView === "nepick" ? (
+          <div className="flex min-h-0 flex-1 flex-col">{panelContent}</div>
         ) : (
           <HomePanelContent
             key={panelView}

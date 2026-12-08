@@ -19,17 +19,17 @@ const NAV_ITEMS: NavItem[] = [
     ),
   },
   {
-    href: "/nepick",
-    label: "네 픽",
-    icon: (active) => (
-      <TrophyIcon size={22} color={active ? "var(--color-primary)" : "var(--color-text-muted)"} />
-    ),
-  },
-  {
     href: "/mypick",
     label: "내 픽",
     icon: (active) => (
       <BookmarkIcon size={22} color={active ? "var(--color-primary)" : "var(--color-text-muted)"} />
+    ),
+  },
+  {
+    href: "/nepick",
+    label: "네 픽",
+    icon: (active) => (
+      <TrophyIcon size={22} color={active ? "var(--color-primary)" : "var(--color-text-muted)"} />
     ),
   },
   {

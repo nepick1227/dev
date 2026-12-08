@@ -11,6 +11,8 @@ import type { NepickBoardStoreItem, NepickPickResult, NepickPostItem } from "@/t
 import { fetchNepickBoard, NepickApiError, unpickNepickStore } from "./api";
 import BoardStoreCard from "./board-store-card";
 import LoadState from "./load-state";
+import { useIsNepickPanel } from "./panel-context";
+import NepickPanelHeader from "./panel-header";
 import PickSheet from "./pick-sheet";
 import type { NepickCardActions } from "./types";
 import WithdrawConfirm from "./withdraw-confirm";
@@ -26,6 +28,7 @@ type SheetState = { initialStoreId: number | null } | null;
 /** 게시판 페이지. 글 읽기부터 추천까지 모두 이 한 페이지에서 한다 */
 export default function BoardView({ slug }: BoardViewProps) {
   const router = useRouter();
+  const isPanel = useIsNepickPanel();
   const load = useCallback(() => fetchNepickBoard(slug), [slug]);
   const { data, error, reload } = useNepickResource(load);
   const { toast, showToast } = useToast();
@@ -112,15 +115,19 @@ export default function BoardView({ slug }: BoardViewProps) {
 
   return (
     <>
-      <Header title={foodName ?? "네 픽"} showBack onBack={() => router.push("/nepick")} />
-      <div className="hide-scrollbar min-h-0 flex-1 overflow-y-auto bg-bg">
+      {isPanel ? (
+        <NepickPanelHeader title={foodName ?? "네 픽"} onBack={() => router.push("/nepick")} />
+      ) : (
+        <Header title={foodName ?? "네 픽"} showBack onBack={() => router.push("/nepick")} />
+      )}
+      <div className={`min-h-0 flex-1 overflow-y-auto bg-bg ${isPanel ? "ranking-scrollbar" : "hide-scrollbar"}`}>
         {!data ? (
           <LoadState
             message={error?.message}
             onRetry={error && error.status !== 404 ? () => void reload() : undefined}
           />
         ) : (
-          <div className="app-content-readable flex flex-col gap-3 px-4 pb-6 pt-4 md:px-6">
+          <div className={`app-content-readable flex flex-col gap-3 pb-6 pt-4 ${isPanel ? "px-4" : "px-4 md:px-6"}`}>
             <div className="px-1 pb-1">
               <p className="text-[20px] font-[800] leading-snug tracking-[-0.5px] text-text-primary">
                 당신의 최고의 {foodName} 맛집은 어디인가요?
@@ -130,9 +137,9 @@ export default function BoardView({ slug }: BoardViewProps) {
                   내 추천 <strong className="font-bold">{myPick.name}</strong>
                 </p>
               )}
-              {/* 웹은 하단 고정 대신 내용 흐름 안에 둔다 */}
-              <div className="mt-4 hidden md:block">
-                <Button variant={myPick ? "secondary" : "primary"} size="md" onClick={() => openSheet(null)}>
+              {/* 웹은 하단 고정 대신 내용 흐름 안에 둔다. 아래 가게 카드와 같은 폭(바깥 px-1을 상쇄) */}
+              <div className="-mx-1 mt-4 hidden md:block">
+                <Button variant={myPick ? "secondary" : "primary"} fullWidth onClick={() => openSheet(null)}>
                   {pickButtonLabel}
                 </Button>
               </div>
