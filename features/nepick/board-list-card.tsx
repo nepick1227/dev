@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { formatBoardCount } from "@/lib/nepick";
 import { getBoardPhoto } from "./board-photos";
 import PickerBadge from "./picker-badge";
 import type { NepickBoardListItem } from "./types";
@@ -36,22 +37,27 @@ export default function BoardListCard({ board, isAboveFold }: BoardListCardProps
       <span aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-black/80 via-black/45 to-black/5" />
 
       <span className="flex items-center justify-between gap-2">
-        <span className="min-w-0 truncate text-[20px] font-[800] tracking-[-0.5px]">{board.food_name}</span>
+        {/* 게시판 이름 옆에 추천 N · 가게 N. 글자 크기가 달라서 가운데가 아니라 글자 아랫선에 맞춘다 */}
+        <span className="flex min-w-0 items-baseline gap-2">
+          <span className="min-w-0 truncate text-[20px] font-[800] tracking-[-0.5px]">{board.food_name}</span>
+          <span className="shrink-0 whitespace-nowrap text-[13px] text-white/80">
+            추천 {formatBoardCount(board.pick_count)} · 가게 {formatBoardCount(board.store_count)}
+          </span>
+        </span>
         {board.is_picked && <PickerBadge />}
       </span>
       <span className="text-[14px] leading-snug text-white/90">
-        당신의 최고의 {board.food_name} 맛집은 어디인가요?
+        네픽이 뽑은 최고의 맛집
       </span>
-      {board.top_store_name ? (
-        <span className="flex min-w-0 text-[13px] text-white/80">
-          <span className="truncate">
+      <span className="truncate text-[13px] text-white/80">
+        {board.top_store_name ? (
+          <>
             1위 <strong className="font-bold text-white">{board.top_store_name}</strong>
-          </span>
-          <span className="shrink-0 whitespace-pre"> · 네픽지수 {board.top_nepick_index} · 참여 {board.pick_count}명</span>
-        </span>
-      ) : (
-        <span className="text-[13px] text-white/80">아직 추천이 없어요</span>
-      )}
+          </>
+        ) : (
+          "아직 추천이 없어요"
+        )}
+      </span>
     </Link>
   );
 }
