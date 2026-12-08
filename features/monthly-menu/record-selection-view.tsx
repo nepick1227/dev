@@ -21,7 +21,7 @@ export default function RecordSelectionView({
         <p className="text-[16px] font-bold text-text-primary">사진 기록이 더 필요해요</p>
         <p className="mt-2 text-[13px] leading-relaxed text-text-secondary">
           전월에 이미지가 포함된 기록이 3개 이상일 때<br />
-          월간 메뉴판을 만들 수 있습니다.
+          월간 메뉴판을 만들 수 있어요.
         </p>
       </div>
     );
@@ -32,7 +32,7 @@ export default function RecordSelectionView({
       <div className="flex min-h-72 flex-col items-center justify-center text-center">
         <p className="text-[16px] font-bold text-text-primary">이번 달 메뉴판을 모두 만들었어요</p>
         <p className="mt-2 text-[13px] text-text-secondary">
-          월간 메뉴판은 한 달에 {MONTHLY_MENU_MAX_GENERATIONS}번까지 생성할 수 있습니다.
+          월간 메뉴판은 한 달에 {MONTHLY_MENU_MAX_GENERATIONS}번까지 생성할 수 있어요.
         </p>
       </div>
     );

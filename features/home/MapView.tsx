@@ -1041,7 +1041,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
                     {isMyPickOnlyView ? "아직 내가 픽한 맛집이 없어요" : "이 지역에 기록된 가게가 없어요"}
                   </p>
                   <p className="mt-1 text-[13px]">
-                    {isMyPickOnlyView ? "내 픽을 추가하면 지도에 표시됩니다" : "지도를 이동하거나 첫 기록을 남겨보세요!"}
+                    {isMyPickOnlyView ? "내 픽을 추가하면 지도에 표시돼요" : "지도를 이동하거나 첫 기록을 남겨보세요"}
                   </p>
                 </div>
               ) : (
@@ -1113,7 +1113,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
           style={{ bottom: "96px", transition: "bottom 0.3s ease-out" }}
         >
           <span>🏆</span>
-          <span>랭킹보기</span>
+          <span>랭킹 보기</span>
         </button>
       ) : !isMapFull && !selectedStore && !isMyPickOnlyView && (
         <button
@@ -1125,7 +1125,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
           }}
         >
           <span>🗺️</span>
-          <span>지도보기</span>
+          <span>지도 보기</span>
         </button>
       )}
 
@@ -1186,7 +1186,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
         isOpen={showNoPickModal}
         onClose={() => setShowNoPickModal(false)}
         variant="dialog"
-        title="아직 내 픽이 없어요!"
+        title="아직 내 픽이 없어요"
         footer={
           <div className="flex gap-2">
             <Button variant="secondary" size="md" fullWidth onClick={() => setShowNoPickModal(false)}>

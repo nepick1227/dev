@@ -109,7 +109,7 @@ function MonthPickerModal({ year, month, onSelect, onClose }: MonthPickerModalPr
         {yearMode ? (
           <>
             <p className="mb-[14px] text-center text-[15.5px] font-[800] text-text-primary">
-              년도 선택
+              연도 선택
             </p>
             <div className="grid grid-cols-3 gap-2">
               {Array.from({ length: 12 }, (_, i) => startYear + i).map((y) => {
@@ -144,7 +144,7 @@ function MonthPickerModal({ year, month, onSelect, onClose }: MonthPickerModalPr
               <button
                 onClick={() => setSelYear((y) => y - 1)}
                 className="flex h-[30px] w-[30px] items-center justify-center rounded-[9px] bg-bg-soft active:opacity-70"
-                aria-label="이전 년도"
+                aria-label="이전 연도"
               >
                 <ChevronLeftIcon size={18} color="var(--color-text-primary)" />
               </button>
@@ -158,7 +158,7 @@ function MonthPickerModal({ year, month, onSelect, onClose }: MonthPickerModalPr
                 onClick={() => { if (selYear < nowY) setSelYear((y) => y + 1); }}
                 disabled={selYear >= nowY}
                 className="flex h-[30px] w-[30px] items-center justify-center rounded-[9px] bg-bg-soft active:opacity-70 disabled:opacity-30"
-                aria-label="다음 년도"
+                aria-label="다음 연도"
               >
                 <ChevronRightIcon size={18} color="var(--color-text-primary)" />
               </button>

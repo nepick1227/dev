@@ -19,12 +19,12 @@ async function requestJson<T>(path: string, init?: RequestInit, fallbackError = 
   try {
     response = await fetch(path, { cache: "no-store", ...init });
   } catch {
-    throw new NepickApiError("네트워크 연결을 확인하고 다시 시도해 주세요.", 0);
+    throw new NepickApiError("네트워크 연결을 확인하고 다시 시도해 주세요", 0);
   }
 
   // 로그인이 풀려 proxy가 로그인 페이지로 보낸 경우 (redirect: "manual"로 보낸 요청)
   if (response.type === "opaqueredirect") {
-    throw new NepickApiError("로그인이 필요해요.", 401);
+    throw new NepickApiError("로그인이 필요해요", 401);
   }
 
   const data = await response.json().catch(() => null) as (T & { error?: string; code?: string }) | null;

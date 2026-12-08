@@ -24,7 +24,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
 
   const boardStoreId = Number(req.nextUrl.searchParams.get("boardStoreId"));
   if (!Number.isSafeInteger(boardStoreId) || boardStoreId <= 0) {
-    return NextResponse.json({ error: "잘못된 요청이에요." }, { status: 400 });
+    return NextResponse.json({ error: "잘못된 요청이에요" }, { status: 400 });
   }
 
   try {

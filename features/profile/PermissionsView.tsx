@@ -86,7 +86,7 @@ export default function PermissionsView() {
     const hasPrompt = location === "prompt" || camera === "prompt";
 
     if (!hasPrompt) {
-      showToast("권한 변경은 기기 설정에서 직접 변경할 수 있어요.");
+      showToast("권한은 기기 설정에서 바꿀 수 있어요");
       return;
     }
 

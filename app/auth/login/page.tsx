@@ -204,11 +204,11 @@ function LoginContent() {
   // URL 에러 파라미터를 직접 메시지로 변환 (effect 불필요)
   const errorMessage =
     initialError === "account_deleted"
-      ? "탈퇴 후 30일 이내에는 동일 계정으로 재가입이 불가합니다."
+      ? "탈퇴 후 30일 동안은 같은 계정으로 다시 가입할 수 없어요"
       : initialError === "provider_conflict"
-      ? "이미 다른 로그인 방식으로 가입된 이메일입니다. 기존 로그인 방식으로 로그인해 주세요."
+      ? "이미 다른 로그인 방식으로 가입된 이메일이에요. 기존 로그인 방식으로 로그인해 주세요."
       : initialError === "login_failed" || initialError === "auth_failed"
-      ? "로그인에 실패했습니다. 다시 시도해 주세요."
+      ? "로그인에 실패했어요. 다시 시도해 주세요."
       : null;
 
   const handleOAuthLogin = useCallback(async (provider: "kakao" | "google") => {
@@ -227,7 +227,7 @@ function LoginContent() {
     });
 
     if (error) {
-      setLoginError("로그인을 시작할 수 없습니다. 잠시 후 다시 시도해 주세요.");
+      setLoginError("로그인을 시작할 수 없어요. 잠시 후 다시 시도해 주세요.");
       setLoadingProvider(null);
     }
   }, [next]);

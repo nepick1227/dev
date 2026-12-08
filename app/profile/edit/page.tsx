@@ -56,7 +56,7 @@ export default function ProfileEditPage() {
         }
       >
         <p className="text-[14px] leading-relaxed text-text-secondary">
-          변경한 내용은 저장되지 않습니다.
+          변경한 내용은 저장되지 않아요.
         </p>
       </Modal>
 
@@ -76,7 +76,7 @@ export default function ProfileEditPage() {
           <ProfileEditForm profile={profile} onHasChanges={(has) => { hasChangesRef.current = has; }} />
         ) : (
           <div className="flex flex-1 flex-col items-center justify-center px-6 text-center text-text-secondary">
-            <p className="text-[14px] font-semibold text-text-primary">프로필을 불러오지 못했어요.</p>
+            <p className="text-[14px] font-semibold text-text-primary">프로필을 불러오지 못했어요</p>
             <p className="mt-1 text-[13px]">잠시 후 화면을 새로고침해 주세요.</p>
           </div>
         )}

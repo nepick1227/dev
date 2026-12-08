@@ -57,7 +57,7 @@ export async function GET(req: NextRequest) {
 
   const { supabase, user } = await getAuthenticatedContext();
   if (!user) {
-    return NextResponse.json({ error: "로그인이 필요합니다." }, { status: 401 });
+    return NextResponse.json({ error: "로그인이 필요해요" }, { status: 401 });
   }
 
   const month = getPreviousMonthWindow();
@@ -85,7 +85,7 @@ export async function GET(req: NextRequest) {
   ]);
 
   if (recordsError) {
-    return NextResponse.json({ error: "전월 기록을 불러오지 못했습니다." }, { status: 500 });
+    return NextResponse.json({ error: "전월 기록을 불러오지 못했어요" }, { status: 500 });
   }
 
   const records = await toMonthlyMenuRecords(supabase, (recordRows ?? []) as unknown as RecordRow[]);
@@ -122,14 +122,14 @@ export async function PATCH(req: NextRequest) {
 
   const { supabase, user } = await getAuthenticatedContext();
   if (!user) {
-    return NextResponse.json({ error: "로그인이 필요합니다." }, { status: 401 });
+    return NextResponse.json({ error: "로그인이 필요해요" }, { status: 401 });
   }
 
   const { data: body, error: bodyError } = await readJsonBody<{ action?: string }>(req, 1024);
   if (bodyError) return bodyError;
 
   if (body?.action !== "seen") {
-    return NextResponse.json({ error: "잘못된 요청입니다." }, { status: 400 });
+    return NextResponse.json({ error: "잘못된 요청이에요" }, { status: 400 });
   }
 
   const month = getPreviousMonthWindow();
@@ -138,7 +138,7 @@ export async function PATCH(req: NextRequest) {
   });
 
   if (error) {
-    return NextResponse.json({ error: "노출 상태를 저장하지 못했습니다." }, { status: 500 });
+    return NextResponse.json({ error: "노출 상태를 저장하지 못했어요" }, { status: 500 });
   }
 
   return NextResponse.json({ ok: true });

@@ -130,7 +130,7 @@ export default function BoardView({ slug }: BoardViewProps) {
           <div className={`app-content-readable flex flex-col gap-3 pb-6 pt-4 ${isPanel ? "px-4" : "px-4 md:px-6"}`}>
             <div className="px-1 pb-1">
               <p className="text-[20px] font-[800] leading-snug tracking-[-0.5px] text-text-primary">
-                당신의 최고의 {foodName} 맛집은 어디인가요?
+                최고의 {foodName} 맛집은 어디인가요?
               </p>
               {myPick && (
                 <p className="mt-1.5 text-[13px] text-text-body">

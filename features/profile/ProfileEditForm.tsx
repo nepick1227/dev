@@ -160,7 +160,7 @@ export default function ProfileEditForm({ profile, onSaved, onHasChanges, action
     try {
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error("로그인이 필요합니다");
+      if (!user) throw new Error("로그인이 필요해요");
 
       let profileImageUrl: string | null = profile.profile_image;
 
@@ -170,7 +170,7 @@ export default function ProfileEditForm({ profile, onSaved, onHasChanges, action
         const { error: uploadError } = await supabase.storage
           .from("profile-images")
           .upload(filePath, imageFile, { upsert: true });
-        if (uploadError) throw new Error("이미지 업로드에 실패했습니다. 다시 시도해 주세요.");
+        if (uploadError) throw new Error("이미지 업로드에 실패했어요. 다시 시도해 주세요.");
         profileImageUrl = filePath;
       } else if (removeImage) {
         profileImageUrl = null;

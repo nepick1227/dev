@@ -43,7 +43,7 @@ export async function findActiveBoard(client: NepickClient, slug: string) {
 }
 
 export function boardNotFound() {
-  return NextResponse.json({ error: "게시판을 찾을 수 없어요." }, { status: 404 });
+  return NextResponse.json({ error: "게시판을 찾을 수 없어요" }, { status: 404 });
 }
 
 function errorMessageOf(error: unknown) {
@@ -106,7 +106,7 @@ function findWriteErrorCode(message: string): NepickErrorCode | null {
 }
 
 /** 24시간 한도(신고·음식 제안)에 걸렸을 때. 잠시 뒤 다시 해도 계속 실패하므로 따로 안내한다 */
-export const DAILY_LIMIT_MESSAGE = "오늘은 더 보낼 수 없어요. 내일 다시 보내 주세요";
+export const DAILY_LIMIT_MESSAGE = "오늘은 더 보낼 수 없어요. 내일 다시 보내 주세요.";
 
 // DB의 nepick_clean_text가 양 끝에서 지우는 문자와 같게 맞춘다 (공백, 눈에 안 보이는 문자)
 const NEPICK_TRIM_PATTERN = /^[ \t\r\n ᅟᅠ​‌‍⁠　ㅤ﻿ﾠ]+|[ \t\r\n ᅟᅠ​‌‍⁠　ㅤ﻿ﾠ]+$/g;

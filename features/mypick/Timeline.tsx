@@ -62,7 +62,7 @@ export default function Timeline({
     try {
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error("로그인이 필요합니다");
+      if (!user) throw new Error("로그인이 필요해요");
 
       let query = supabase
         .from("records")
@@ -235,7 +235,7 @@ export default function Timeline({
                     ? "검색 결과가 없어요"
                     : viewMode === "monthly"
                       ? "이 달의 기록이 없어요"
-                      : "아직 내가 픽한 맛집이 없어요!"}
+                      : "아직 내가 픽한 맛집이 없어요"}
                 </p>
                 <p className="mt-1 text-[13px] text-text-tertiary">
                   {searchQuery

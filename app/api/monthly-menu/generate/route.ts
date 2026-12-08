@@ -39,18 +39,18 @@ export async function POST(req: NextRequest) {
     recordIds.length < 2 ||
     recordIds.length > 3
   ) {
-    return NextResponse.json({ error: "기록을 2~3개 선택해 주세요." }, { status: 400 });
+    return NextResponse.json({ error: "기록을 2~3개 선택해 주세요" }, { status: 400 });
   }
 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) {
-    return NextResponse.json({ error: "로그인이 필요합니다." }, { status: 401 });
+    return NextResponse.json({ error: "로그인이 필요해요" }, { status: 401 });
   }
 
   const month = getPreviousMonthWindow();
   if (month.currentDay < 5) {
-    return NextResponse.json({ error: "월간 메뉴판은 매월 5일부터 만들 수 있습니다." }, { status: 400 });
+    return NextResponse.json({ error: "월간 메뉴판은 매월 5일부터 만들 수 있어요" }, { status: 400 });
   }
 
   const { data: recordRows, error: recordsError } = await supabase
@@ -64,11 +64,11 @@ export async function POST(req: NextRequest) {
     .lt("visited_at", month.endIso);
 
   if (recordsError) {
-    return NextResponse.json({ error: "선택한 기록을 확인하지 못했습니다." }, { status: 500 });
+    return NextResponse.json({ error: "선택한 기록을 확인하지 못했어요" }, { status: 500 });
   }
 
   if ((recordRows ?? []).length !== recordIds.length) {
-    return NextResponse.json({ error: "전월의 이미지 포함 기록만 선택할 수 있습니다." }, { status: 400 });
+    return NextResponse.json({ error: "전월의 이미지 포함 기록만 선택할 수 있어요" }, { status: 400 });
   }
 
   if (IS_UNLIMITED_DEV) {
@@ -89,8 +89,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         error: isLimit
-          ? `이번 달 생성 횟수 ${MONTHLY_MENU_MAX_GENERATIONS}회를 모두 사용했습니다.`
-          : "생성 횟수를 확인하지 못했습니다.",
+          ? `이번 달 생성 횟수 ${MONTHLY_MENU_MAX_GENERATIONS}회를 모두 사용했어요`
+          : "생성 횟수를 확인하지 못했어요",
       },
       { status: isLimit ? 429 : 500 }
     );

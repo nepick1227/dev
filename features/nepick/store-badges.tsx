@@ -42,7 +42,7 @@ export default function StoreBadges({ storeId }: StoreBadgesProps) {
   const hiddenCount = badges.length - MAX_VISIBLE_BADGES;
 
   return (
-    <ul className="mt-2 flex flex-wrap items-center gap-1.5" aria-label="네 픽 뱃지">
+    <ul className="mt-2 flex flex-wrap items-center gap-1.5" aria-label="네 픽 배지">
       {badges.slice(0, MAX_VISIBLE_BADGES).map((badge) => (
         <li
           key={badge.slug}

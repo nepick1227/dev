@@ -42,7 +42,7 @@ export default function BoardList() {
     <>
       {boards.length === 0 ? (
         <p className="px-6 py-20 text-center text-[14px] text-text-secondary">
-          아직 열린 게시판이 없어요.
+          아직 열린 게시판이 없어요
         </p>
       ) : (
         <ul className="flex flex-col gap-3">

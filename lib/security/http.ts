@@ -48,7 +48,7 @@ export function checkRateLimit(
 
   const retryAfter = Math.max(1, Math.ceil((current.resetAt - now) / 1000));
   return NextResponse.json(
-    { error: "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요." },
+    { error: "요청이 너무 많아요. 잠시 후 다시 시도해 주세요." },
     {
       status: 429,
       headers: { "Retry-After": String(retryAfter) },
@@ -62,7 +62,7 @@ export async function readJsonBody<T>(req: NextRequest, maxBytes: number) {
     return {
       data: null,
       error: NextResponse.json(
-        { error: "요청 내용이 너무 큽니다." },
+        { error: "요청 내용이 너무 커요" },
         { status: 413 }
       ),
     };
@@ -73,7 +73,7 @@ export async function readJsonBody<T>(req: NextRequest, maxBytes: number) {
     return {
       data: null,
       error: NextResponse.json(
-        { error: "요청 내용이 너무 큽니다." },
+        { error: "요청 내용이 너무 커요" },
         { status: 413 }
       ),
     };
@@ -85,7 +85,7 @@ export async function readJsonBody<T>(req: NextRequest, maxBytes: number) {
     return {
       data: null,
       error: NextResponse.json(
-        { error: "잘못된 요청입니다." },
+        { error: "잘못된 요청이에요" },
         { status: 400 }
       ),
     };

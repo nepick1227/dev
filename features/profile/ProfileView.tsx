@@ -101,7 +101,7 @@ export default function ProfileView({ profile, stats, providers, onNavigate, com
         }
       >
         <p className="text-[14px] leading-relaxed text-text-secondary">
-          정말 로그아웃 하시겠어요?
+          정말 로그아웃하시겠어요?
         </p>
       </Modal>
 
@@ -138,7 +138,7 @@ export default function ProfileView({ profile, stats, providers, onNavigate, com
 
             {/* 한줄소개 */}
             <p className="mb-4 line-clamp-2 text-[13.5px] leading-[1.5] text-text-description md:mb-[14px] md:text-[14px]">
-              {profile.intro ?? "소개를 작성해보세요!"}
+              {profile.intro ?? "소개를 작성해보세요"}
             </p>
 
             {/* 기록 통계 */}

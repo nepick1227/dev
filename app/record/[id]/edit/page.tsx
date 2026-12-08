@@ -86,7 +86,7 @@ export default function RecordEditPage() {
         }
       >
         <p className="text-[14px] leading-relaxed text-text-secondary">
-          수정 중인 내용은 저장되지 않습니다.
+          수정 중인 내용은 저장되지 않아요.
         </p>
       </Modal>
 

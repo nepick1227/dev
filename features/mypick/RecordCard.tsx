@@ -159,7 +159,7 @@ export default function RecordCard({
           </div>
         }
       >
-        <p className="text-[14px] leading-relaxed text-text-secondary">삭제된 기록은 복구할 수 없습니다.</p>
+        <p className="text-[14px] leading-relaxed text-text-secondary">삭제한 기록은 복구할 수 없어요.</p>
       </Modal>
 
       <div className="flex gap-0">

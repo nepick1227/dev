@@ -46,7 +46,7 @@ export async function GET(req: NextRequest) {
   if (rateLimited) return rateLimited;
 
   if (!KAKAO_REST_API_KEY) {
-    return NextResponse.json({ error: "장소 검색을 사용할 수 없습니다." }, { status: 503 });
+    return NextResponse.json({ error: "장소 검색을 사용할 수 없어요" }, { status: 503 });
   }
 
   const { searchParams } = req.nextUrl;
@@ -56,16 +56,16 @@ export async function GET(req: NextRequest) {
   const y = searchParams.get("y");
 
   if (!query) {
-    return NextResponse.json({ error: "검색어를 입력하세요." }, { status: 400 });
+    return NextResponse.json({ error: "검색어를 입력해 주세요" }, { status: 400 });
   }
   if (query.length > 100) {
-    return NextResponse.json({ error: "검색어는 100자 이하여야 합니다." }, { status: 400 });
+    return NextResponse.json({ error: "검색어는 100자 이하로 입력해 주세요" }, { status: 400 });
   }
   if (!ALLOWED_CATEGORY_GROUP_CODES.has(categoryGroupCode)) {
-    return NextResponse.json({ error: "잘못된 검색 조건입니다." }, { status: 400 });
+    return NextResponse.json({ error: "잘못된 검색 조건이에요" }, { status: 400 });
   }
   if ((x || y) && (!isValidCoordinate(x, 124, 132) || !isValidCoordinate(y, 33, 39))) {
-    return NextResponse.json({ error: "잘못된 위치 정보입니다." }, { status: 400 });
+    return NextResponse.json({ error: "잘못된 위치 정보예요" }, { status: 400 });
   }
 
   const params = new URLSearchParams({

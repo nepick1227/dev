@@ -139,7 +139,7 @@ export default function RecordEditForm({
     try {
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error("로그인이 필요합니다");
+      if (!user) throw new Error("로그인이 필요해요");
 
       let imageUrl: string | null = record.image_url;
 
@@ -255,7 +255,7 @@ export default function RecordEditForm({
           </div>
         }
       >
-        <p className="text-[14px] leading-relaxed text-text-secondary">저장 시 기존 사진이 삭제됩니다.</p>
+        <p className="text-[14px] leading-relaxed text-text-secondary">저장하면 기존 사진이 삭제돼요.</p>
       </Modal>
 
       <Modal
@@ -275,7 +275,7 @@ export default function RecordEditForm({
         }
       >
         <p className="text-[14px] leading-relaxed text-text-secondary">
-          삭제된 기록은 복구할 수 없습니다.
+          삭제한 기록은 복구할 수 없어요.
         </p>
       </Modal>
 

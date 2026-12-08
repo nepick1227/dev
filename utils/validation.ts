@@ -28,13 +28,13 @@ export function validateNickname(nickname: string): ValidationResult {
     return { isValid: false, message: `닉네임 ${validation.nickname.max}자 이하로 입력해 주세요` };
   }
   if (/[^가-힣a-zA-Z0-9_.]/.test(trimmed)) {
-    return { isValid: false, message: "특수문자는 _ 와 . 만 사용할 수 있어요" };
+    return { isValid: false, message: "특수문자는 밑줄(_)과 마침표(.)만 사용할 수 있어요" };
   }
   if (trimmed.startsWith(".") || trimmed.endsWith(".")) {
-    return { isValid: false, message: ". 는 첫 글자와 마지막 글자에 사용할 수 없어요" };
+    return { isValid: false, message: "마침표(.)는 첫 글자와 마지막 글자에 사용할 수 없어요" };
   }
   if (/\.\./.test(trimmed)) {
-    return { isValid: false, message: ". 는 연속해서 사용할 수 없어요" };
+    return { isValid: false, message: "마침표(.)는 연속해서 사용할 수 없어요" };
   }
   if (containsBannedWord(trimmed)) {
     return { isValid: false, message: "사용할 수 없는 단어가 포함되어 있어요" };
@@ -48,7 +48,7 @@ export function validateNickname(nickname: string): ValidationResult {
  */
 export function validateIntro(intro: string): ValidationResult {
   if (intro.length > validation.intro.max) {
-    return { isValid: false, message: `한줄소개는 ${validation.intro.max}자 이하여야 합니다` };
+    return { isValid: false, message: `한줄소개는 ${validation.intro.max}자 이하로 입력해 주세요` };
   }
   return { isValid: true, message: "" };
 }
@@ -63,7 +63,7 @@ export function validateComment(comment: string): ValidationResult {
     return { isValid: false, message: "코멘트를 입력해주세요" };
   }
   if (trimmed.length > validation.comment.max) {
-    return { isValid: false, message: `코멘트는 ${validation.comment.max}자 이하여야 합니다` };
+    return { isValid: false, message: `코멘트는 ${validation.comment.max}자 이하로 입력해 주세요` };
   }
 
   return { isValid: true, message: "" };
@@ -80,11 +80,11 @@ export function validateImageFile(file: File): ValidationResult {
   if (!isAllowedType && !isAllowedExtension) {
     return {
       isValid: false,
-      message: "JPG, PNG, WebP, HEIC, HEIF 형식의 이미지만 업로드할 수 있습니다",
+      message: "JPG, PNG, WebP, HEIC, HEIF 형식의 이미지만 업로드할 수 있어요",
     };
   }
   if (file.size > validation.imageSize) {
-    return { isValid: false, message: "이미지 크기는 5MB 이하여야 합니다" };
+    return { isValid: false, message: "이미지는 5MB 이하로 올려 주세요" };
   }
 
   return { isValid: true, message: "" };

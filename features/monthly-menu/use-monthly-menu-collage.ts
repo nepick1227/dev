@@ -4,9 +4,9 @@ import type { MonthlyMenuClaimResult } from "@/lib/monthly-menu";
 import { drawMonthlyMenuCollage, type CollageItem } from "./draw-collage";
 import { shareOrDownloadImage } from "./share-image";
 
-export const PHOTO_LOAD_ERROR = "사진을 불러오지 못했어요. 다시 시도해 주세요";
+export const PHOTO_LOAD_ERROR = "사진을 불러오지 못했어요. 다시 시도해 주세요.";
 const NETWORK_ERROR = "네트워크 연결을 확인하고 다시 시도해 주세요";
-const GENERATE_ERROR = "메뉴판을 만들지 못했어요. 잠시 후 다시 시도해 주세요";
+const GENERATE_ERROR = "메뉴판을 만들지 못했어요. 잠시 후 다시 시도해 주세요.";
 
 interface Collage {
   objectUrl: string;

@@ -39,7 +39,7 @@ async function resolveStoreId(place: KakaoPlace) {
 
   if (!response.ok) {
     const data = await response.json().catch(() => null) as { error?: string } | null;
-    throw new Error(data?.error ?? "가게 정보를 확인하지 못했습니다.");
+    throw new Error(data?.error ?? "가게 정보를 확인하지 못했어요");
   }
 
   const data = await response.json() as { storeId?: number };
@@ -130,7 +130,7 @@ export default function RecordForm({
       const supabase = createClient();
       const { data: { session } } = await supabase.auth.getSession();
       const user = session?.user;
-      if (!user) throw new Error("로그인이 필요합니다");
+      if (!user) throw new Error("로그인이 필요해요");
 
       const storeId = await resolveStoreId(selectedPlace);
 
@@ -148,7 +148,7 @@ export default function RecordForm({
 
       // 가게 검증·이미지 업로드 사이 세션이 만료됐을 수 있어 저장 직전 사용자를 다시 확인한다.
       const { data: { user: currentUser } } = await supabase.auth.getUser();
-      if (!currentUser) throw new Error("로그인이 필요합니다");
+      if (!currentUser) throw new Error("로그인이 필요해요");
 
       const recordData: RecordInsert = {
         user_id: currentUser.id,

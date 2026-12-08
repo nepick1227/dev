@@ -65,7 +65,7 @@ function SignupContent() {
 
     if (error) {
       setNicknameStatus("error");
-      setNicknameMessage("닉네임 확인에 실패했습니다. 다시 시도해 주세요.");
+      setNicknameMessage("닉네임 확인에 실패했어요. 다시 시도해 주세요.");
     } else if (!isAvailable) {
       setNicknameStatus("taken");
       setNicknameMessage("이미 사용 중인 닉네임이에요");
@@ -100,7 +100,7 @@ function SignupContent() {
     try {
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error("로그인 정보를 확인할 수 없습니다");
+      if (!user) throw new Error("로그인 정보를 확인할 수 없어요");
 
       const { error } = await supabase.from("profiles").upsert({
         id: user.id,
@@ -126,7 +126,7 @@ function SignupContent() {
       setTimeout(() => router.push(nextPath), 800);
     } catch (err) {
       console.error("[Signup]", err instanceof Error ? err.message : "unknown error");
-      showToast("저장에 실패했습니다. 다시 시도해 주세요.");
+      showToast("저장에 실패했어요. 다시 시도해 주세요.");
     } finally {
       setIsSaving(false);
     }
@@ -154,7 +154,7 @@ function SignupContent() {
       });
       if (error) {
         if (error.code === "23505") {
-          showToast("기본 닉네임이 이미 사용 중입니다. 닉네임을 직접 입력해 주세요.");
+          showToast("기본 닉네임이 이미 사용 중이에요. 닉네임을 직접 입력해 주세요.");
           return;
         }
         throw error;
@@ -165,7 +165,7 @@ function SignupContent() {
       setTimeout(() => router.push(nextPath), 800);
     } catch (err) {
       console.error("[SignupSkip]", err instanceof Error ? err.message : "unknown error");
-      showToast("오류가 발생했습니다. 다시 시도해 주세요.");
+      showToast("오류가 발생했어요. 다시 시도해 주세요.");
     } finally {
       setIsSaving(false);
     }
@@ -211,7 +211,7 @@ function SignupContent() {
               type="text"
               value={nickname}
               onChange={(e) => handleNicknameChange(e.target.value)}
-              placeholder="2~12자, 특수문자는 _ . 만 가능"
+              placeholder="2~12자, 특수문자는 _와 .만 가능"
               className={[
                 "h-[52px] w-full rounded-[12px] border-[1.5px] bg-surface px-[15px] pr-12 text-[15px] text-text-primary outline-none transition-colors duration-200 placeholder:text-text-muted",
                 inputBorderClass,
