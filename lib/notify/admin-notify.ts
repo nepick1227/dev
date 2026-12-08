@@ -1,0 +1,71 @@
+/**
+ * 운영자 알림 (네 픽 신고·음식 제안 접수). 서버 라우트에서만 쓴다.
+ *
+ * 슬랙 Incoming Webhook으로 채널에 메시지를 보낸다. 환경변수:
+ * - SLACK_WEBHOOK_URL: 웹훅 주소(비밀값, https://hooks.slack.com/services/...). 없으면 보내지 않고 넘어간다 (로컬 개발 등)
+ *   받는 채널을 바꾸려면 슬랙에서 다른 채널로 웹훅을 새로 만들어 이 값만 바꾸면 된다
+ *
+ * 알림 실패는 신고·제안 접수를 막지 않는다. 서버 로그에만 남긴다.
+ */
+
+const SLACK_WEBHOOK_PREFIX = "https://hooks.slack.com/";
+const SEND_TIMEOUT_MS = 5_000;
+/** 알림에 넣는 사용자 글 최대 길이 (DB 제한 200자보다 넉넉하게) */
+const MAX_FIELD_LENGTH = 500;
+
+interface AdminNotice {
+  /** 메시지 첫 줄(굵게). 예: (글 #123) 신고 접수: 햄버거 > 포온스수제버거 */
+  title: string;
+  /** 본문 줄. 사용자 입력이 들어가므로 각 값은 noticeSafeText로 감싼다 */
+  lines: string[];
+}
+
+/**
+ * 알림에 넣을 사용자 글. 줄바꿈을 한 줄로 합치고 길이를 자른 뒤,
+ * 슬랙 서식 문자(&, <, >)를 바꿔 @channel 호출이나 링크로 바뀌지 않게 한다
+ */
+export function noticeSafeText(value: string | null | undefined) {
+  if (!value) return "(없음)";
+  const singleLine = value.replace(/[\r\n]+/g, " ").trim();
+  const clipped = singleLine.length > MAX_FIELD_LENGTH ? `${singleLine.slice(0, MAX_FIELD_LENGTH)}…` : singleLine;
+  return clipped.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+/** 알림에 적는 한국 시각. 예: 2026. 12. 8. 오후 3:12:05 */
+export function formatKoreanTime(value: string | Date) {
+  return new Date(value).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" });
+}
+
+export async function sendAdminNotice({ title, lines }: AdminNotice) {
+  const webhookUrl = process.env.SLACK_WEBHOOK_URL?.trim();
+  if (!webhookUrl) {
+    console.warn("[AdminNotice] SLACK_WEBHOOK_URL이 없어 슬랙 알림을 보내지 않았어요:", title);
+    return;
+  }
+  if (!webhookUrl.startsWith(SLACK_WEBHOOK_PREFIX)) {
+    console.error("[AdminNotice] SLACK_WEBHOOK_URL이 슬랙 웹훅 주소가 아니에요");
+    return;
+  }
+
+  const text = [
+    `*[네픽] ${title}*`,
+    ...lines,
+    "",
+    `접수 시각: ${formatKoreanTime(new Date())}`,
+  ].join("\n");
+
+  try {
+    const response = await fetch(webhookUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text }),
+      signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
+    });
+
+    if (!response.ok) {
+      console.error("[AdminNotice] 슬랙 알림 실패", response.status, await response.text().catch(() => ""));
+    }
+  } catch (error) {
+    console.error("[AdminNotice] 슬랙 알림 오류", error instanceof Error ? error.message : error);
+  }
+}

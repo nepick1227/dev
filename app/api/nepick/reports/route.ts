@@ -1,5 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { NEPICK_POST_MAX_LENGTH } from "@/lib/nepick";
+import { formatKoreanTime, noticeSafeText, sendAdminNotice } from "@/lib/notify/admin-notify";
 import { checkRateLimit, readJsonBody } from "@/lib/security/http";
 import {
   badRequest,
@@ -9,7 +10,55 @@ import {
   isPositiveId,
   loginRequired,
   writeFailed,
+  type NepickClient,
 } from "../_lib/server";
+
+interface ReportedPostRow {
+  body: string;
+  created_at: string;
+  nepick_board_stores: {
+    stores: { name: string } | null;
+    nepick_boards: { food_name: string; slug: string } | null;
+  } | null;
+}
+
+/** 신고 접수 슬랙 알림. 글 내용과 가게·게시판을 함께 적는다. 조회가 실패해도 번호만으로 보낸다 */
+async function notifyReport(client: NepickClient, postId: number, reason: string, reporterId: string) {
+  let post: ReportedPostRow | null = null;
+  try {
+    const { data } = await client
+      .from("nepick_posts")
+      .select("body, created_at, nepick_board_stores(stores(name), nepick_boards(food_name, slug))")
+      .eq("id", postId)
+      .maybeSingle();
+    post = data as unknown as ReportedPostRow | null;
+  } catch {
+    // 조회 실패는 무시하고 번호만 보낸다
+  }
+
+  const board = post?.nepick_board_stores?.nepick_boards;
+  const storeName = post?.nepick_board_stores?.stores?.name;
+
+  await sendAdminNotice({
+    // 예: (글 #123) 신고 접수: 햄버거 > 포온스수제버거. 게시판·가게를 못 찾으면 번호만 적는다
+    title: board && storeName
+      ? `(글 #${postId}) 신고 접수: ${noticeSafeText(board.food_name)} > ${noticeSafeText(storeName)}`
+      : `(글 #${postId}) 신고 접수`,
+    lines: [
+      "네 픽에 글 신고가 접수됐어요.",
+      "",
+      `게시판: ${board ? `${noticeSafeText(board.food_name)} (https://nepick.kr/nepick/${board.slug})` : "(확인 못 함)"}`,
+      `가게: ${noticeSafeText(storeName)}`,
+      `글 번호: ${postId}`,
+      `글 내용: ${noticeSafeText(post?.body)}`,
+      `글 작성 시각: ${post?.created_at ? formatKoreanTime(post.created_at) : "(확인 못 함)"}`,
+      `신고 이유: ${noticeSafeText(reason)}`,
+      `신고한 사용자 id: ${reporterId}`,
+      "",
+      "처리는 Supabase의 nepick_reports, nepick_posts 테이블에서 해 주세요.",
+    ],
+  });
+}
 
 interface ReportBody {
   postId?: unknown;
@@ -47,6 +96,9 @@ export async function POST(req: NextRequest) {
       p_reason: reason || null,
     });
     if (error) throw error;
+
+    // 응답을 먼저 보내고 슬랙 알림은 그 뒤에 보낸다 (알림이 늦거나 실패해도 신고는 접수됨)
+    after(() => notifyReport(client, postId, reason, viewerId));
 
     return NextResponse.json({ reported: true });
   } catch (error) {
