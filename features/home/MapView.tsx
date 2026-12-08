@@ -175,9 +175,14 @@ function createLocationDot(map: kakao.maps.Map, lat: number, lng: number): kakao
 
 interface MapViewProps {
   initialPanel?: PanelView;
+  /**
+   * 웹 사이드바의 네 픽 화면 자리(빈 요소)를 알려 준다. initialPanel이 "nepick"일 때 쓴다.
+   * 네 픽 화면은 ResponsiveNepickLayout이 그리고 이 자리로 옮겨 붙인다 (화면 모드가 바뀌어도 상태 유지)
+   */
+  onPanelSlotChange?: (element: HTMLDivElement | null) => void;
 }
 
-export default function MapView({ initialPanel = "ranking" }: MapViewProps) {
+export default function MapView({ initialPanel = "ranking", onPanelSlotChange }: MapViewProps) {
   const mapViewportRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<kakao.maps.Map | null>(null);
   const rankingRef = useRef<RankingSheetHandle>(null);
@@ -273,6 +278,8 @@ export default function MapView({ initialPanel = "ranking" }: MapViewProps) {
   }, [isDesktopLayout]);
 
   useEffect(() => {
+    // 네 픽 화면의 지도는 홈 패널 전환 이벤트를 받지 않는다 (홈으로 이동하기 전에 사이드바가 바뀌지 않도록)
+    if (initialPanel === "nepick") return;
     const handlePanelView = (event: Event) => {
       const nextView = (event as CustomEvent<PanelView>).detail;
       if (!["ranking", "mypick", "profile"].includes(nextView)) return;
@@ -283,7 +290,7 @@ export default function MapView({ initialPanel = "ranking" }: MapViewProps) {
 
     window.addEventListener("nepick:home-panel", handlePanelView);
     return () => window.removeEventListener("nepick:home-panel", handlePanelView);
-  }, [isAuthenticated]);
+  }, [initialPanel, isAuthenticated]);
 
   useEffect(() => {
     if (!isAuthReady || typeof window === "undefined") return;
@@ -301,6 +308,7 @@ export default function MapView({ initialPanel = "ranking" }: MapViewProps) {
   }, [isAuthReady, isAuthenticated, panelView]);
 
   useEffect(() => {
+    if (initialPanel === "nepick") return;
     const handleHomeReset = () => {
       setPanelView("ranking");
       setIsMyPickMapMode(false);
@@ -310,7 +318,7 @@ export default function MapView({ initialPanel = "ranking" }: MapViewProps) {
     };
     window.addEventListener("nepick:home-reset", handleHomeReset);
     return () => window.removeEventListener("nepick:home-reset", handleHomeReset);
-  }, []);
+  }, [initialPanel]);
 
   const getDesktopInsets = useCallback((sidebarOpen = isDesktopSidebarOpen) => {
     const panelWidth = getDesktopPanelWidth();
@@ -930,7 +938,10 @@ export default function MapView({ initialPanel = "ranking" }: MapViewProps) {
   ]);
 
   // 플로팅 버튼 위치: 카드 열림 → 카드 위, collapsed → 시트(88px)+gap(8px) 위
-  if (!isAuthReady && panelView !== "ranking") {
+  // 랭킹과 네 픽은 비로그인도 볼 수 있다
+  const isPublicPanel = panelView === "ranking" || panelView === "nepick";
+
+  if (!isAuthReady && !isPublicPanel) {
     return (
       <div className="flex min-h-0 flex-1 items-center justify-center bg-bg">
         <Spinner size={28} />
@@ -938,7 +949,7 @@ export default function MapView({ initialPanel = "ranking" }: MapViewProps) {
     );
   }
 
-  if (isAuthReady && !isAuthenticated && panelView !== "ranking") {
+  if (isAuthReady && !isAuthenticated && !isPublicPanel) {
     return <AuthGate nextPath={panelView === "profile" ? "/profile" : "/mypick"} />;
   }
 
@@ -1044,6 +1055,8 @@ export default function MapView({ initialPanel = "ranking" }: MapViewProps) {
               )}
             </div>
           </>
+        ) : panelView === "nepick" ? (
+          <div ref={onPanelSlotChange} className="flex min-h-0 flex-1 flex-col" />
         ) : (
           <HomePanelContent
             key={panelView}

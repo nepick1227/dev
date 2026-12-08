@@ -12,6 +12,11 @@ export function formatVoteCount(count: number) {
   return count >= 100 ? "99+" : String(count);
 }
 
+/** 게시판 목록 카드의 추천 수·가게 수. 999까지는 그대로, 1000부터는 "999+" */
+export function formatBoardCount(count: number) {
+  return count >= 1000 ? "999+" : String(count);
+}
+
 /** 음식 제안의 음식 이름 최대 길이. DB의 nepick_suggest_food 검사와 같다 */
 export const NEPICK_FOOD_NAME_MAX_LENGTH = 20;
 

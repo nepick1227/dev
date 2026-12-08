@@ -53,8 +53,9 @@ function ReportPostButton({ post, onSelect }: ReportPostButtonProps) {
 }
 
 /**
- * 가게 카드의 글 영역. 접혀 있으면 앞의 글 2개, 펼치면 글 전체와 댓글 입력칸을 보여 준다.
- * 새 댓글은 맨 뒤에 붙으므로 쓰고 나면 펼친 상태로 다시 불러온다.
+ * 가게 카드의 글 영역. 댓글 입력칸은 가게 정보 바로 아래에 늘 보이고, 글은 최신순이다.
+ * 접혀 있으면 최근 글 2개, 펼치면 글 전체를 보여 준다.
+ * 새 댓글은 맨 앞에 붙으므로 쓰고 나면 지금 상태(접힘/펼침) 그대로 다시 불러온다.
  */
 export default function StorePosts({ slug, store, previewPosts, actions }: StorePostsProps) {
   const [allPosts, setAllPosts] = useState<NepickPostItem[] | null>(null);
@@ -116,6 +117,13 @@ export default function StorePosts({ slug, store, previewPosts, actions }: Store
   }, [actions, loadAll]);
 
   const isExpanded = allPosts !== null;
+  // 전체 글을 불러오는 중에 쓰거나 지우면, 먼저 보낸 요청은 바뀌기 전 목록을 받아 온다. 그래서 펼친 경우처럼 다시 불러온다
+  const shouldReloadAll = isExpanded || isLoading;
+
+  /** 댓글을 쓴 뒤: 접혀 있으면 미리보기만, 펼쳐 있거나 펼치는 중이면 전체 목록까지 새로 고친다 */
+  const handleSent = useCallback(async () => {
+    await (shouldReloadAll ? reloadAfterWrite() : actions.refresh());
+  }, [actions, shouldReloadAll, reloadAfterWrite]);
 
   const handleDelete = useCallback(async (post: NepickPostItem) => {
     setDeletingId(post.post_id);
@@ -124,14 +132,14 @@ export default function StorePosts({ slug, store, previewPosts, actions }: Store
       setDeleteTarget(null);
       actions.notify("댓글을 삭제했어요");
       // 접힌 카드는 펼치지 않고 게시판(미리보기 글)만 새로 고친다
-      await (isExpanded ? reloadAfterWrite() : actions.refresh());
+      await (shouldReloadAll ? reloadAfterWrite() : actions.refresh());
     } catch (deleteError) {
       setDeleteTarget(null);
       actions.handleError(deleteError, "삭제하지 못했어요. 다시 시도해 주세요.");
     } finally {
       setDeletingId(null);
     }
-  }, [actions, isExpanded, reloadAfterWrite]);
+  }, [actions, shouldReloadAll, reloadAfterWrite]);
 
   const handleCancelDelete = useCallback(() => setDeleteTarget(null), []);
   const handleConfirmDelete = useCallback(() => {
@@ -140,9 +148,7 @@ export default function StorePosts({ slug, store, previewPosts, actions }: Store
 
   const posts = allPosts ?? previewPosts;
 
-  const openLabel = store.post_count > NEPICK_PREVIEW_POST_COUNT
-    ? `댓글 ${store.post_count}개 모두 보기 · 댓글 쓰기`
-    : "댓글 쓰기";
+  const hasMorePosts = store.post_count > NEPICK_PREVIEW_POST_COUNT;
 
   return (
     <div className="flex flex-col">
@@ -154,8 +160,12 @@ export default function StorePosts({ slug, store, previewPosts, actions }: Store
         />
       )}
 
+      <div className="border-t border-divider pt-3">
+        <CommentInput slug={slug} store={store} actions={actions} onSent={handleSent} />
+      </div>
+
       {posts.length > 0 && (
-        <ul className="border-t border-divider">
+        <ul className="mt-3 border-t border-divider">
           {posts.map((post) => (
             <PostItem
               key={post.post_id}
@@ -173,28 +183,23 @@ export default function StorePosts({ slug, store, previewPosts, actions }: Store
       {error && <p className="pt-2 text-[13px] text-primary" role="alert">{error}</p>}
 
       {isExpanded ? (
-        <div className="flex flex-col gap-1 border-t border-divider pt-3">
-          <CommentInput slug={slug} store={store} actions={actions} onSent={reloadAfterWrite} />
-          <button
-            type="button"
-            onClick={collapse}
-            aria-expanded="true"
-            className="-mb-3 min-h-11 text-left text-[13px] font-bold text-text-secondary active:text-text-primary"
-          >
-            접기
-          </button>
-        </div>
-      ) : (
+        <button
+          type="button"
+          onClick={collapse}
+          aria-expanded="true"
+          className="-mb-3 min-h-11 border-t border-divider text-left text-[13px] font-bold text-text-secondary active:text-text-primary"
+        >
+          접기
+        </button>
+      ) : hasMorePosts && (
         <button
           type="button"
           onClick={handleOpen}
           disabled={isLoading}
           aria-expanded="false"
-          className={`-mb-3 min-h-11 text-left text-[13px] font-bold text-text-body active:text-text-primary disabled:text-disabled-text ${
-            posts.length > 0 ? "" : "border-t border-divider"
-          }`}
+          className="-mb-3 min-h-11 border-t border-divider text-left text-[13px] font-bold text-text-body active:text-text-primary disabled:text-disabled-text"
         >
-          {isLoading ? "불러오는 중…" : openLabel}
+          {isLoading ? "불러오는 중…" : `댓글 ${store.post_count}개 모두 보기`}
         </button>
       )}
 

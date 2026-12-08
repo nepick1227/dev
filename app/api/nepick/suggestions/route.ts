@@ -1,5 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { NEPICK_FOOD_NAME_MAX_LENGTH } from "@/lib/nepick";
+import { noticeSafeText, sendAdminNotice } from "@/lib/notify/admin-notify";
 import { checkRateLimit, readJsonBody } from "@/lib/security/http";
 import { containsBannedPostWord } from "@/utils/banned-words";
 import {
@@ -47,6 +48,21 @@ export async function POST(req: NextRequest) {
       p_reason: null,
     });
     if (error) throw error;
+
+    // 응답을 먼저 보내고 슬랙 알림은 그 뒤에 보낸다 (알림이 늦거나 실패해도 제안은 접수됨)
+    after(() =>
+      sendAdminNotice({
+        title: `음식 제안 접수: ${noticeSafeText(foodName)}`,
+        lines: [
+          "네 픽에 새 음식 제안이 접수됐어요.",
+          "",
+          `음식 이름: ${noticeSafeText(foodName)}`,
+          `제안한 사용자 id: ${viewerId}`,
+          "",
+          "제안 목록은 Supabase의 nepick_suggestions 테이블에서 볼 수 있어요.",
+        ],
+      })
+    );
 
     return NextResponse.json({ suggested: true });
   } catch (error) {

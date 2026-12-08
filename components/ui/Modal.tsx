@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useCallback } from "react";
+import { createPortal } from "react-dom";
 
 interface ModalProps {
   isOpen: boolean;
@@ -42,11 +43,13 @@ export default function Modal({
     };
   }, [isOpen, handleKeyDown]);
 
-  if (!isOpen) return null;
+  // document.body로 portal: 부모가 만든 쌓임 맥락(z-index)에 갇히지 않고
+  // 지도 위 버튼(사이드바 토글·내 위치) 등을 항상 덮도록 합니다.
+  if (!isOpen || typeof document === "undefined") return null;
 
   // ── 중앙 팝업 ──────────────────────────────────────
   if (variant === "dialog") {
-    return (
+    return createPortal(
       <div className="fixed inset-0 z-[100] flex items-center justify-center px-8">
         {/* 배경 딤 */}
         <div
@@ -75,12 +78,13 @@ export default function Modal({
 
           {footer && <div className="mt-6">{footer}</div>}
         </div>
-      </div>
+      </div>,
+      document.body
     );
   }
 
   // ── 하단 시트 (기본) ───────────────────────────────
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[100] flex items-end justify-center md:items-center md:px-6">
       {/* 배경 딤 */}
       <div
@@ -118,6 +122,7 @@ export default function Modal({
           <div className="border-t border-border px-5 pb-8 pt-3">{footer}</div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

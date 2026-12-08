@@ -17,7 +17,7 @@ import { createClient } from "@/lib/supabase/client";
 import { pushGtmEvent } from "@/lib/analytics/gtm";
 import type { Profile, RecordWithStore } from "@/types/database";
 
-type PanelView = "ranking" | "mypick" | "profile";
+type PanelView = "ranking" | "mypick" | "profile" | "nepick";
 
 interface HomePanelContentProps {
   view: PanelView;

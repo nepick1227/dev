@@ -22,7 +22,8 @@
 ## 보안 기준
 
 - F12 Network에 보여도 되는 것: Supabase URL, Supabase anon key, Kakao JS key, 본인 요청/응답, signed image URL.
-- F12 Network에 보이면 안 되는 것: `SUPABASE_SERVICE_ROLE_KEY`, `NAVER_CLIENT_SECRET`, `KAKAO_REST_API_KEY`, `GEMINI_API_KEY`, URL query의 `token_hash`.
+- F12 Network에 보이면 안 되는 것: `SUPABASE_SERVICE_ROLE_KEY`, `NAVER_CLIENT_SECRET`, `KAKAO_REST_API_KEY`, `GEMINI_API_KEY`, `SLACK_WEBHOOK_URL`, URL query의 `token_hash`.
+- 네 픽 신고·음식 제안 슬랙 알림(`lib/notify/admin-notify.ts`)은 서버 라우트에서만 보냅니다. Vercel 서버 환경변수 `SLACK_WEBHOOK_URL`(비밀, `NEXT_PUBLIC_` 금지)이 없으면 알림 없이 접수만 됩니다. 알림 실패는 접수를 막지 않습니다. 사용자 글은 슬랙 서식 문자(`&`, `<`, `>`)를 바꿔 보내므로 `@channel` 호출이나 링크로 바뀌지 않습니다. 웹훅 주소가 새면 슬랙에서 그 웹훅을 지우고 새로 만듭니다.
 - 브라우저에서 `stores.insert/update`를 직접 허용하지 않습니다.
 - 프로필 테이블은 본인 row만 조회 가능해야 합니다.
 - 닉네임 중복 확인은 프로필 row 조회가 아니라 `is_active_nickname_available` RPC를 사용합니다.
@@ -47,6 +48,7 @@
 - `20261125000000_nepick_boards.sql`: 네 픽 게시판 테이블 7개, 집계 뷰 2개, 함수 13개. 모두 브라우저 접근 차단, `service_role`만 사용. 게시판 데이터는 들어 있지 않음
 - `20261125010000_nepick_review_fixes.sql`: 위 파일의 리뷰 반영(인덱스, 보이지 않는 문자 검사, 숨겨진 추천 다시 하기, 목록 조회 개선). 위 파일 다음에 적용
 - `20261202000000_nepick_pick_reuse_post.sql`, `20261202010000_nepick_pick_keep_record.sql`, `20261202020000_nepick_pick_edit_guard.sql`: 추천하기에서 같은 가게의 예전 글 다시 쓰기·고치기. 셋 다 `nepick_pick_store`를 다시 정의하므로 이 순서대로 모두 적용해야 최종 동작(작성 제한·신고된 글 보호 포함)이 됨
+- `20261208000000_nepick_posts_newest_first.sql`: 네 픽 가게 카드 글을 최신순으로 (`nepick_list_posts` 교체, 인자·권한 그대로). 적용 전에는 화면이 예전처럼 오래된 글부터 보임
 
 ## 운영 DB 확인 SQL
 
