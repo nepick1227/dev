@@ -219,7 +219,7 @@ function ReasonOption({
         className={`h-[18px] w-[18px] shrink-0 rounded-full border-[1.5px] transition-colors ${
           selected
             ? "border-primary bg-primary shadow-[inset_0_0_0_3px_#fff]"
-            : "border-[#D8DADE] bg-transparent"
+            : "border-border-strong bg-transparent"
         }`}
       />
       <span className={selected ? "font-bold text-primary" : "font-semibold text-text-body"}>

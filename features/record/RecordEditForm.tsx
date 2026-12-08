@@ -251,7 +251,7 @@ export default function RecordEditForm({
         footer={
           <div className="flex gap-2.5">
             <Button variant="secondary" fullWidth onClick={() => setShowImageDeleteModal(false)}>취소</Button>
-            <Button fullWidth onClick={handleConfirmImageDelete}>삭제</Button>
+            <Button variant="danger" fullWidth onClick={handleConfirmImageDelete}>삭제</Button>
           </div>
         }
       >
@@ -315,11 +315,11 @@ export default function RecordEditForm({
             ) : (
               <button
                 onClick={() => imageInputRef.current?.click()}
-                className="flex h-24 w-full flex-col items-center justify-center gap-1.5 rounded-[13px] border-[1.5px] border-dashed border-[#D8DADE] transition-colors active:bg-bg"
+                className="flex h-24 w-full flex-col items-center justify-center gap-1.5 rounded-[13px] border-[1.5px] border-dashed border-border-strong transition-colors active:bg-bg"
               >
                 <CameraIcon size={26} color="var(--color-text-tertiary)" />
                 <span className="text-[13px] text-text-tertiary">사진을 추가해 보세요</span>
-                <span className="text-[11px] text-text-secondary opacity-70">JPG, PNG, WebP, HEIC · 최대 5MB</span>
+                <span className="text-[11px] text-text-secondary opacity-70">JPG, PNG, WebP, HEIC, HEIF · 최대 5MB</span>
               </button>
             )}
           </section>
@@ -341,6 +341,7 @@ export default function RecordEditForm({
           <section className="mb-6 md:mb-5">
             <label className="mb-[9px] block text-[14.5px] font-bold text-text-primary">
               방문일시
+              <span className="ml-1 text-primary">*</span>
             </label>
             <div className="flex gap-2">
               <div className="min-w-0 flex-1 md:flex-[1.4]">
@@ -360,6 +361,7 @@ export default function RecordEditForm({
           <section className="mb-6 md:mb-5">
             <p className="mb-[9px] text-[14.5px] font-bold text-text-primary">
               내 입맛엔 어땠나요?
+              <span className="ml-1 text-primary">*</span>
             </p>
             <RatingSelector value={recommendation} onChange={setRecommendation} />
           </section>
@@ -368,6 +370,7 @@ export default function RecordEditForm({
           <section className="mb-6">
             <label className="mb-[9px] block text-[14.5px] font-bold text-text-primary">
               코멘트
+              <span className="ml-1 text-primary">*</span>
             </label>
             <Textarea
               value={comment}

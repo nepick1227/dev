@@ -80,7 +80,7 @@ export default function ReportDialog({ post, onClose, onReported, onFailed }: Re
           운영자가 확인한 뒤 규칙에 맞지 않으면 숨겨요.
         </p>
         <div>
-          <SectionLabel htmlFor="nepick-report-reason">신고 이유 (선택)</SectionLabel>
+          <SectionLabel htmlFor="nepick-report-reason" optional>신고 이유</SectionLabel>
           <Textarea
             id="nepick-report-reason"
             placeholder="어떤 점이 문제인지 알려 주세요"

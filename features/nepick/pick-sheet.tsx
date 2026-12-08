@@ -46,6 +46,8 @@ export default function PickSheet({ slug, foodName, stores, myPosts, initialStor
   const [step, setStep] = useState<"form" | "confirm">("form");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
+  // 오류가 아닌 안내 (예전에 쓴 댓글을 불러왔을 때)
+  const [notice, setNotice] = useState("");
   // 미리 채운 글. 사용자가 고치지 않았으면 다른 가게를 고를 때 비우거나 바꾼다
   const prefilledRef = useRef(reason);
   // 카카오 검색 가게는 한 번만 등록한다 (바꾸기 확인 뒤 다시 보낼 때 재사용)
@@ -57,6 +59,7 @@ export default function PickSheet({ slug, foodName, stores, myPosts, initialStor
   const changeChoice = useCallback((next: PickChoice | null) => {
     setChoice(next);
     setError("");
+    setNotice("");
     const myPost = findMyPost(myPosts, next);
     const isUntouched = reason === prefilledRef.current || reason.trim() === "";
     if (!isUntouched) return; // 직접 쓴 이유는 지우지 않는다
@@ -76,6 +79,7 @@ export default function PickSheet({ slug, foodName, stores, myPosts, initialStor
     if (!choice || !trimmedReason) return;
     setIsSubmitting(true);
     setError("");
+    setNotice("");
     try {
       const storeId = await resolveStoreId(choice);
       // 검색으로 고른 가게가 이미 게시판에 있고 예전에 쓴 글이 있으면, 그 글을 보여 준 뒤에만 고친다
@@ -87,7 +91,7 @@ export default function PickSheet({ slug, foodName, stores, myPosts, initialStor
           setChoice(boardChoice);
           setReason(oldBody);
           prefilledRef.current = oldBody;
-          setError("이 가게에 예전에 쓴 댓글이 있어서 불러왔어요. 고쳐서 다시 추천해 주세요.");
+          setNotice("이 가게에 예전에 쓴 댓글이 있어서 불러왔어요. 고쳐서 다시 추천해 주세요.");
           return;
         }
       }
@@ -137,11 +141,12 @@ export default function PickSheet({ slug, foodName, stores, myPosts, initialStor
       footer={
         <div className="flex flex-col gap-2">
           {error && <p className="text-[13px] text-primary" role="alert">{error}</p>}
+          {!error && notice && <p className="text-[13px] text-text-secondary" role="status">{notice}</p>}
           <div className="flex gap-2.5">
-            <Button variant="secondary" className="flex-1" onClick={handleClose} disabled={isSubmitting}>
+            <Button variant="secondary" className="w-20 shrink-0 whitespace-nowrap" onClick={handleClose} disabled={isSubmitting}>
               취소
             </Button>
-            <Button className="flex-2" onClick={() => void submit(false)} disabled={!canSubmit} isLoading={isSubmitting}>
+            <Button className="min-w-0 flex-1 whitespace-nowrap" onClick={() => void submit(false)} disabled={!canSubmit} isLoading={isSubmitting}>
               {canSubmit || isSubmitting ? "추천하기" : "가게와 이유를 입력해 주세요"}
             </Button>
           </div>

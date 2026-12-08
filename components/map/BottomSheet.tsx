@@ -129,7 +129,7 @@ const BottomSheet = forwardRef<BottomSheetHandle, BottomSheetProps>(function Bot
         <div className="flex items-center px-3 pb-2 pt-3">
           <div className="w-7 shrink-0" />
           <div className="flex flex-1 justify-center">
-            <div className="h-[5px] w-10 rounded-full bg-[#D8DADE]" />
+            <div className="h-[5px] w-10 rounded-full bg-border-strong" />
           </div>
           {showClose && snap !== "collapsed" ? (
             <button

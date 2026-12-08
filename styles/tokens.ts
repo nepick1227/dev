@@ -16,6 +16,7 @@ export const colors = {
 
   // UI
   border: "#E6E8EB",
+  borderStrong: "#D8DADE",
   divider: "#EEF0F2",
   background: "#F4F5F7",
   backgroundSoft: "#F6F7F9",

@@ -254,3 +254,23 @@ export function SendIcon({ size = 18, color = "currentColor", className }: IconP
     </svg>
   );
 }
+
+/** 입력값 확인 결과: 사용 가능 (초록 원 + 체크) */
+export function CircleCheckIcon({ size = 18, color = "var(--color-success)", className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 18 18" fill="none" className={className} aria-hidden="true">
+      <circle cx="9" cy="9" r="9" fill={color} />
+      <path d="M5 9.5L7.5 12L13 6.5" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** 입력값 확인 결과: 사용 불가·오류 (빨간 원 + X) */
+export function CircleErrorIcon({ size = 18, color = "var(--color-primary)", className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 18 18" fill="none" className={className} aria-hidden="true">
+      <circle cx="9" cy="9" r="9" fill={color} />
+      <path d="M6 6L12 12M12 6L6 12" stroke="white" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}

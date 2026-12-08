@@ -9,8 +9,9 @@ import { useToast } from "@/hooks/use-toast";
 import Toast from "@/components/ui/Toast";
 import Spinner from "@/components/ui/Spinner";
 import Button from "@/components/ui/Button";
+import OptionalMark from "@/components/ui/OptionalMark";
 import Textarea from "@/components/ui/Textarea";
-import { NepickLogo } from "@/components/ui/icons";
+import { CircleCheckIcon, CircleErrorIcon, NepickLogo } from "@/components/ui/icons";
 import { validateNickname } from "@/utils/validation";
 import DatePicker from "@/components/ui/DatePicker";
 import { getSafeAuthNextPath } from "@/lib/auth-redirect";
@@ -222,22 +223,16 @@ function SignupContent() {
             <div className="absolute right-3.5 top-1/2 -translate-y-1/2">
               {nicknameStatus === "checking" && <Spinner size={16} />}
               {nicknameStatus === "ok" && (
-                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-                  <circle cx="9" cy="9" r="9" fill="var(--color-success)" />
-                  <path d="M5 9.5L7.5 12L13 6.5" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
+                <CircleCheckIcon />
               )}
               {(nicknameStatus === "error" || nicknameStatus === "taken") && (
-                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-                  <circle cx="9" cy="9" r="9" fill="var(--color-primary)" />
-                  <path d="M6 6L12 12M12 6L6 12" stroke="white" strokeWidth="2" strokeLinecap="round" />
-                </svg>
+                <CircleErrorIcon />
               )}
             </div>
           </div>
           <div className="mt-1.5 flex items-center justify-between px-1">
-            <span className={["text-[12.5px] font-semibold", nicknameMessage ? msgColorClass : "text-transparent"].join(" ")}>
-              {nicknameMessage || "ㅤ"}
+            <span className={["min-h-[1lh] text-[12.5px] font-semibold", msgColorClass].join(" ")} aria-live="polite">
+              {nicknameMessage}
             </span>
             <span className="ml-auto shrink-0 text-[12.5px] font-semibold text-text-description">
               {nickname.length}/12
@@ -247,8 +242,8 @@ function SignupContent() {
 
         <div className="nepick-fade-in mt-[18px] [animation-delay:100ms] md:mt-5">
           <label className="mb-[9px] block text-[14.5px] font-bold text-text-primary">
-            생년월일{" "}
-            <span className="font-medium text-text-tertiary">선택</span>
+            생년월일
+            <OptionalMark />
           </label>
           <DatePicker
             value={birthDate}
@@ -260,8 +255,8 @@ function SignupContent() {
 
         <div className="nepick-fade-in mt-[18px] [animation-delay:150ms] md:mt-5">
           <label className="mb-[9px] block text-[14.5px] font-bold text-text-primary">
-            성별{" "}
-            <span className="font-medium text-text-tertiary">선택</span>
+            성별
+            <OptionalMark />
           </label>
           <div className="flex gap-2">
             {([
@@ -287,8 +282,8 @@ function SignupContent() {
 
         <div className="nepick-fade-in mt-[18px] [animation-delay:200ms] md:mt-5">
           <label className="mb-[9px] block text-[14.5px] font-bold text-text-primary">
-            한줄소개{" "}
-            <span className="font-medium text-text-tertiary">선택</span>
+            한줄소개
+            <OptionalMark />
           </label>
           <Textarea
             value={intro}

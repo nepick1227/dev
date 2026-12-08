@@ -20,7 +20,7 @@ interface CheckboxItemProps {
 
 function CheckDot({ checked }: { checked: boolean }) {
   return (
-    <span className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full text-[12px] text-white transition-colors ${checked ? "bg-primary" : "bg-[#F0F1F3]"}`}>
+    <span className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full text-[12px] text-white transition-colors ${checked ? "bg-primary" : "bg-divider"}`}>
       {checked && "✓"}
     </span>
   );
@@ -28,7 +28,7 @@ function CheckDot({ checked }: { checked: boolean }) {
 
 function CheckboxItem({ checked, required, label, desc, onChange, onDetailClick }: CheckboxItemProps) {
   return (
-    <div className="flex items-center gap-3 border-b border-[#F4F5F7] px-1 py-4">
+    <div className="flex items-center gap-3 border-b border-bg px-1 py-4">
       <button type="button" onClick={onChange} className="flex min-w-0 flex-1 items-center gap-3 text-left">
         <CheckDot checked={checked} />
         <span className="min-w-0 flex-1">
@@ -40,7 +40,7 @@ function CheckboxItem({ checked, required, label, desc, onChange, onDetailClick 
           <span className="mt-[3px] block text-[12.5px] leading-snug text-text-tertiary">{desc}</span>
         </span>
       </button>
-      <button type="button" onClick={onDetailClick} className="flex h-9 w-8 shrink-0 items-center justify-end text-[22px] text-[#C9CCD0]" aria-label={`${label} 전문 보기`}>
+      <button type="button" onClick={onDetailClick} className="flex h-9 w-8 shrink-0 items-center justify-end text-[22px] text-text-muted" aria-label={`${label} 전문 보기`}>
         ›
       </button>
     </div>
@@ -129,7 +129,7 @@ export default function TermsPage() {
           <h1 className="mt-[22px] text-[24px] font-[800] tracking-[-0.5px] text-text-primary">서비스 이용 동의</h1>
           <p className="mt-2 text-[14px] leading-relaxed text-text-description">네픽을 이용하기 위해 아래 약관에 동의해 주세요.</p>
 
-          <button type="button" onClick={handleAllToggle} className="mt-[26px] flex w-full items-center gap-3 rounded-[14px] bg-[#F6F7F9] p-4 text-left">
+          <button type="button" onClick={handleAllToggle} className="mt-[26px] flex w-full items-center gap-3 rounded-[14px] bg-bg-soft p-4 text-left">
             <CheckDot checked={allChecked} />
             <span className="text-[15px] font-[800] text-text-primary">전체 동의하기</span>
           </button>

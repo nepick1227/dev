@@ -109,7 +109,7 @@ export default function TermsContent({ content, className = "" }: TermsContentPr
                 <col className="w-[36%]" />
                 <col className="w-[64%]" />
               </colgroup>
-              <thead className="bg-[#F6F7F9] text-text-primary">
+              <thead className="bg-bg-soft text-text-primary">
                 <tr>
                   {block.headers.map((header) => (
                     <th key={header} scope="col" className="px-3 py-2.5 font-bold md:px-4 md:py-3">

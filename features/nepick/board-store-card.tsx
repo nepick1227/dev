@@ -52,10 +52,6 @@ export default function BoardStoreCard({
             )}
           </div>
           {area && <p className="mt-[3px] text-[13px] text-text-secondary">{area}</p>}
-          {/* 가볼래요 / 안 가볼래요: 주소와 같은 크기의 글자 버튼 */}
-          <div className="mt-0.5">
-            <StoreVoteButtons slug={slug} store={store} actions={actions} />
-          </div>
         </div>
         {/* 네픽지수 배지 아래에 여기 추천 버튼. 가볼래요/안 가볼래요와 떨어뜨려 헷갈리지 않게 한다 */}
         <div className="flex shrink-0 flex-col items-end gap-2">
@@ -76,6 +72,10 @@ export default function BoardStoreCard({
             </Button>
           )}
         </div>
+      </div>
+      {/* 가볼래요 / 안 가볼래요: 주소와 같은 크기의 글자 버튼. 오른쪽 버튼과 겹치지 않게 카드 폭 전체를 쓰고, 왼쪽은 가게명(순위 22px + 간격 10px)에 맞춘다 */}
+      <div className="-mt-2 pl-8">
+        <StoreVoteButtons slug={slug} store={store} actions={actions} />
       </div>
 
       <StorePosts slug={slug} store={store} previewPosts={previewPosts} actions={actions} />

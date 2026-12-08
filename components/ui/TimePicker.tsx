@@ -57,7 +57,7 @@ export default function TimePicker({ value, onChange }: TimePickerProps) {
           />
           <div className="nepick-fade-in relative w-full rounded-t-[26px] bg-surface px-[22px] pb-[34px] pt-3 md:w-[340px] md:rounded-[20px] md:p-[22px]">
             <div className="flex justify-center pb-[14px] md:hidden">
-              <div className="h-[5px] w-10 rounded-full bg-[#E2E4E8]" />
+              <div className="h-[5px] w-10 rounded-full bg-border-strong" />
             </div>
             <h2 className="text-[15.5px] font-[800] text-text-primary">방문 시각</h2>
 

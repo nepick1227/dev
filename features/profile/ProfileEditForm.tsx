@@ -8,6 +8,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useSignedImageUrl } from "@/hooks/use-signed-image-url";
 import Toast from "@/components/ui/Toast";
 import Button from "@/components/ui/Button";
+import OptionalMark from "@/components/ui/OptionalMark";
+import { CircleCheckIcon, CircleErrorIcon } from "@/components/ui/icons";
 import Spinner from "@/components/ui/Spinner";
 import Textarea from "@/components/ui/Textarea";
 import DatePicker from "@/components/ui/DatePicker";
@@ -253,7 +255,7 @@ export default function ProfileEditForm({ profile, onSaved, onHasChanges, action
                 className="h-[84px] w-[84px] rounded-full object-cover"
               />
             ) : (
-              <div className="flex h-[84px] w-[84px] items-center justify-center rounded-full bg-linear-to-br from-[#FBE3E0] to-bg">
+              <div className="flex h-[84px] w-[84px] items-center justify-center rounded-full bg-linear-to-br from-primary-soft to-bg">
                 <span className="text-[28px] font-[800] text-primary">
                   {profile.nickname?.trim().charAt(0) || "N"}
                 </span>
@@ -291,6 +293,7 @@ export default function ProfileEditForm({ profile, onSaved, onHasChanges, action
         <div className="mb-6 md:mb-5">
           <label className="mb-[9px] block text-[14.5px] font-bold text-text-primary">
             닉네임
+            <span className="ml-1 text-primary">*</span>
           </label>
           <div className="relative">
             <input
@@ -314,16 +317,10 @@ export default function ProfileEditForm({ profile, onSaved, onHasChanges, action
             <div className="absolute right-3.5 top-1/2 -translate-y-1/2">
               {nicknameStatus === "checking" && <Spinner size={16} />}
               {nicknameStatus === "available" && !isNicknameOriginal && (
-                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-                  <circle cx="9" cy="9" r="9" fill="var(--color-success)" />
-                  <path d="M5 9.5L7.5 12L13 6.5" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
+                <CircleCheckIcon />
               )}
               {(nicknameStatus === "taken" || nicknameStatus === "error" || (nickname.length > 0 && !nicknameValidation.isValid)) && (
-                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-                  <circle cx="9" cy="9" r="9" fill="var(--color-primary)" />
-                  <path d="M6 6L12 12M12 6L6 12" stroke="white" strokeWidth="2" strokeLinecap="round" />
-                </svg>
+                <CircleErrorIcon />
               )}
             </div>
           </div>
@@ -343,8 +340,8 @@ export default function ProfileEditForm({ profile, onSaved, onHasChanges, action
         {/* 한줄소개 */}
         <div className="mb-6 md:mb-5">
           <label className="mb-[9px] block text-[14.5px] font-bold text-text-primary">
-            한줄소개{" "}
-            <span className="text-[12px] font-normal text-text-secondary">선택</span>
+            한줄소개
+            <OptionalMark />
           </label>
           <Textarea
             value={intro}
@@ -361,8 +358,8 @@ export default function ProfileEditForm({ profile, onSaved, onHasChanges, action
         {/* 생년월일 */}
         <div className="mb-6 md:mb-5">
           <label className="mb-[9px] block text-[14.5px] font-bold text-text-primary">
-            생년월일{" "}
-            <span className="text-[12px] font-normal text-text-secondary">선택</span>
+            생년월일
+            <OptionalMark />
           </label>
           <DatePicker
             value={birthDate}
@@ -375,8 +372,8 @@ export default function ProfileEditForm({ profile, onSaved, onHasChanges, action
         {/* 성별 */}
         <div className="mb-6 md:mb-5">
           <p className="mb-[9px] text-[14.5px] font-bold text-text-primary">
-            성별{" "}
-            <span className="text-[12px] font-normal text-text-secondary">선택</span>
+            성별
+            <OptionalMark />
           </p>
           <div className="flex gap-2.5">
             {GENDER_OPTIONS.map((opt) => (

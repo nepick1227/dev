@@ -47,7 +47,7 @@ const ITEMS = [
     key: "location" as const,
     label: "위치",
     description: "내 주변 맛집 탐색과 랭킹 확인에 필요해요.",
-    icon: <MapPinIcon size={20} color="#D32F2F" />,
+    icon: <MapPinIcon size={20} color="var(--color-primary)" />,
     iconClass: "bg-bg-soft",
   },
   {
@@ -163,7 +163,7 @@ export default function PermissionsView() {
 function StatusBadge({ status }: { status: PermStatus }) {
   if (status === "granted") {
     return (
-      <span className="shrink-0 rounded-lg bg-[#EAF7EE] px-[11px] py-[5px] text-[12px] font-bold text-[#1E9E4C]">
+      <span className="shrink-0 rounded-lg bg-success-soft px-[11px] py-[5px] text-[12px] font-bold text-success-text">
         허용
       </span>
     );

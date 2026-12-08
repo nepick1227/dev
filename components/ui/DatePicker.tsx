@@ -158,7 +158,7 @@ export default function DatePicker({
           />
           <div className="nepick-fade-in relative w-full rounded-t-[26px] bg-surface px-[22px] pb-[34px] pt-3 md:w-[340px] md:rounded-[20px] md:p-[22px]">
           <div className="flex justify-center pb-[14px] md:hidden">
-            <div className="h-[5px] w-10 rounded-full bg-[#E2E4E8]" />
+            <div className="h-[5px] w-10 rounded-full bg-border-strong" />
           </div>
           {/* 헤더 */}
           <div className="flex items-center justify-between">
@@ -217,7 +217,7 @@ export default function DatePicker({
                           selected
                             ? "bg-primary font-[800] text-white"
                             : disabled
-                            ? "cursor-not-allowed text-[#D1D5DB]"
+                            ? "cursor-not-allowed text-text-muted"
                             : today
                             ? "font-bold text-primary"
                             : isSun
@@ -250,7 +250,7 @@ export default function DatePicker({
                     onClick={() => handleMonth(i)}
                     className={`rounded-xl py-3 text-[14px] font-medium transition-colors ${
                       isMonthDisabled
-                        ? "cursor-not-allowed text-[#D1D5DB]"
+                        ? "cursor-not-allowed text-text-muted"
                         : parsed && parsed.getFullYear() === view.year && parsed.getMonth() === i
                         ? "bg-primary text-white"
                         : view.month === i
@@ -279,7 +279,7 @@ export default function DatePicker({
                     onClick={() => handleYear(year)}
                     className={`rounded-xl py-3 text-[14px] font-medium transition-colors ${
                       isYearDisabled
-                        ? "cursor-not-allowed text-[#D1D5DB]"
+                        ? "cursor-not-allowed text-text-muted"
                         : parsed && parsed.getFullYear() === year
                         ? "bg-primary text-white"
                         : view.year === year

@@ -84,7 +84,7 @@ export default function ImageUpload({ value, onChange, onError }: ImageUploadPro
         <div>
           <button
             onClick={() => inputRef.current?.click()}
-            className="flex h-24 w-full flex-col items-center justify-center gap-1.5 rounded-[13px] border-[1.5px] border-dashed border-[#D8DADE] transition-colors active:bg-bg"
+            className="flex h-24 w-full flex-col items-center justify-center gap-1.5 rounded-[13px] border-[1.5px] border-dashed border-border-strong transition-colors active:bg-bg"
           >
             <CameraIcon size={26} color="var(--color-text-tertiary)" />
             <span className="text-[13px] text-text-tertiary">

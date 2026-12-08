@@ -21,7 +21,7 @@ interface SentVote {
 }
 
 // 주소와 같은 13px 글자 버튼. 터치 영역은 40px를 유지하고, 글자 위치는 주소와 맞도록 좌우 여백만큼 당긴다
-const BASE = "-mx-2 flex min-h-10 items-center gap-1 rounded-[10px] px-2 text-[13px] transition-transform";
+const BASE = "-mx-2 flex min-h-10 shrink-0 items-center gap-1 whitespace-nowrap rounded-[10px] px-2 text-[13px] transition-transform";
 const PRESSABLE = "active:scale-[0.97] active:bg-bg-soft";
 const OFF = "font-semibold text-text-secondary";
 const UP_ON = "font-bold text-primary";

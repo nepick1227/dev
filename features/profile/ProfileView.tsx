@@ -88,20 +88,20 @@ export default function ProfileView({ profile, stats, providers, onNavigate, com
         isOpen={showLogoutModal}
         onClose={() => setShowLogoutModal(false)}
         variant="dialog"
-        title="로그아웃"
+        title="로그아웃하시겠어요?"
         footer={
           <div className="flex gap-2.5">
             <Button variant="secondary" fullWidth onClick={() => setShowLogoutModal(false)}>
               취소
             </Button>
             <Button fullWidth onClick={handleLogout}>
-              확인
+              로그아웃
             </Button>
           </div>
         }
       >
         <p className="text-[14px] leading-relaxed text-text-secondary">
-          정말 로그아웃하시겠어요?
+          다시 로그인하면 내 기록을 그대로 볼 수 있어요.
         </p>
       </Modal>
 
@@ -118,7 +118,7 @@ export default function ProfileView({ profile, stats, providers, onNavigate, com
                   className="h-[88px] w-[88px] rounded-full object-cover md:h-[92px] md:w-[92px]"
                 />
               ) : (
-                <div className="flex h-[88px] w-[88px] items-center justify-center rounded-full bg-linear-to-br from-[#FBE3E0] to-bg md:h-[92px] md:w-[92px]">
+                <div className="flex h-[88px] w-[88px] items-center justify-center rounded-full bg-linear-to-br from-primary-soft to-bg md:h-[92px] md:w-[92px]">
                   <span className="text-[30px] font-[800] text-primary md:text-[32px]">
                     {profile.nickname?.trim().charAt(0) || "N"}
                   </span>
