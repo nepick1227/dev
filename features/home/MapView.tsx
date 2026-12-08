@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState, useEffect, useMemo, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useRef, useState, useEffect, useMemo, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import KakaoMap from "@/components/map/KakaoMap";
 import RankingSheet, { type RankingSheetHandle } from "./RankingSheet";
@@ -175,11 +175,14 @@ function createLocationDot(map: kakao.maps.Map, lat: number, lng: number): kakao
 
 interface MapViewProps {
   initialPanel?: PanelView;
-  /** 웹 사이드바에 넣을 화면. initialPanel이 "nepick"일 때 쓴다 (네 픽 게시판 목록·게시판) */
-  panelContent?: ReactNode;
+  /**
+   * 웹 사이드바의 네 픽 화면 자리(빈 요소)를 알려 준다. initialPanel이 "nepick"일 때 쓴다.
+   * 네 픽 화면은 ResponsiveNepickLayout이 그리고 이 자리로 옮겨 붙인다 (화면 모드가 바뀌어도 상태 유지)
+   */
+  onPanelSlotChange?: (element: HTMLDivElement | null) => void;
 }
 
-export default function MapView({ initialPanel = "ranking", panelContent }: MapViewProps) {
+export default function MapView({ initialPanel = "ranking", onPanelSlotChange }: MapViewProps) {
   const mapViewportRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<kakao.maps.Map | null>(null);
   const rankingRef = useRef<RankingSheetHandle>(null);
@@ -1053,7 +1056,7 @@ export default function MapView({ initialPanel = "ranking", panelContent }: MapV
             </div>
           </>
         ) : panelView === "nepick" ? (
-          <div className="flex min-h-0 flex-1 flex-col">{panelContent}</div>
+          <div ref={onPanelSlotChange} className="flex min-h-0 flex-1 flex-col" />
         ) : (
           <HomePanelContent
             key={panelView}
