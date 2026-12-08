@@ -19,7 +19,7 @@ interface PickSheetProps {
   stores: NepickBoardStoreItem[];
   /** 가게마다 내가 쓴 가장 최근 글. 그 가게를 고르면 이유 칸에 미리 채운다 (고쳐서 보내면 그 글이 고쳐진다) */
   myPosts: NepickMyPost[];
-  /** 가게 카드의 "내 한 곳으로"로 열었을 때 미리 골라 둘 가게 */
+  /** 가게 카드의 "여기 추천"으로 열었을 때 미리 골라 둘 가게 */
   initialStoreId: number | null;
   onClose: () => void;
   onPicked: (result: NepickPickResult) => void;
@@ -87,7 +87,7 @@ export default function PickSheet({ slug, foodName, stores, myPosts, initialStor
           setChoice(boardChoice);
           setReason(oldBody);
           prefilledRef.current = oldBody;
-          setError("이 가게에 예전에 쓴 글이 있어서 불러왔어요. 고쳐서 다시 추천해 주세요.");
+          setError("이 가게에 예전에 쓴 댓글이 있어서 불러왔어요. 고쳐서 다시 추천해 주세요.");
           return;
         }
       }

@@ -59,7 +59,7 @@ export default function ReportDialog({ post, onClose, onReported, onFailed }: Re
     <Modal
       isOpen
       variant="dialog"
-      title="이 글을 신고하시겠어요?"
+      title="이 댓글을 신고하시겠어요?"
       onClose={handleClose}
       footer={
         <div className="flex flex-col gap-2">

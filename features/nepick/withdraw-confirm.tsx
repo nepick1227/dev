@@ -27,7 +27,7 @@ export default function WithdrawConfirm({ isSubmitting, onCancel, onConfirm }: W
       }
     >
       <p className="break-keep text-[14px] leading-relaxed text-text-secondary">
-        쓴 글은 남고, 추천완료 딱지와 네픽지수만 빠져요.
+        쓴 댓글은 남고, 추천완료 딱지와 네픽지수만 빠져요.
       </p>
     </Modal>
   );

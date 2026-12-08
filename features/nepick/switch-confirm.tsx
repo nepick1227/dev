@@ -29,7 +29,7 @@ export default function SwitchConfirm({ currentName, nextName, isSubmitting, onB
       }
     >
       <p className="break-keep text-[14px] leading-relaxed text-text-secondary">
-        {currentName}에 쓴 글은 남고, 추천완료 딱지와 네픽지수는 {nextName}에 새로 붙어요.
+        {currentName}에 쓴 댓글은 남고, 추천완료 딱지와 네픽지수는 {nextName}에 새로 붙어요.
       </p>
     </Modal>
   );

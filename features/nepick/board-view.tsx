@@ -97,7 +97,7 @@ export default function BoardView({ slug }: BoardViewProps) {
     try {
       await unpickNepickStore(slug);
       setWithdrawTarget(null);
-      showToast("추천을 철회했어요. 쓴 글은 그대로 남아 있어요.");
+      showToast("추천을 철회했어요. 쓴 댓글은 그대로 남아 있어요.");
       await reload();
     } catch (withdrawError) {
       setWithdrawTarget(null);

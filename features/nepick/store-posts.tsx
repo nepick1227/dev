@@ -96,7 +96,7 @@ export default function StorePosts({ slug, store, previewPosts, actions }: Store
       if (loadId === loadIdRef.current) setAllPosts(posts);
     } catch (loadError) {
       if (loadId !== loadIdRef.current) return;
-      setError(loadError instanceof NepickApiError ? loadError.message : "글을 불러오지 못했어요. 다시 시도해 주세요.");
+      setError(loadError instanceof NepickApiError ? loadError.message : "댓글을 불러오지 못했어요. 다시 시도해 주세요.");
     } finally {
       if (loadId === loadIdRef.current) setIsLoading(false);
     }

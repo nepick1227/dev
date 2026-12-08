@@ -14,7 +14,7 @@ interface BoardStoreCardProps {
   /** 접었을 때 보여 주는 앞의 글 */
   previewPosts: NepickPostItem[];
   actions: NepickCardActions;
-  /** "내 한 곳으로": 이 가게를 골라 둔 추천하기 시트를 연다 */
+  /** "여기 추천": 이 가게를 골라 둔 추천하기 시트를 연다 */
   onPick: (store: NepickBoardStoreItem) => void;
   /** "추천 철회": 내 추천 가게에서만 보인다 */
   onWithdraw: (store: NepickBoardStoreItem) => void;
@@ -22,7 +22,7 @@ interface BoardStoreCardProps {
   isWithdrawing: boolean;
 }
 
-/** 게시판 안 가게 한 곳. 추천/비추천, 내 한 곳으로, 글 읽기와 댓글을 모두 카드 안에서 한다 */
+/** 게시판 안 가게 한 곳. 추천/비추천, 여기 추천, 댓글 읽기와 댓글을 모두 카드 안에서 한다 */
 export default function BoardStoreCard({
   slug,
   rank,
@@ -57,7 +57,7 @@ export default function BoardStoreCard({
             <StoreVoteButtons slug={slug} store={store} actions={actions} />
           </div>
         </div>
-        {/* 네픽지수 뱃지 아래에 내 한 곳 버튼. 가볼래요/안 가볼래요와 떨어뜨려 헷갈리지 않게 한다 */}
+        {/* 네픽지수 배지 아래에 여기 추천 버튼. 가볼래요/안 가볼래요와 떨어뜨려 헷갈리지 않게 한다 */}
         <div className="flex shrink-0 flex-col items-end gap-2">
           <span
             className={`rounded-full px-2.5 py-1 text-[12px] font-bold ${
@@ -72,7 +72,7 @@ export default function BoardStoreCard({
             </Button>
           ) : (
             <Button size="sm" onClick={() => onPick(store)}>
-              내 한 곳으로
+              여기 추천
             </Button>
           )}
         </div>
