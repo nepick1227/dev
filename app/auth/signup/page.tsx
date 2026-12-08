@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import type { User } from "@supabase/supabase-js";
 
 import { createClient } from "@/lib/supabase/client";
 import { pushGtmEvent } from "@/lib/analytics/gtm";
@@ -20,6 +21,13 @@ import { getSafeAuthNextPath } from "@/lib/auth-redirect";
 type Gender = "male" | "female" | "unknown";
 type NicknameStatus = null | "checking" | "ok" | "taken" | "error";
 
+// 소셜 계정 이름을 기본 닉네임으로 사용 (영숫자+한글만, 최대 12자). 2자 미만이면 유저+아이디 끝 4자리
+function getDefaultNickname(user: User): string {
+  const rawName = (user.user_metadata?.full_name as string | undefined) ?? "";
+  const cleanName = rawName.replace(/[^가-힣a-zA-Z0-9]/g, "").slice(0, 12);
+  return cleanName.length >= 2 ? cleanName : `유저${user.id.slice(-4)}`;
+}
+
 // ── 메인: 회원가입 프로필 입력 ───────────────────────
 function SignupContent() {
   const router = useRouter();
@@ -37,6 +45,7 @@ function SignupContent() {
   const [intro, setIntro] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const nicknameTouchedRef = useRef(false);
 
   // 뒤로가기 → 에러 페이지로 강제 이동 (회원가입 중단 방지)
   useEffect(() => {
@@ -79,6 +88,7 @@ function SignupContent() {
   const handleNicknameChange = useCallback(
     (value: string) => {
       if (value.length > 12) return;
+      nicknameTouchedRef.current = true;
       setNickname(value);
 
       if (!value) {
@@ -92,6 +102,20 @@ function SignupContent() {
     },
     [checkNickname]
   );
+
+  // 기본 닉네임을 입력칸에 미리 채워 두고 바로 중복 확인 (사용자가 이미 입력했으면 건드리지 않음)
+  useEffect(() => {
+    let cancelled = false;
+    void createClient().auth.getUser().then(({ data: { user } }) => {
+      if (cancelled || !user || nicknameTouchedRef.current) return;
+      const defaultNickname = getDefaultNickname(user);
+      setNickname(defaultNickname);
+      void checkNickname(defaultNickname);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [checkNickname]);
 
   // ── 저장 ────────────────────────────────────────────
   const handleSubmit = useCallback(async () => {
@@ -143,10 +167,7 @@ function SignupContent() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error();
 
-      // 소셜 계정 display_name을 닉네임 기본값으로 사용 (영숫자+한글만, 최대 12자)
-      const rawName = (user.user_metadata?.full_name as string | undefined) ?? "";
-      const cleanName = rawName.replace(/[^가-힣a-zA-Z0-9]/g, "").slice(0, 12);
-      const defaultNickname = cleanName.length >= 2 ? cleanName : `유저${user.id.slice(-4)}`;
+      const defaultNickname = getDefaultNickname(user);
       const { error } = await supabase.from("profiles").upsert({
         id: user.id,
         nickname: defaultNickname,
