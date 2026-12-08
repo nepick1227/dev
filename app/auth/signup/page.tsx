@@ -21,11 +21,12 @@ import { getSafeAuthNextPath } from "@/lib/auth-redirect";
 type Gender = "male" | "female" | "unknown";
 type NicknameStatus = null | "checking" | "ok" | "taken" | "error";
 
-// 소셜 계정 이름을 기본 닉네임으로 사용 (영숫자+한글만, 최대 12자). 2자 미만이면 유저+아이디 끝 4자리
+// 소셜 계정 이름을 기본 닉네임으로 사용 (영숫자+한글만, 최대 12자).
+// 닉네임 규칙(길이·금칙어 등)에 맞지 않으면 유저+아이디 끝 4자리
 function getDefaultNickname(user: User): string {
   const rawName = (user.user_metadata?.full_name as string | undefined) ?? "";
   const cleanName = rawName.replace(/[^가-힣a-zA-Z0-9]/g, "").slice(0, 12);
-  return cleanName.length >= 2 ? cleanName : `유저${user.id.slice(-4)}`;
+  return validateNickname(cleanName).isValid ? cleanName : `유저${user.id.slice(-4)}`;
 }
 
 // ── 메인: 회원가입 프로필 입력 ───────────────────────
@@ -46,6 +47,9 @@ function SignupContent() {
   const [isSaving, setIsSaving] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const nicknameTouchedRef = useRef(false);
+  // 마지막으로 시작한 확인 요청 번호. 늦게 도착한 이전 응답이 결과를 덮어쓰지 않게 한다
+  const checkSeqRef = useRef(0);
+  const [checkedNickname, setCheckedNickname] = useState("");
 
   // 뒤로가기 → 에러 페이지로 강제 이동 (회원가입 중단 방지)
   useEffect(() => {
@@ -57,6 +61,7 @@ function SignupContent() {
 
   // ── 닉네임 실시간 검증 + 중복 확인 ─────────────────
   const checkNickname = useCallback(async (value: string) => {
+    const seq = ++checkSeqRef.current;
     const result = validateNickname(value);
     if (!result.isValid) {
       setNicknameStatus("error");
@@ -72,6 +77,7 @@ function SignupContent() {
       "is_active_nickname_available",
       { p_nickname: value.trim() }
     );
+    if (seq !== checkSeqRef.current) return;
 
     if (error) {
       setNicknameStatus("error");
@@ -80,6 +86,7 @@ function SignupContent() {
       setNicknameStatus("taken");
       setNicknameMessage("이미 사용 중인 닉네임이에요");
     } else {
+      setCheckedNickname(value);
       setNicknameStatus("ok");
       setNicknameMessage("사용 가능한 닉네임이에요");
     }
@@ -91,13 +98,19 @@ function SignupContent() {
       nicknameTouchedRef.current = true;
       setNickname(value);
 
+      // 값이 바뀌면 이전 확인 결과와 대기 중인 확인을 모두 무효로 한다 (확인 전 값으로 가입 방지)
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+      checkSeqRef.current += 1;
+      setCheckedNickname("");
+
       if (!value) {
         setNicknameStatus(null);
         setNicknameMessage("");
         return;
       }
 
-      if (debounceRef.current) clearTimeout(debounceRef.current);
+      setNicknameStatus("checking");
+      setNicknameMessage("중복 확인 중");
       debounceRef.current = setTimeout(() => checkNickname(value), 500);
     },
     [checkNickname]
@@ -119,7 +132,7 @@ function SignupContent() {
 
   // ── 저장 ────────────────────────────────────────────
   const handleSubmit = useCallback(async () => {
-    if (nicknameStatus !== "ok" || isSaving) return;
+    if (nicknameStatus !== "ok" || checkedNickname !== nickname || isSaving) return;
     setIsSaving(true);
 
     try {
@@ -155,7 +168,7 @@ function SignupContent() {
     } finally {
       setIsSaving(false);
     }
-  }, [nickname, nicknameStatus, birthDate, gender, intro, marketingAgree, isSaving, nextPath, router, showToast]);
+  }, [nickname, nicknameStatus, checkedNickname, birthDate, gender, intro, marketingAgree, isSaving, nextPath, router, showToast]);
 
   // ── 나중에 입력 ──────────────────────────────────────
   const handleSkip = useCallback(async () => {
@@ -206,7 +219,7 @@ function SignupContent() {
     : nicknameStatus === "checking" ? "text-text-secondary"
     : "text-primary";
 
-  const canSubmit = nicknameStatus === "ok" && !isSaving;
+  const canSubmit = nicknameStatus === "ok" && checkedNickname === nickname && !isSaving;
 
   return (
     <div className="page-container auth-form-page">
