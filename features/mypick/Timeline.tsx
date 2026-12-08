@@ -287,7 +287,8 @@ export default function Timeline({
               ))}
             </>
           )}
-          <div className="h-6" />
+          {/* 모바일은 떠 있는 + 기록 버튼이 마지막 기록을 가리지 않도록 여백을 더 둔다 */}
+          <div className="h-20 md:h-6" />
         </div>
       )}
       <div className="fixed bottom-[96px] right-5 z-20 md:hidden">

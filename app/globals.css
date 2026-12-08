@@ -56,6 +56,9 @@ body {
   font-family: var(--font-sans);
   color: var(--color-text-primary);
   background: var(--color-surface);
+  /* 한국어는 어절 단위로 줄바꿈한다("쌓여/요." 방지). 띄어쓰기 없는 긴 문자열은 칸을 넘칠 때만 끊는다 */
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 /* ── 반응형 앱 컨테이너 ───────────────────────────── */

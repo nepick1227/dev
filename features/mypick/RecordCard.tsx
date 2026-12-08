@@ -256,13 +256,11 @@ export default function RecordCard({
               <div className="min-w-0 flex-1">
                 <div
                   className={`relative bg-bg-soft leading-[1.5] text-text-body whitespace-pre-wrap ${compact ? "rounded-[11px] px-3 py-2.5 text-[13px]" : "rounded-[12px] px-[13px] py-[11px] text-[13.5px]"} ${
-                    !expanded && commentOverflow ? "min-h-12 max-h-16 overflow-hidden" : ""
-                  } ${commentOverflow ? "pb-6" : ""} ${hasRecordImage ? "min-h-16" : ""}`}
+                    commentOverflow ? "pb-7" : ""
+                  } ${hasRecordImage ? "min-h-16" : ""}`}
                 >
-                  {record.comment}
-                  {!expanded && commentOverflow && (
-                    <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-7 rounded-b-[12px] bg-linear-to-t from-bg-soft to-transparent" />
-                  )}
+                  {/* 접힌 상태는 두 줄에서 깔끔하게 자른다. 펼치기 버튼은 아래 여백(pb-7)에 둬서 글자와 겹치지 않게 한다 */}
+                  <p className={!expanded && commentOverflow ? "line-clamp-2" : ""}>{record.comment}</p>
                   {commentOverflow && (
                     <button
                       onClick={(e) => { e.stopPropagation(); setExpanded(!expanded); }}
