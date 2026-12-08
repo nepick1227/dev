@@ -43,7 +43,7 @@ const RankingSheet = forwardRef<RankingSheetHandle, RankingSheetProps>(function 
           {isMyPickMode ? "내 픽 지도" : "맛집 랭킹"}
         </p>
         <p className="mt-0.5 truncate text-[18px] font-[800] leading-snug text-text-primary">
-          {isMyPickMode ? "내가 기록한 맛집" : (regionName ?? "불러오는 중...")}
+          {isMyPickMode ? "내가 기록한 맛집" : (regionName ?? "불러오는 중…")}
         </p>
       </div>
       {showMyPickToggle && (
@@ -64,7 +64,7 @@ const RankingSheet = forwardRef<RankingSheetHandle, RankingSheetProps>(function 
       ) : stores.length === 0 ? (
         <div className="nepick-fade-in flex flex-col items-center justify-center py-16 text-text-secondary">
           <p className="text-[15px]">{isMyPickMode ? "아직 내가 픽한 맛집이 없어요" : "이 지역에 기록된 가게가 없어요"}</p>
-          <p className="mt-1 text-[13px]">{isMyPickMode ? "내 픽을 추가하면 지도에 표시돼요" : "지도를 이동하거나 첫 기록을 남겨보세요"}</p>
+          <p className="mt-1 text-[13px]">{isMyPickMode ? "내 픽을 추가하면 지도에 표시돼요" : "지도를 이동하거나 첫 기록을 남겨 보세요"}</p>
         </div>
       ) : (
         <ul className="nepick-fade-in divide-y divide-border pb-4">

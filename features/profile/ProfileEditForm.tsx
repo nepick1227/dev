@@ -170,7 +170,7 @@ export default function ProfileEditForm({ profile, onSaved, onHasChanges, action
         const { error: uploadError } = await supabase.storage
           .from("profile-images")
           .upload(filePath, imageFile, { upsert: true });
-        if (uploadError) throw new Error("이미지 업로드에 실패했어요. 다시 시도해 주세요.");
+        if (uploadError) throw new Error("사진 업로드에 실패했어요. 다시 시도해 주세요.");
         profileImageUrl = filePath;
       } else if (removeImage) {
         profileImageUrl = null;
@@ -249,7 +249,7 @@ export default function ProfileEditForm({ profile, onSaved, onHasChanges, action
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={previewUrl}
-                alt="프로필 이미지"
+                alt="프로필 사진"
                 className="h-[84px] w-[84px] rounded-full object-cover"
               />
             ) : (
@@ -264,7 +264,7 @@ export default function ProfileEditForm({ profile, onSaved, onHasChanges, action
           <button
             onClick={() => imageInputRef.current?.click()}
             className="flex h-8 items-center justify-center rounded-full bg-bg px-[14px] text-[12.5px] font-bold text-text-secondary"
-            aria-label="프로필 이미지 변경"
+            aria-label="프로필 사진 변경"
           >
             사진 변경
           </button>
@@ -274,7 +274,7 @@ export default function ProfileEditForm({ profile, onSaved, onHasChanges, action
               onClick={handleRemoveImage}
               className="text-[12px] text-text-tertiary underline underline-offset-2"
             >
-              이미지 제거
+              사진 제거
             </button>
           )}
 

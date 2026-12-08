@@ -135,7 +135,7 @@ export default function LoginPromptHost() {
           {title}
         </h2>
         <p className="mt-2 text-left text-[14px] leading-[1.55] text-text-description">
-          3초 만에 로그인하고 나만의 맛집 지도를 만들어보세요.
+          3초 만에 로그인하고 나만의 맛집 지도를 만들어 보세요.
         </p>
         {error && <p className="mt-3 text-left text-[13px] text-primary">{error}</p>}
 

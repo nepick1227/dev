@@ -68,7 +68,7 @@ export async function POST(req: NextRequest) {
   }
 
   if ((recordRows ?? []).length !== recordIds.length) {
-    return NextResponse.json({ error: "전월의 이미지 포함 기록만 선택할 수 있어요" }, { status: 400 });
+    return NextResponse.json({ error: "지난달 사진 기록만 선택할 수 있어요" }, { status: 400 });
   }
 
   if (IS_UNLIMITED_DEV) {

@@ -135,7 +135,7 @@ export default function WithdrawalView({ onCancel, actionPlacement = "fixed" }: 
       {/* 탈퇴 사유 선택 */}
       <div className={`app-content-narrow flex flex-1 flex-col px-5 pb-32 pt-6 md:mt-0 md:!max-w-[432px] md:flex-none md:border-0 md:bg-transparent md:px-0 md:pb-0 md:pt-0 ${actionPlacement === "contained" ? "md:!max-w-none md:px-5 md:pt-6" : ""}`}>
         <h2 className="mb-1.5 text-[18px] font-[800] text-text-primary">
-          탈퇴 사유를 알려주세요
+          탈퇴 사유를 알려 주세요
         </h2>
         <p className="mb-6 text-[13px] text-text-description">
           소중한 의견을 담아 더 나은 네픽을 만들겠습니다.

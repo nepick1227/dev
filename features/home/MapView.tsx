@@ -993,7 +993,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
                     {isMyPickOnlyView ? "내 픽 지도" : "맛집 랭킹"}
                   </p>
                   <p className="mt-0.5 truncate text-[18px] font-[800] leading-snug text-text-primary">
-                    {isMyPickOnlyView ? "내가 기록한 맛집" : rankingRegionName || "불러오는 중..."}
+                    {isMyPickOnlyView ? "내가 기록한 맛집" : rankingRegionName || "불러오는 중…"}
                   </p>
                 </div>
                 {isAuthenticated && (
@@ -1041,7 +1041,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
                     {isMyPickOnlyView ? "아직 내가 픽한 맛집이 없어요" : "이 지역에 기록된 가게가 없어요"}
                   </p>
                   <p className="mt-1 text-[13px]">
-                    {isMyPickOnlyView ? "내 픽을 추가하면 지도에 표시돼요" : "지도를 이동하거나 첫 기록을 남겨보세요"}
+                    {isMyPickOnlyView ? "내 픽을 추가하면 지도에 표시돼요" : "지도를 이동하거나 첫 기록을 남겨 보세요"}
                   </p>
                 </div>
               ) : (
@@ -1198,7 +1198,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
           </div>
         }
       >
-        <p className="text-[14px] text-text-secondary">내 픽을 기록하러 가볼까요?</p>
+        <p className="text-[14px] text-text-secondary">내 픽을 기록하러 가 볼까요?</p>
       </Modal>
 
     </>

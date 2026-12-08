@@ -78,7 +78,7 @@ export default function MonthlyMenuFooter({
                 disabled={isBuilding}
                 className="h-11 whitespace-nowrap"
               >
-                내픽 다시 고르기
+                내 픽 다시 고르기
               </Button>
             )}
           </div>
@@ -109,7 +109,7 @@ export default function MonthlyMenuFooter({
                 onClick={onStartOver}
                 className="h-11 whitespace-nowrap"
               >
-                내픽 다시 고르기
+                내 픽 다시 고르기
               </Button>
             </div>
           )}

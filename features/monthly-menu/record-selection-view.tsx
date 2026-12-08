@@ -20,7 +20,7 @@ export default function RecordSelectionView({
       <div className="flex min-h-72 flex-col items-center justify-center text-center">
         <p className="text-[16px] font-bold text-text-primary">사진 기록이 더 필요해요</p>
         <p className="mt-2 text-[13px] leading-relaxed text-text-secondary">
-          전월에 이미지가 포함된 기록이 3개 이상일 때<br />
+          지난달에 사진을 남긴 기록이 3개 이상일 때<br />
           월간 메뉴판을 만들 수 있어요.
         </p>
       </div>
@@ -43,10 +43,10 @@ export default function RecordSelectionView({
       <div className="mb-4 flex items-end justify-between gap-3">
         <div>
           <p className="text-[15px] font-bold text-text-primary">
-            내픽 기록을 2~3개 골라주세요
+            내 픽 기록을 2~3개 골라 주세요
           </p>
           <p className="mt-1 text-[12px] text-text-secondary">
-            전월 이미지 기록 {status.records.length}개
+            지난달 사진 기록 {status.records.length}개
           </p>
         </div>
         <span className="shrink-0 text-[13px] font-bold text-primary">

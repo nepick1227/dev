@@ -195,7 +195,7 @@ export default function Timeline({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="맛집 이름, 후기 검색"
+            placeholder="맛집 이름, 코멘트 검색"
             className={`h-[42px] w-full rounded-[12px] border-0 pl-10 pr-9 text-[14px] text-text-primary outline-none placeholder:text-text-tertiary md:h-10 md:rounded-[11px] md:text-[13.5px] ${desktopPanel ? "bg-bg-soft" : "bg-bg"}`}
           />
           {searchQuery && (
@@ -242,7 +242,7 @@ export default function Timeline({
                     ? "다른 키워드로 검색해 보세요"
                     : viewMode === "monthly"
                       ? "다른 달을 선택하거나 새로 픽해 보세요"
-                      : "나만의 맛집을 내 픽에 담아볼까요?"}
+                      : "나만의 맛집을 내 픽에 담아 볼까요?"}
                 </p>
               </div>
               {!desktopPanel && viewMode === "timeline" && !searchQuery && (

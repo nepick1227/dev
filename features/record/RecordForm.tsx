@@ -70,7 +70,7 @@ function getRecordCreateErrorMessage(error: unknown) {
     message.includes("mime") ||
     message.includes("size")
   ) {
-    return "사진 업로드에 실패했어요. 이미지 형식과 용량을 확인해 주세요.";
+    return "사진 업로드에 실패했어요. 사진 형식과 용량을 확인해 주세요.";
   }
   if (
     message.includes("row-level security") ||

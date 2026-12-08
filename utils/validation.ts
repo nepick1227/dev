@@ -19,7 +19,7 @@ export function validateNickname(nickname: string): ValidationResult {
   const trimmed = nickname.trim();
 
   if (trimmed.length === 0) {
-    return { isValid: false, message: "닉네임을 입력해주세요" };
+    return { isValid: false, message: "닉네임을 입력해 주세요" };
   }
   if (trimmed.length < validation.nickname.min) {
     return { isValid: false, message: `닉네임 ${validation.nickname.min}자 이상 입력해 주세요` };
@@ -60,7 +60,7 @@ export function validateComment(comment: string): ValidationResult {
   const trimmed = comment.trim();
 
   if (trimmed.length === 0) {
-    return { isValid: false, message: "코멘트를 입력해주세요" };
+    return { isValid: false, message: "코멘트를 입력해 주세요" };
   }
   if (trimmed.length > validation.comment.max) {
     return { isValid: false, message: `코멘트는 ${validation.comment.max}자 이하로 입력해 주세요` };
@@ -80,11 +80,11 @@ export function validateImageFile(file: File): ValidationResult {
   if (!isAllowedType && !isAllowedExtension) {
     return {
       isValid: false,
-      message: "JPG, PNG, WebP, HEIC, HEIF 형식의 이미지만 업로드할 수 있어요",
+      message: "JPG, PNG, WebP, HEIC, HEIF 형식의 사진만 올릴 수 있어요",
     };
   }
   if (file.size > validation.imageSize) {
-    return { isValid: false, message: "이미지는 5MB 이하로 올려 주세요" };
+    return { isValid: false, message: "사진은 5MB 이하로 올려 주세요" };
   }
 
   return { isValid: true, message: "" };

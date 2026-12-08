@@ -138,7 +138,7 @@ export default function ProfileView({ profile, stats, providers, onNavigate, com
 
             {/* 한줄소개 */}
             <p className="mb-4 line-clamp-2 text-[13.5px] leading-[1.5] text-text-description md:mb-[14px] md:text-[14px]">
-              {profile.intro ?? "소개를 작성해보세요"}
+              {profile.intro ?? "소개를 작성해 보세요"}
             </p>
 
             {/* 기록 통계 */}
@@ -168,7 +168,7 @@ export default function ProfileView({ profile, stats, providers, onNavigate, com
             }}
             className="mt-4 flex h-[46px] w-full shrink-0 items-center justify-center rounded-[13px] border-[1.5px] border-border bg-surface text-[15px] font-bold text-text-body md:mt-0 md:h-11 md:w-auto md:px-5 md:text-[14.5px]"
           >
-            프로필 수정
+            프로필 편집
           </Link>
         </div>
 

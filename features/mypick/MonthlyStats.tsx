@@ -12,7 +12,7 @@ export default function MonthlyStats({ records }: MonthlyStatsProps) {
   const not_recommend = records.filter((r) => r.recommendation === "not_recommend").length;
 
   const stats = [
-    { label: "내픽", count: total, unit: "개", emoji: null, highlight: false },
+    { label: "내 픽", count: total, unit: "개", emoji: null, highlight: false },
     { label: "추천", count: recommend, unit: "", emoji: recommendationEmojis.recommend, highlight: true },
     { label: "보통", count: neutral, unit: "", emoji: recommendationEmojis.neutral, highlight: false },
     { label: "비추천", count: not_recommend, unit: "", emoji: recommendationEmojis.not_recommend, highlight: false },

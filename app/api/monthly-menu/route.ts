@@ -85,7 +85,7 @@ export async function GET(req: NextRequest) {
   ]);
 
   if (recordsError) {
-    return NextResponse.json({ error: "전월 기록을 불러오지 못했어요" }, { status: 500 });
+    return NextResponse.json({ error: "지난달 기록을 불러오지 못했어요" }, { status: 500 });
   }
 
   const records = await toMonthlyMenuRecords(supabase, (recordRows ?? []) as unknown as RecordRow[]);
