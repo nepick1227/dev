@@ -5,7 +5,7 @@ import type { BoardStoreItem } from "@/types/database";
 import { boardNotFound, createBoardClient, findActiveBoard, getViewerId, loadFailed, type BoardClient } from "../../_lib/server";
 
 /**
- * 가게마다 내가 쓴 가장 최근 글 (삭제·숨김 제외).
+ * 가게마다 내가 쓴 가장 최근 일반 댓글 (삭제·숨김·답글 제외).
  * 철회했다가 다시 추천할 때 이 글을 추천 이유로 다시 쓸 수 있게 화면에 알려 준다.
  * DB의 board_pick_store가 이유를 비워 보냈을 때 고르는 글과 같은 기준이다.
  */
@@ -18,6 +18,7 @@ async function findMyLatestPosts(client: BoardClient, viewerId: string, stores: 
     .eq("user_id", viewerId)
     .in("board_store_id", stores.map((store) => store.board_store_id))
     .is("deleted_at", null)
+    .is("parent_post_id", null)
     .eq("is_hidden", false)
     .order("created_at", { ascending: false })
     .order("id", { ascending: false });

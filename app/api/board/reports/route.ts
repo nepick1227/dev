@@ -4,6 +4,7 @@ import { formatKoreanTime, noticeSafeText, sendAdminNotice } from "@/lib/notify/
 import { checkRateLimit, readJsonBody } from "@/lib/security/http";
 import {
   badRequest,
+  cleanBoardText,
   createBoardClient,
   DAILY_LIMIT_MESSAGE,
   getViewerId,
@@ -47,7 +48,7 @@ async function notifyReport(client: BoardClient, postId: number, reason: string,
     lines: [
       "네 픽에 글 신고가 접수됐어요.",
       "",
-      `게시판: ${board ? `${noticeSafeText(board.food_name)} (https://nepick.kr/nepick/${board.slug})` : "(확인 못 함)"}`,
+      `게시판: ${board ? `${noticeSafeText(board.food_name)} (https://nepick.kr/board/${board.slug})` : "(확인 못 함)"}`,
       `가게: ${noticeSafeText(storeName)}`,
       `글 번호: ${postId}`,
       `글 내용: ${noticeSafeText(post?.body)}`,
@@ -66,7 +67,7 @@ interface ReportBody {
 }
 
 /**
- * 글 신고. 이유는 선택(200자). 같은 글은 한 번, 24시간에 20건까지 (DB가 센다).
+ * 글 신고. 이유는 필수(1~200자). 같은 글은 한 번, 24시간에 20건까지 (DB가 센다).
  * 신고 내용은 운영자만 Supabase에서 본다.
  */
 export async function POST(req: NextRequest) {
@@ -80,9 +81,10 @@ export async function POST(req: NextRequest) {
   if (bodyError) return bodyError;
 
   const postId = body?.postId;
-  if (body?.reason !== undefined && typeof body.reason !== "string") return badRequest("잘못된 요청이에요");
-  const reason = typeof body?.reason === "string" ? body.reason.trim() : "";
+  if (typeof body?.reason !== "string") return badRequest("신고 이유를 써 주세요", "board_report_reason_required");
+  const reason = cleanBoardText(body.reason);
   if (!isPositiveId(postId)) return badRequest("잘못된 요청이에요");
+  if (reason.length < 1) return badRequest("신고 이유를 써 주세요", "board_report_reason_required");
   if (reason.length > BOARD_POST_MAX_LENGTH) {
     return badRequest(`신고 이유는 ${BOARD_POST_MAX_LENGTH}자 이하로 써 주세요`);
   }
@@ -93,7 +95,7 @@ export async function POST(req: NextRequest) {
       p_user_id: viewerId,
       p_board_store_id: null,
       p_post_id: postId,
-      p_reason: reason || null,
+      p_reason: reason,
     });
     if (error) throw error;
 

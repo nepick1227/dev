@@ -1,61 +1,29 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { BOARD_PREVIEW_POST_COUNT } from "@/lib/board";
 import type { BoardStoreItem, BoardPostItem } from "@/types/database";
 import { deleteBoardPost, fetchBoardStorePosts, BoardApiError } from "./api";
 import CommentInput from "./comment-input";
 import DeletePostConfirm from "./delete-post-confirm";
-import PostItem from "./post-item";
+import PostThread, { groupPostThreads, type PostThreadHandlers } from "./post-thread";
+import type { ReplyTarget } from "./reply-input";
 import ReportDialog from "./report-dialog";
 import type { BoardCardActions } from "./types";
 
 interface StorePostsProps {
   slug: string;
   store: BoardStoreItem;
-  /** 접었을 때 보여 주는 앞의 글 */
+  /** 접었을 때 보여 주는 앞의 댓글 (답글 없이 답글 수만) */
   previewPosts: BoardPostItem[];
   actions: BoardCardActions;
 }
 
-interface DeletePostButtonProps {
-  post: BoardPostItem;
-  disabled: boolean;
-  onSelect: (post: BoardPostItem) => void;
-}
-
-// 글자 버튼은 누르면 글자색이 진해진다 (눌림 상태)
-const TEXT_BUTTON = "-mx-2 min-h-11 px-2 text-[12px] text-text-secondary active:text-text-primary disabled:text-disabled-text";
-
-/** 내 글 옆의 삭제 버튼. 누르면 삭제 확인창을 띄운다 */
-function DeletePostButton({ post, disabled, onSelect }: DeletePostButtonProps) {
-  const handleClick = useCallback(() => onSelect(post), [onSelect, post]);
-  return (
-    <button type="button" onClick={handleClick} disabled={disabled} className={TEXT_BUTTON}>
-      삭제
-    </button>
-  );
-}
-
-interface ReportPostButtonProps {
-  post: BoardPostItem;
-  onSelect: (post: BoardPostItem) => void;
-}
-
-/** 남의 글 옆의 신고 버튼. 누르면 신고 확인창을 띄운다 (비로그인이면 로그인 안내) */
-function ReportPostButton({ post, onSelect }: ReportPostButtonProps) {
-  const handleClick = useCallback(() => onSelect(post), [onSelect, post]);
-  return (
-    <button type="button" onClick={handleClick} className={TEXT_BUTTON}>
-      신고
-    </button>
-  );
-}
-
 /**
- * 가게 카드의 글 영역. 댓글 입력칸은 가게 정보 바로 아래에 늘 보이고, 글은 최신순이다.
- * 접혀 있으면 최근 글 2개, 펼치면 글 전체를 보여 준다.
+ * 가게 카드의 글 영역. 댓글 입력칸은 가게 정보 바로 아래에 늘 보이고, 댓글은 최신순이다.
+ * 접혀 있으면 최근 댓글 2개(답글은 "답글 N개 보기"), 펼치면 댓글과 답글 전체를 보여 준다.
  * 새 댓글은 맨 앞에 붙으므로 쓰고 나면 지금 상태(접힘/펼침) 그대로 다시 불러온다.
+ * 답글을 쓰면 답글이 보이도록 펼쳐서 다시 불러온다.
  */
 export default function StorePosts({ slug, store, previewPosts, actions }: StorePostsProps) {
   const [allPosts, setAllPosts] = useState<BoardPostItem[] | null>(null);
@@ -68,10 +36,9 @@ export default function StorePosts({ slug, store, previewPosts, actions }: Store
   const loadIdRef = useRef(0);
   // 신고 확인창을 띄운 글
   const [reportTarget, setReportTarget] = useState<BoardPostItem | null>(null);
-
-  const handleReportSelect = useCallback((post: BoardPostItem) => {
-    if (actions.ensureLogin()) setReportTarget(post);
-  }, [actions]);
+  // 고치는 중인 글, 답글 입력칸을 연 댓글 (한 번에 하나만 연다)
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [replyTarget, setReplyTarget] = useState<ReplyTarget | null>(null);
 
   const closeReport = useCallback(() => setReportTarget(null), []);
   const handleReported = useCallback(() => {
@@ -107,6 +74,8 @@ export default function StorePosts({ slug, store, previewPosts, actions }: Store
     setAllPosts(null);
     setIsLoading(false);
     setError("");
+    setEditingId(null);
+    setReplyTarget(null);
   }, []);
 
   const handleOpen = useCallback(() => void loadAll(), [loadAll]);
@@ -125,12 +94,22 @@ export default function StorePosts({ slug, store, previewPosts, actions }: Store
     await (shouldReloadAll ? reloadAfterWrite() : actions.refresh());
   }, [actions, shouldReloadAll, reloadAfterWrite]);
 
+  /** 답글을 쓰거나 글을 고친 뒤: 입력칸을 닫고 다시 불러온다. 답글은 접힌 미리보기에 안 보이므로 답글을 쓰면 펼친다 */
+  const handleWritten = useCallback(async () => {
+    const wasReply = replyTarget !== null;
+    if (wasReply) actions.notify("답글을 남겼어요");
+    else actions.notify("댓글을 고쳤어요");
+    setEditingId(null);
+    setReplyTarget(null);
+    await (wasReply || shouldReloadAll ? reloadAfterWrite() : actions.refresh());
+  }, [actions, replyTarget, shouldReloadAll, reloadAfterWrite]);
+
   const handleDelete = useCallback(async (post: BoardPostItem) => {
     setDeletingId(post.post_id);
     try {
       await deleteBoardPost(post.post_id);
       setDeleteTarget(null);
-      actions.notify("댓글을 삭제했어요");
+      actions.notify(post.parent_post_id === null ? "댓글을 삭제했어요" : "답글을 삭제했어요");
       // 접힌 카드는 펼치지 않고 게시판(미리보기 글)만 새로 고친다
       await (shouldReloadAll ? reloadAfterWrite() : actions.refresh());
     } catch (deleteError) {
@@ -146,7 +125,34 @@ export default function StorePosts({ slug, store, previewPosts, actions }: Store
     if (deleteTarget) void handleDelete(deleteTarget);
   }, [deleteTarget, handleDelete]);
 
+  const handlers = useMemo<PostThreadHandlers>(() => ({
+    onEdit: (post) => {
+      setReplyTarget(null);
+      setEditingId(post.post_id);
+    },
+    onDelete: setDeleteTarget,
+    onReport: (post) => {
+      if (actions.ensureLogin()) setReportTarget(post);
+    },
+    onReply: (post) => {
+      if (!actions.ensureLogin()) return;
+      setEditingId(null);
+      // 답글에 답하면 원 댓글 묶음에 달고, 누구에게 답하는지 "@닉네임"을 앞에 채워 둔다
+      const isReply = post.parent_post_id !== null;
+      setReplyTarget({
+        parentPostId: post.parent_post_id ?? post.post_id,
+        nickname: post.nickname,
+        mention: isReply && post.nickname && !post.is_mine ? `@${post.nickname} ` : "",
+      });
+    },
+    onShowReplies: () => void loadAll(),
+    onCancelEdit: () => setEditingId(null),
+    onCancelReply: () => setReplyTarget(null),
+    onWritten: handleWritten,
+  }), [actions, handleWritten, loadAll]);
+
   const posts = allPosts ?? previewPosts;
+  const threads = useMemo(() => groupPostThreads(posts), [posts]);
 
   const hasMorePosts = store.post_count > BOARD_PREVIEW_POST_COUNT;
 
@@ -164,17 +170,19 @@ export default function StorePosts({ slug, store, previewPosts, actions }: Store
         <CommentInput slug={slug} store={store} actions={actions} onSent={handleSent} />
       </div>
 
-      {posts.length > 0 && (
+      {threads.length > 0 && (
         <ul className="mt-3 border-t border-divider">
-          {posts.map((post) => (
-            <PostItem
-              key={post.post_id}
-              post={post}
-              action={post.is_mine ? (
-                <DeletePostButton post={post} disabled={deletingId === post.post_id} onSelect={setDeleteTarget} />
-              ) : (
-                <ReportPostButton post={post} onSelect={handleReportSelect} />
-              )}
+          {threads.map((thread) => (
+            <PostThread
+              key={thread.post.post_id}
+              thread={thread}
+              hasReplies={isExpanded}
+              editingId={editingId}
+              replyTarget={replyTarget}
+              deletingId={deletingId}
+              isLoadingReplies={isLoading}
+              actions={actions}
+              handlers={handlers}
             />
           ))}
         </ul>

@@ -151,7 +151,15 @@ export interface BoardPostItem {
   body: string;
   is_picker: boolean; // [추천완료] 딱지
   is_mine: boolean;
+  /** 답글이면 원 댓글 id. 일반 댓글은 null */
+  parent_post_id: number | null;
+  /** 원 댓글이 지워졌지만 답글이 남아 자리만 보여 줄 때. 이때 nickname·body는 비어 있다 */
+  removed: "deleted" | "hidden" | null;
+  /** 일반 댓글에 달린 보이는 답글 수 (답글은 0) */
+  reply_count: number;
   created_at: string;
+  /** 본인이 고친 시각. 화면에 (수정됨) 표시 */
+  edited_at: string | null;
 }
 
 /** board_list_store_badges(p_store_id) */
@@ -192,7 +200,8 @@ export type BoardErrorCode =
   | "board_invalid_vote"
   | "board_vote_on_my_pick"
   | "board_invalid_report"
-  | "board_already_reported";
+  | "board_already_reported"
+  | "board_report_reason_required";
 
 // ── 조인 타입 ───────────────────────────────────────────
 

@@ -98,6 +98,7 @@ const WRITE_ERRORS: Record<BoardErrorCode, { status: number; message: string }> 
   board_vote_on_my_pick: { status: 409, message: "내가 추천한 가게에는 누를 수 없어요" },
   board_invalid_report: { status: 400, message: "잘못된 신고예요" },
   board_already_reported: { status: 409, message: "이미 신고한 내용이에요" },
+  board_report_reason_required: { status: 400, message: "신고 이유를 써 주세요" },
 };
 
 function findWriteErrorCode(message: string): BoardErrorCode | null {
@@ -138,6 +139,13 @@ export function writeFailed(
     { error: "저장하지 못했어요. 잠시 후 다시 시도해 주세요." },
     { status: 500 }
   );
+}
+
+/** 주소의 글 번호(/posts/[postId]) 검사. 1 이상의 안전한 정수가 아니면 null */
+export function parsePostIdParam(raw: string): number | null {
+  if (!/^\d{1,15}$/.test(raw)) return null;
+  const postId = Number(raw);
+  return Number.isSafeInteger(postId) && postId > 0 ? postId : null;
 }
 
 /** 요청 본문의 id 값 검사: 1 이상의 안전한 정수만 */

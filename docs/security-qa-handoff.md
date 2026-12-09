@@ -50,6 +50,7 @@
 - `20261202000000_nepick_pick_reuse_post.sql`, `20261202010000_nepick_pick_keep_record.sql`, `20261202020000_nepick_pick_edit_guard.sql`: 추천하기에서 같은 가게의 예전 글 다시 쓰기·고치기. 셋 다 `nepick_pick_store`를 다시 정의하므로 이 순서대로 모두 적용해야 최종 동작(작성 제한·신고된 글 보호 포함)이 됨
 - `20261208000000_nepick_posts_newest_first.sql`: 네 픽 가게 카드 글을 최신순으로 (`nepick_list_posts` 교체, 인자·권한 그대로). 적용 전에는 화면이 예전처럼 오래된 글부터 보임
 - `20261209000000_rename_nepick_to_board.sql`: 네 픽 DB 이름을 `nepick_*`에서 `boards`, `board_*`로 바꿈(테이블 7개, 뷰 2개, 함수 16개, 인덱스·제약·정책 이름 포함. 데이터는 그대로). 위 네 픽 migration을 모두 적용한 뒤에 적용. **이 migration과 `/api/board`를 쓰는 새 코드는 함께 나가야 함**: 둘 사이에는 네 픽 화면이 오류를 냄. 적용 직후 바로 배포하고, 순서를 바꿔 코드를 먼저 배포하지 않는다
+- `20261210000000_board_post_edit_reply.sql`: 네 픽 댓글 수정(`board_edit_post`), 답글(`board_posts.parent_post_id`, `board_add_reply`, 한 단계만), 신고 이유 필수(`board_report_reason_required`), 신고 당시 글 내용 보관(`board_reports.post_body`). `board_list_posts`의 반환 열이 바뀌므로 **이 migration과 새 코드는 함께 나가야 함**. `20261209000000` 다음에 적용. 원 댓글 외래 키의 `ON DELETE SET NULL (parent_post_id)`는 PostgreSQL 15 이상 문법
 
 ## 운영 DB 확인 SQL
 

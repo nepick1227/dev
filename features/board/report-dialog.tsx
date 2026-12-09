@@ -22,18 +22,20 @@ interface ReportDialogProps {
   onFailed: (error: unknown) => void;
 }
 
-/** 글 신고 확인. 이유는 선택이고, 운영자만 본다 */
+/** 글 신고 확인. 이유는 필수(1자 이상)이고, 운영자만 본다 */
 export default function ReportDialog({ post, onClose, onReported, onFailed }: ReportDialogProps) {
   const [reason, setReason] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState("");
 
+  const trimmedReason = reason.trim();
+
   const submit = useCallback(async () => {
-    if (isSending) return;
+    if (isSending || !trimmedReason) return;
     setIsSending(true);
     setError("");
     try {
-      await reportBoardPost(post.post_id, reason.trim());
+      await reportBoardPost(post.post_id, trimmedReason);
       onReported();
     } catch (reportError) {
       // 다시 해도 소용없는 오류만 부모에 넘겨 창을 닫는다. 나머지는 쓴 이유를 지키고 창 안에 안내한다
@@ -45,7 +47,7 @@ export default function ReportDialog({ post, onClose, onReported, onFailed }: Re
     } finally {
       setIsSending(false);
     }
-  }, [isSending, onFailed, onReported, post.post_id, reason]);
+  }, [isSending, onFailed, onReported, post.post_id, trimmedReason]);
 
   const handleSubmit = useCallback(() => void submit(), [submit]);
   const handleClose = useCallback(() => {
@@ -68,7 +70,7 @@ export default function ReportDialog({ post, onClose, onReported, onFailed }: Re
             <Button variant="secondary" fullWidth onClick={onClose} disabled={isSending}>
               취소
             </Button>
-            <Button variant="danger" fullWidth onClick={handleSubmit} isLoading={isSending}>
+            <Button variant="danger" fullWidth onClick={handleSubmit} isLoading={isSending} disabled={!trimmedReason}>
               신고
             </Button>
           </div>
@@ -80,11 +82,12 @@ export default function ReportDialog({ post, onClose, onReported, onFailed }: Re
           운영자가 확인한 뒤 규칙에 맞지 않으면 숨겨요.
         </p>
         <div>
-          <SectionLabel htmlFor="board-report-reason" optional>신고 이유</SectionLabel>
+          <SectionLabel htmlFor="board-report-reason" required>신고 이유</SectionLabel>
           <Textarea
             id="board-report-reason"
             placeholder="어떤 점이 문제인지 알려 주세요"
             rows={3}
+            required
             value={reason}
             onChange={handleReasonChange}
             maxLength={BOARD_POST_MAX_LENGTH}

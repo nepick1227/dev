@@ -38,7 +38,7 @@ async function requestJson<T>(path: string, init?: RequestInit, fallbackError = 
  * 쓰기 요청. 실패 문구는 저장 실패 기준으로 안내한다.
  * 로그인 페이지로 리다이렉트되면 따라가지 않고 401로 처리한다 (/api/stores/resolve는 proxy가 리다이렉트한다)
  */
-function sendJson<T>(path: string, method: "POST" | "DELETE", body?: unknown) {
+function sendJson<T>(path: string, method: "POST" | "PATCH" | "DELETE", body?: unknown) {
   return requestJson<T>(
     path,
     {
@@ -108,6 +108,17 @@ export async function addBoardPost(slug: string, boardStoreId: number, body: str
   return postId;
 }
 
+/** 답글 쓰기 (한 단계만. 원 댓글에 단다) */
+export async function addBoardReply(parentPostId: number, body: string) {
+  const { postId } = await sendJson<{ postId: number }>(`/api/board/posts/${parentPostId}/replies`, "POST", { body });
+  return postId;
+}
+
+/** 본인 글 수정 */
+export async function editBoardPost(postId: number, body: string) {
+  await sendJson<{ edited: boolean }>(`/api/board/posts/${postId}`, "PATCH", { body });
+}
+
 /** 본인 글 삭제 */
 export async function deleteBoardPost(postId: number) {
   await sendJson<{ deleted: boolean }>(`/api/board/posts/${postId}`, "DELETE");
@@ -122,7 +133,7 @@ export async function voteBoardStore(slug: string, boardStoreId: number, value: 
   );
 }
 
-/** 글 신고. 이유는 선택 */
+/** 글 신고. 이유는 필수(1~200자) */
 export async function reportBoardPost(postId: number, reason: string) {
   await sendJson<{ reported: boolean }>("/api/board/reports", "POST", { postId, reason });
 }
