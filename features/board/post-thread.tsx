@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, type ReactNode } from "react";
-import { EditIcon, TrashIcon } from "@/components/ui/icons";
+import MoreMenu from "@/components/ui/MoreMenu";
+import { EditIcon, SirenIcon, TrashIcon } from "@/components/ui/icons";
 import type { BoardPostItem } from "@/types/database";
 import PostEditInput from "./post-edit-input";
 import PostItem from "./post-item";
@@ -55,7 +56,7 @@ interface PostThreadProps {
 
 // 글자 버튼은 누르면 글자색이 진해진다 (눌림 상태)
 const TEXT_BUTTON = "-mx-1 min-h-11 px-1.5 text-[12px] text-text-secondary active:text-text-primary disabled:text-disabled-text";
-// 아이콘 버튼 (수정·삭제). 터치 영역 44px, 누르면 진해진다
+// 아이콘 버튼 (신고). 터치 영역 44px, 누르면 진해진다
 const ICON_BUTTON = "-my-3 flex h-11 w-9 items-center justify-center text-text-tertiary active:text-text-primary disabled:text-disabled-text";
 const FOOTER_BUTTON = "-my-3 self-start min-h-11 pr-3 text-left text-[12px] font-bold text-text-secondary active:text-text-primary disabled:text-disabled-text";
 
@@ -86,7 +87,7 @@ function PostButton({ post, label, onSelect, className, disabled = false, icon }
 }
 
 /**
- * 댓글 하나와 그 답글. 내 글에는 수정·삭제, 남의 글에는 신고 버튼을 둔다.
+ * 댓글 하나와 그 답글. 내 글에는 ⋮ 메뉴(수정하기·삭제하기), 남의 글에는 신고(사이렌) 버튼을 둔다.
  * 답글은 한 단계만: 답글의 "답글 달기"도 원 댓글 묶음 끝에 입력칸을 연다.
  */
 export default function PostThread({
@@ -103,12 +104,16 @@ export default function PostThread({
 
   const renderAction = (item: BoardPostItem) => {
     if (editingId === item.post_id) return null;
-    if (!item.is_mine) return <PostButton post={item} label="신고" onSelect={handlers.onReport} />;
+    if (!item.is_mine) return <PostButton post={item} label="신고" icon={<SirenIcon size={16} />} onSelect={handlers.onReport} />;
+    const isDeleting = deletingId === item.post_id;
     return (
-      <>
-        <PostButton post={item} label="수정" icon={<EditIcon size={16} />} onSelect={handlers.onEdit} disabled={deletingId === item.post_id} />
-        <PostButton post={item} label="삭제" icon={<TrashIcon size={16} />} onSelect={handlers.onDelete} disabled={deletingId === item.post_id} />
-      </>
+      <MoreMenu
+        label="댓글 더보기"
+        items={[
+          { label: "수정하기", icon: <EditIcon size={18} color="var(--color-text-primary)" />, onSelect: () => handlers.onEdit(item), disabled: isDeleting },
+          { label: "삭제하기", icon: <TrashIcon size={18} color="var(--color-primary)" />, onSelect: () => handlers.onDelete(item), disabled: isDeleting, danger: true },
+        ]}
+      />
     );
   };
 

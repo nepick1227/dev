@@ -255,6 +255,28 @@ export function SendIcon({ size = 18, color = "currentColor", className }: IconP
   );
 }
 
+/** 신고 (경광등) */
+export function SirenIcon({ size = 24, color = "currentColor", className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path d="M6 18V13C6 9.7 8.7 7 12 7C15.3 7 18 9.7 18 13V18" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M4 18H20V21H4V18Z" stroke={color} strokeWidth="2" strokeLinejoin="round" />
+      <path d="M12 11V14M12 2V4M4.2 5.2L5.6 6.6M19.8 5.2L18.4 6.6M2 11H3.5M20.5 11H22" stroke={color} strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** 세로 점 세 개 (더보기 메뉴) */
+export function MoreVerticalIcon({ size = 16, color = "currentColor", className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <circle cx="8" cy="3" r="1.5" fill={color} />
+      <circle cx="8" cy="8" r="1.5" fill={color} />
+      <circle cx="8" cy="13" r="1.5" fill={color} />
+    </svg>
+  );
+}
+
 /** 원 없는 체크 표시. 배지 안 작은 아이콘용 */
 export function CheckIcon({ size = 12, color = "currentColor", className }: IconProps) {
   return (
