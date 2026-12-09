@@ -265,6 +265,11 @@ success-text:    #047857   성공 텍스트
 success-border:  #34D399   성공 테두리
 success-soft:    #ECFDF5   성공 배경
 
+/* 순위 메달 (네 픽 1~3위, -dark는 테두리·숫자) */
+medal-gold:      #F6C343   medal-gold-dark:   #A87A06
+medal-silver:    #D5DAE0   medal-silver-dark: #6E7782
+medal-bronze:    #E3A06B   medal-bronze-dark: #9A5A26
+
 /* 비활성 */
 disabled-bg:     #EDEEF0
 disabled-text:   #9AA0A6

@@ -1,7 +1,7 @@
 "use client";
 
 import Button from "@/components/ui/Button";
-import { PushPinIcon } from "@/components/ui/icons";
+import { MedalIcon, PushPinIcon } from "@/components/ui/icons";
 import { formatStoreArea } from "@/utils/format";
 import type { BoardStoreItem, BoardPostItem } from "@/types/database";
 import { useIsBoardPanel } from "./panel-context";
@@ -61,9 +61,15 @@ export default function BoardStoreCard({
       className={`flex ${isPanel ? "scroll-mt-3" : "scroll-mt-[68px]"} flex-col gap-3 rounded-[18px] border border-border bg-surface p-4 ${onFocusMap ? "cursor-pointer" : ""}`}
     >
       <div className="flex items-start gap-2.5">
-        <span className={`min-w-[22px] shrink-0 text-[18px] font-[800] leading-[1.3] ${rank <= 3 ? "text-primary" : "text-text-tertiary"}`}>
+        {/* 1~3위는 금·은·동 메달, 4위부터 회색 숫자. 칸 폭(22px)은 같아서 아래 줄 정렬(pl-8)이 그대로다 */}
+        <span className="flex min-h-[23px] min-w-[22px] shrink-0 items-center text-[18px] font-[800] leading-[1.3] text-text-tertiary">
           <span className="sr-only">순위 </span>
-          {rank}
+          {rank <= 3 ? (
+            <>
+              <MedalIcon rank={rank as 1 | 2 | 3} />
+              <span className="sr-only">{rank}</span>
+            </>
+          ) : rank}
         </span>
         <div className="min-w-0 flex-1">
           {/* 압정(내 추천) + 가게명. 가게명이 길면 남는 폭에 맞춰 말줄임표로 줄인다 */}
