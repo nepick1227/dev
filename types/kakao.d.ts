@@ -43,8 +43,6 @@ declare namespace kakao.maps {
     setPosition(latlng: LatLng): void;
     getPosition(): LatLng;
     setImage(image: MarkerImage): void;
-    /** 겹칠 때 위에 그릴 순서 (카카오맵 Marker API) */
-    setZIndex(zIndex: number): void;
   }
 
   class MarkerImage {

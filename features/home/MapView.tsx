@@ -9,7 +9,6 @@ import HomePanelContent, { type PanelView } from "./HomePanelContent";
 import MyPickMapToggle from "./MyPickMapToggle";
 import SelectedStoreCard from "./SelectedStoreCard";
 import type { BoardMapPin } from "@/features/board/board-map-events";
-import { BOARD_RANK_MEDALS } from "@/lib/board";
 import { useBoardMapPins } from "@/features/board/use-board-map-pins";
 import StoreCard from "./StoreCard";
 import Spinner from "@/components/ui/Spinner";
@@ -59,16 +58,13 @@ function svgMarker(
   size: [number, number],
   tip: [number, number],
   lat: number,
-  lng: number,
-  zIndex?: number
+  lng: number
 ) {
   const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   const image = new kakao.maps.MarkerImage(url, new kakao.maps.Size(size[0], size[1]), {
     offset: new kakao.maps.Point(tip[0], tip[1]),
   });
-  const marker = new kakao.maps.Marker({ map, position: new kakao.maps.LatLng(lat, lng), image, title: name });
-  if (zIndex !== undefined) marker.setZIndex(zIndex);
-  return marker;
+  return new kakao.maps.Marker({ map, position: new kakao.maps.LatLng(lat, lng), image, title: name });
 }
 
 function createRankMarker(
@@ -83,21 +79,6 @@ function createRankMarker(
     ${rankPinSvgBody(rank)}
   </svg>`;
   return svgMarker(map, store.name, svg, [32, 40], [16, 40], lat, lng);
-}
-
-/** 네 픽 1~3위를 골랐을 때(카드나 핀을 누름) 핀 대신 그 자리에 세우는 큰 메달 이모지 */
-function createMedalMarker(
-  map: kakao.maps.Map,
-  store: Pick<Store, "name">,
-  medal: string,
-  lat: number,
-  lng: number
-): kakao.maps.Marker {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="52" viewBox="0 0 48 52">
-      <defs><filter id="s"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#00000066"/></filter></defs>
-      <text x="24" y="40" text-anchor="middle" font-size="38" filter="url(#s)">${medal}</text>
-    </svg>`;
-  return svgMarker(map, store.name, svg, [48, 52], [24, 49], lat, lng, 10);
 }
 
 // ── 겹치는 마커 나선형 오프셋 ────────────────────────────
@@ -517,27 +498,46 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
 
   // 웹 네 픽 게시판: 그 게시판 가게만 순위 핀으로 보인다 (boardPins가 null이 아니면 랭킹 핀 대신)
   const createBoardMarker = useCallback(
-    (map: kakao.maps.Map, pin: BoardMapPin, dimmed: boolean, focused: boolean) => {
-      // 평소에는 모두 순위 숫자 핀. 1~3위를 고르면 그 핀만 큰 메달로 바뀐다
-      const medal = focused ? BOARD_RANK_MEDALS[pin.rank] : undefined;
-      return medal
-        ? createMedalMarker(map, pin, medal, pin.lat, pin.lng)
-        : createRankMarker(map, pin, pin.rank, dimmed, pin.lat, pin.lng);
-    },
+    (map: kakao.maps.Map, pin: BoardMapPin, dimmed: boolean) => createRankMarker(map, pin, pin.rank, dimmed, pin.lat, pin.lng),
     []
   );
   const panToBoardPin = useCallback(
     (map: kakao.maps.Map, pin: BoardMapPin) => panToVisible(map, pin.lat, pin.lng),
     [panToVisible]
   );
-  const boardPins = useBoardMapPins({
+  // 게시판 가게를 고르면(카드나 핀을 누름) 홈 지도처럼 지도 아래에 가게 카드를 띄운다. 가게 정보는 공용 stores에서 읽는다
+  const boardSelectIdRef = useRef(0);
+  const handleBoardPinSelect = useCallback(async (pin: BoardMapPin) => {
+    const selectId = ++boardSelectIdRef.current;
+    try {
+      const supabase = createClient();
+      const { data, error } = await supabase.from("stores").select("*").eq("id", pin.storeId).maybeSingle();
+      if (error) throw error;
+      if (!data || selectId !== boardSelectIdRef.current) return;
+      cardOpenedRef.current = true;
+      setTapMode(false);
+      setSelectedStore(data as Store);
+      setSelectedRank(pin.rank);
+    } catch {
+      // 카드를 못 띄워도 지도 이동과 목록 스크롤은 그대로 된다
+    }
+  }, []);
+  const { pins: boardPins, clearFocus: clearBoardFocus } = useBoardMapPins({
     enabled: initialPanel === "board",
     map: readyMap,
     createMarker: createBoardMarker,
     fitToPins: fitStoresToVisibleMap,
     panToPin: panToBoardPin,
+    onSelect: handleBoardPinSelect,
   });
   const isBoardPinView = boardPins !== null;
+
+  // 게시판에 들어가거나 나가면 앞 화면에서 띄운 가게 카드를 닫는다 (게시판 순위와 랭킹 순위가 섞이지 않게)
+  const [cardBoardMode, setCardBoardMode] = useState(isBoardPinView);
+  if (cardBoardMode !== isBoardPinView) {
+    setCardBoardMode(isBoardPinView);
+    setSelectedStore(null);
+  }
 
   const loadMyPickStores = useCallback(async () => {
     setIsMyPickLoading(true);
@@ -869,9 +869,11 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
   }, [isLocating, fetchStores, getBounds, fetchRegion]);
 
   const handleCloseCard = useCallback(() => {
+    boardSelectIdRef.current += 1;
     setSelectedStore(null);
     setTapMode(false);
-  }, []);
+    clearBoardFocus();
+  }, [clearBoardFocus]);
 
   // 시트 푸터의 "지도보기" 버튼 핸들러
   const handleCollapse = useCallback(() => {

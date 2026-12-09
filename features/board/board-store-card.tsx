@@ -2,7 +2,6 @@
 
 import Button from "@/components/ui/Button";
 import { BOARD_MY_PICK_EMOJI, BOARD_RANK_MEDALS } from "@/lib/board";
-import { formatStoreArea } from "@/utils/format";
 import type { BoardStoreItem, BoardPostItem } from "@/types/database";
 import { useIsBoardPanel } from "./panel-context";
 import StorePosts from "./store-posts";
@@ -45,7 +44,8 @@ export default function BoardStoreCard({
 }: BoardStoreCardProps) {
   // 내 추천 줄을 눌러 이 카드로 스크롤할 때 위 여백. 모바일은 화면 위에 고정된 헤더(56px) 아래로 맞춘다
   const isPanel = useIsBoardPanel();
-  const area = formatStoreArea(store.address);
+  // 전체 주소 (도로명 우선). 길면 줄을 바꿔 다 보여 준다
+  const address = store.road_address || store.address;
 
   return (
     <article
@@ -84,7 +84,7 @@ export default function BoardStoreCard({
             <h2 className="min-w-0 truncate text-[16px] font-[800] text-text-primary" title={store.name}>{store.name}</h2>
           </div>
           <div className="mt-[3px] flex min-w-0 items-center gap-1.5">
-            {area && <p className="truncate text-[13px] text-text-secondary">{area}</p>}
+            {address && <p className="break-keep text-[13px] leading-snug text-text-secondary">{address}</p>}
           </div>
           {/* 가게 정보(주소) 다음 줄에 이 게시판의 지표. 가게명 줄은 이름이 최대한 보이도록 비워 둔다 */}
           <span
