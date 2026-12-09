@@ -265,6 +265,18 @@ success-text:    #047857   성공 텍스트
 success-border:  #34D399   성공 테두리
 success-soft:    #ECFDF5   성공 배경
 
+/* 주의 (만료 임박·확인 필요) */
+warning:         #FACC15   주의 아이콘·배경 (위 글자는 text-primary)
+warning-text:    #854D0E   주의 텍스트 (soft 위)
+warning-border:  #FDE047   주의 테두리
+warning-soft:    #FEFCE8   주의 배경
+
+/* 안내 (도움말·정보 전달) */
+info:            #4F46E5   안내 아이콘·링크
+info-text:       #3730A3   안내 텍스트 (soft 위)
+info-border:     #A5B4FC   안내 테두리
+info-soft:       #EEF2FF   안내 배경
+
 /* 비활성 */
 disabled-bg:     #EDEEF0
 disabled-text:   #9AA0A6

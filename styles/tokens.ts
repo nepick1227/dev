@@ -32,9 +32,20 @@ export const colors = {
   successBorder: "#34D399",
   successSoft: "#ECFDF5",
 
-  // 에러/경고
+  // 주의 (만료 임박·확인 필요)
+  warning: "#FACC15",
+  warningText: "#854D0E",
+  warningBorder: "#FDE047",
+  warningSoft: "#FEFCE8",
+
+  // 안내 (도움말·정보 전달)
+  info: "#4F46E5",
+  infoText: "#3730A3",
+  infoBorder: "#A5B4FC",
+  infoSoft: "#EEF2FF",
+
+  // 에러
   error: "#B71C1C",
-  warning: "#F59E0B",
 } as const;
 
 // ── 추천도 레이블/이모지 ────────────────────────────────

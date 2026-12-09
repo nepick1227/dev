@@ -36,6 +36,18 @@
   --color-success-border:  #34D399;
   --color-success-soft:    #ECFDF5;
 
+  /* 주의 (만료 임박·확인 필요). warning 배경 위 글자는 text-primary */
+  --color-warning:         #FACC15;
+  --color-warning-text:    #854D0E;
+  --color-warning-border:  #FDE047;
+  --color-warning-soft:    #FEFCE8;
+
+  /* 안내 (도움말·정보 전달) */
+  --color-info:            #4F46E5;
+  --color-info-text:       #3730A3;
+  --color-info-border:     #A5B4FC;
+  --color-info-soft:       #EEF2FF;
+
   /* 비활성 */
   --color-disabled-bg:     #EDEEF0;
   --color-disabled-text:   #9AA0A6;
