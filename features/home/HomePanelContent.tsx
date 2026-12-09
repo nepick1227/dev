@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Spinner from "@/components/ui/Spinner";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
+import { ChevronLeftIcon } from "@/components/ui/icons";
 import Timeline from "@/features/mypick/Timeline";
 import MonthlyMenuEvent from "@/features/monthly-menu/MonthlyMenuEvent";
 import ProfileView from "@/features/profile/ProfileView";
@@ -140,7 +141,7 @@ function MypickPanel({
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 items-start justify-between gap-3 px-[22px] pt-5">
         <div>
-          <p className="text-[11px] font-bold text-text-tertiary">내 기록</p>
+          <p className="text-[11px] font-bold text-text-tertiary">내가 기록한 맛집</p>
           <h2 className="mt-0.5 text-[18px] font-[800] leading-snug text-text-primary">내 픽</h2>
         </div>
         <button
@@ -432,10 +433,12 @@ function PanelShell({ title, onBack, children }: { title: string; onBack: () => 
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex h-16 shrink-0 items-center gap-2 border-b border-border px-4">
         <button
+          type="button"
           onClick={onBack}
-          className="rounded-full border border-border px-3 py-1.5 text-[13px] font-semibold text-text-secondary"
+          className="-ml-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-bg"
+          aria-label="뒤로가기"
         >
-          뒤로
+          <ChevronLeftIcon size={24} color="var(--color-text-primary)" />
         </button>
         <h2 className="text-[17px] font-extrabold text-text-primary">{title}</h2>
       </div>

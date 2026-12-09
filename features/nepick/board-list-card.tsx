@@ -47,7 +47,7 @@ export default function BoardListCard({ board, isAboveFold }: BoardListCardProps
         {board.is_picked && <PickerBadge />}
       </span>
       <span className="text-[14px] leading-snug text-white/90">
-        네픽이 뽑은 최고의 맛집
+        네 픽 피셜 인생 맛집 순위
       </span>
       <span className="truncate text-[13px] text-white/80">
         {board.top_store_name ? (

@@ -43,31 +43,34 @@ export default function BoardStoreCard({
           {rank}
         </span>
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <h2 className="break-words text-[16px] font-[800] text-text-primary">{store.name}</h2>
+          {/* 가게명 옆에 네픽지수. 가게명이 길면 남는 폭에 맞춰 말줄임표로 줄인다 */}
+          <div className="flex min-w-0 items-center gap-1.5">
+            <h2 className="min-w-0 truncate text-[16px] font-[800] text-text-primary" title={store.name}>{store.name}</h2>
+            <span
+              className={`shrink-0 rounded-full px-2 py-[3px] text-[11px] font-bold ${
+                store.nepick_index > 0 ? "bg-primary-soft text-primary" : "bg-rating-neutral-soft text-text-secondary"
+              }`}
+            >
+              네픽지수 {store.nepick_index}
+            </span>
+          </div>
+          <div className="mt-[3px] flex min-w-0 items-center gap-1.5">
             {store.is_my_pick && (
               <span className="shrink-0 rounded-full bg-primary-soft px-2 py-[3px] text-[11px] font-bold text-primary">
                 내 추천
               </span>
             )}
+            {area && <p className="truncate text-[13px] text-text-secondary">{area}</p>}
           </div>
-          {area && <p className="mt-[3px] text-[13px] text-text-secondary">{area}</p>}
         </div>
-        {/* 네픽지수 배지 아래에 여기 추천 버튼. 가볼래요/안 가볼래요와 떨어뜨려 헷갈리지 않게 한다 */}
-        <div className="flex shrink-0 flex-col items-end gap-2">
-          <span
-            className={`rounded-full px-2.5 py-1 text-[12px] font-bold ${
-              store.nepick_index > 0 ? "bg-primary-soft text-primary" : "bg-rating-neutral-soft text-text-secondary"
-            }`}
-          >
-            네픽지수 {store.nepick_index}
-          </span>
+        {/* 카드 오른쪽 맨 위. 가볼래요/안 가볼래요와 떨어뜨려 헷갈리지 않게 한다 */}
+        <div className="shrink-0">
           {store.is_my_pick ? (
-            <Button variant="secondary" size="sm" onClick={() => onWithdraw(store)} isLoading={isWithdrawing}>
+            <Button variant="secondary" size="sm" className="whitespace-nowrap" onClick={() => onWithdraw(store)} isLoading={isWithdrawing}>
               추천 철회
             </Button>
           ) : (
-            <Button size="sm" onClick={() => onPick(store)}>
+            <Button size="sm" className="whitespace-nowrap" onClick={() => onPick(store)}>
               여기 추천
             </Button>
           )}

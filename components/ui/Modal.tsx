@@ -106,7 +106,8 @@ export default function Modal({
         </div>
 
         {title && (
-          <div className="px-5 pb-3 pt-2">
+          // 웹은 핸들 바가 없으므로 위 여백을 좌우·아래와 맞춘다 (모바일은 핸들 바 20px + 8px)
+          <div className="px-5 pb-3 pt-2 md:px-6 md:pt-6">
             <h2
               id="modal-title"
               className="text-[21px] font-[800] tracking-[-0.4px] text-text-primary"
@@ -116,10 +117,10 @@ export default function Modal({
           </div>
         )}
 
-        <div className="px-5 pb-4">{children}</div>
+        <div className="px-5 pb-4 md:px-6">{children}</div>
 
         {footer && (
-          <div className="border-t border-border px-5 pb-8 pt-3">{footer}</div>
+          <div className="border-t border-border px-5 pb-8 pt-3 md:px-6 md:pb-6">{footer}</div>
         )}
       </div>
     </div>,

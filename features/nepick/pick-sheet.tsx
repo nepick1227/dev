@@ -137,7 +137,7 @@ export default function PickSheet({ slug, foodName, stores, myPosts, initialStor
     <Modal
       isOpen
       onClose={handleClose}
-      title={`${foodName} 추천하기`}
+      title={`인생 ${foodName} 맛집 추천하기`}
       footer={
         <div className="flex flex-col gap-2">
           {error && <p className="text-[13px] text-primary" role="alert">{error}</p>}
@@ -157,7 +157,7 @@ export default function PickSheet({ slug, foodName, stores, myPosts, initialStor
       <p className="-mt-1 mb-4 text-[13px] leading-normal text-text-secondary">
         이 게시판에서는 한 곳만 추천할 수 있어요. 아직 기록하지 않은 가게면 오늘 날짜로 내 기록에도 저장돼요.
       </p>
-      <div className="hide-scrollbar -mx-5 flex max-h-[min(55dvh,520px)] flex-col gap-6 overflow-y-auto px-5 pb-1">
+      <div className="hide-scrollbar -mx-5 flex md:-mx-6 max-h-[min(55dvh,520px)] flex-col gap-6 overflow-y-auto px-5 pb-1 md:px-6">
         <section>
           <SectionLabel required>가게 선택</SectionLabel>
           <PickStoreOptions

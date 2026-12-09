@@ -1,5 +1,7 @@
 "use client";
 
+import { ChevronLeftIcon } from "@/components/ui/icons";
+
 interface NepickPanelHeaderProps {
   title: string;
   /** 있으면 제목 위 작은 글씨 (홈·내 픽 패널과 같은 모양) */
@@ -16,9 +18,10 @@ export default function NepickPanelHeader({ title, label, onBack }: NepickPanelH
         <button
           type="button"
           onClick={onBack}
-          className="rounded-full border border-border px-3 py-1.5 text-[13px] font-semibold text-text-secondary hover:text-text-primary"
+          className="-ml-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-bg"
+          aria-label="뒤로가기"
         >
-          뒤로
+          <ChevronLeftIcon size={24} color="var(--color-text-primary)" />
         </button>
         <h2 className="min-w-0 truncate text-[17px] font-extrabold text-text-primary">{title}</h2>
       </div>

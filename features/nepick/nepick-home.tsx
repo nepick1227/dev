@@ -5,7 +5,7 @@ import BoardList from "./board-list";
 import { useIsNepickPanel } from "./panel-context";
 import NepickPanelHeader from "./panel-header";
 
-const INTRO = "음식마다 최고의 한 곳을 알려 주세요. 게시판마다 한 곳만 추천할 수 있어요.";
+const INTRO = "네픽러가 뽑은 인생 맛집은? 선정 메뉴당 1곳만 추천할 수 있어요.";
 
 /** 네 픽 첫 화면 (게시판 목록). 웹 사이드바 안이면 홈·내 픽 패널과 같은 머리말을 쓴다 */
 export default function NepickHome() {
@@ -14,7 +14,7 @@ export default function NepickHome() {
   if (isPanel) {
     return (
       <>
-        <NepickPanelHeader label="음식별 최고의 한 곳" title="네 픽" />
+        <NepickPanelHeader label="네픽러들의 선택" title="네 픽" />
         <div className="ranking-scrollbar min-h-0 flex-1 overflow-y-auto">
           <div className="px-[22px] pb-6">
             <p className="pb-4 pt-2 text-[13px] leading-normal text-text-secondary">{INTRO}</p>
