@@ -82,7 +82,13 @@ export default function PickStoreOptions({ boardStores, choice, onChoose, onClea
         </div>
       )}
 
-      <StoreSearch onSelect={handleSearchSelect} />
+      <div className="flex flex-col gap-2">
+        {/* 위에 게시판 가게 목록이 있을 때만: 목록에 없으면 검색하라는 안내. 목록이 없으면 검색칸만 둔다 */}
+        {boardStores.length > 0 && (
+          <p className="text-[13px] text-text-secondary">찾는 가게가 없으면 검색해서 올려 주세요.</p>
+        )}
+        <StoreSearch onSelect={handleSearchSelect} />
+      </div>
     </div>
   );
 }
