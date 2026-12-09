@@ -8,7 +8,8 @@ interface UseBoardMapPinsOptions {
   enabled: boolean;
   /** 준비된 지도. 준비 전에는 null */
   map: kakao.maps.Map | null;
-  createMarker: (map: kakao.maps.Map, pin: BoardMapPin, dimmed: boolean) => kakao.maps.Marker;
+  /** focused: 카드나 핀을 눌러 고른 가게 (1~3위는 핀 대신 큰 메달로 바뀐다) */
+  createMarker: (map: kakao.maps.Map, pin: BoardMapPin, dimmed: boolean, focused: boolean) => kakao.maps.Marker;
   fitToPins: (map: kakao.maps.Map, pins: BoardMapPin[]) => void;
   panToPin: (map: kakao.maps.Map, pin: BoardMapPin) => void;
 }
@@ -43,7 +44,7 @@ export function useBoardMapPins({ enabled, map, createMarker, fitToPins, panToPi
   useEffect(() => {
     if (!map || !pins) return;
     markersRef.current = pins.map((pin) => {
-      const marker = createMarker(map, pin, focusedId !== null && focusedId !== pin.storeId);
+      const marker = createMarker(map, pin, focusedId !== null && focusedId !== pin.storeId, focusedId === pin.storeId);
       kakao.maps.event.addListener(marker, "click", () => {
         setFocusedId(pin.storeId); // 이동은 아래 효과에서 한다
         notifyBoardPinClick(pin.storeId);

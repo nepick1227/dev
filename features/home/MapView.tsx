@@ -30,25 +30,14 @@ import type { KakaoSearchResult } from "@/hooks/use-kakao-search";
 
 // ── 커스텀 마커 생성 ─────────────────────────────────────
 
-function createRankMarker(
-  map: kakao.maps.Map,
-  store: Pick<Store, "name">,
-  rank: number,
-  dimmed: boolean,
-  lat: number,
-  lng: number,
-  /** 있으면 흰 원 안에 순위 숫자 대신 이 이모지를 넣는다 (네 픽 1~3위 메달) */
-  emoji?: string
-): kakao.maps.Marker {
+/** 빨간 물방울 핀 (32x42 좌표계). 흰 원 안에 순위 숫자, 0이면 체크 표시 */
+function rankPinSvgBody(rank: number) {
   const fontSize = rank > 9 ? 9 : 11;
-  const opacity = dimmed ? 0.5 : 1;
-  const innerIcon = emoji
-    ? `<text x="16" y="19.5" text-anchor="middle" font-size="13">${emoji}</text>`
-    : rank > 0
+  const innerIcon =
+    rank > 0
       ? `<text x="16" y="18" text-anchor="middle" font-size="${fontSize}" font-weight="bold" font-family="sans-serif" fill="#D32F2F">${rank}</text>`
       : `<polyline points="12,14 14.5,17 19.5,10.5" fill="none" stroke="#D32F2F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="42" viewBox="0 0 32 42" opacity="${opacity}">
-    <defs>
+  return `<defs>
       <radialGradient id="g" cx="40%" cy="30%" r="65%">
         <stop offset="0%" stop-color="#F08080"/>
         <stop offset="100%" stop-color="#B71C1C"/>
@@ -60,18 +49,69 @@ function createRankMarker(
     <path d="M16 2C9.4 2 4 7.4 4 14C4 23 16 40 16 40C16 40 28 23 28 14C28 7.4 22.6 2 16 2Z" fill="url(#g)" filter="url(#s)"/>
     <ellipse cx="11.5" cy="8.5" rx="3.5" ry="2.5" fill="white" opacity="0.25"/>
     <circle cx="16" cy="14" r="8" fill="white" opacity="0.92"/>
-    ${innerIcon}
-  </svg>`;
+    ${innerIcon}`;
+}
+
+function svgMarker(
+  map: kakao.maps.Map,
+  name: string,
+  svg: string,
+  size: [number, number],
+  tip: [number, number],
+  lat: number,
+  lng: number,
+  zIndex?: number
+) {
   const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-  const image = new kakao.maps.MarkerImage(url, new kakao.maps.Size(32, 40), {
-    offset: new kakao.maps.Point(16, 40),
+  const image = new kakao.maps.MarkerImage(url, new kakao.maps.Size(size[0], size[1]), {
+    offset: new kakao.maps.Point(tip[0], tip[1]),
   });
-  return new kakao.maps.Marker({
-    map,
-    position: new kakao.maps.LatLng(lat, lng),
-    image,
-    title: store.name,
-  });
+  const marker = new kakao.maps.Marker({ map, position: new kakao.maps.LatLng(lat, lng), image, title: name });
+  if (zIndex !== undefined) marker.setZIndex(zIndex);
+  return marker;
+}
+
+function createRankMarker(
+  map: kakao.maps.Map,
+  store: Pick<Store, "name">,
+  rank: number,
+  dimmed: boolean,
+  lat: number,
+  lng: number
+): kakao.maps.Marker {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="42" viewBox="0 0 32 42" opacity="${dimmed ? 0.5 : 1}">
+    ${rankPinSvgBody(rank)}
+  </svg>`;
+  return svgMarker(map, store.name, svg, [32, 40], [16, 40], lat, lng);
+}
+
+/**
+ * 네 픽 1~3위 핀. 평소에는 순위 핀 오른쪽 위에 메달 이모지가 걸려 있고,
+ * 그 가게를 고르면(카드나 핀을 누르면) 핀 대신 큰 메달 이모지가 그 자리에 선다.
+ */
+function createMedalMarker(
+  map: kakao.maps.Map,
+  store: Pick<Store, "name">,
+  rank: number,
+  medal: string,
+  dimmed: boolean,
+  focused: boolean,
+  lat: number,
+  lng: number
+): kakao.maps.Marker {
+  const opacity = dimmed ? 0.5 : 1;
+  if (focused) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="52" viewBox="0 0 48 52">
+      <defs><filter id="s"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#00000066"/></filter></defs>
+      <text x="24" y="40" text-anchor="middle" font-size="38" filter="url(#s)">${medal}</text>
+    </svg>`;
+    return svgMarker(map, store.name, svg, [48, 52], [24, 49], lat, lng, 10);
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="46" height="42" viewBox="0 0 46 42" opacity="${opacity}">
+    ${rankPinSvgBody(rank)}
+    <text x="34" y="17" text-anchor="middle" font-size="17">${medal}</text>
+  </svg>`;
+  return svgMarker(map, store.name, svg, [46, 42], [16, 40], lat, lng, 5 - rank);
 }
 
 // ── 겹치는 마커 나선형 오프셋 ────────────────────────────
@@ -491,8 +531,12 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
 
   // 웹 네 픽 게시판: 그 게시판 가게만 순위 핀으로 보인다 (boardPins가 null이 아니면 랭킹 핀 대신)
   const createBoardMarker = useCallback(
-    (map: kakao.maps.Map, pin: BoardMapPin, dimmed: boolean) =>
-      createRankMarker(map, pin, pin.rank, dimmed, pin.lat, pin.lng, BOARD_RANK_MEDALS[pin.rank]),
+    (map: kakao.maps.Map, pin: BoardMapPin, dimmed: boolean, focused: boolean) => {
+      const medal = BOARD_RANK_MEDALS[pin.rank];
+      return medal
+        ? createMedalMarker(map, pin, pin.rank, medal, dimmed, focused, pin.lat, pin.lng)
+        : createRankMarker(map, pin, pin.rank, dimmed, pin.lat, pin.lng);
+    },
     []
   );
   const panToBoardPin = useCallback(
