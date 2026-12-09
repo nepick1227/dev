@@ -7,7 +7,7 @@ interface ToastProps {
    * 토스트는 가장 아래 고정 UI보다 20px 위에 뜬다.
    * - default: 하단 탭이나 하단 고정 버튼 하나 위 (기존 모든 화면)
    * - above-action-bar: 모바일에서 하단 탭 위에 고정 버튼 줄이 하나 더 있는 화면 (네 픽 게시판).
-   *   하단 탭 76px + 버튼 줄 77px + 20px. 웹(768px 이상)은 둘 다 없으므로 기본 위치와 같다.
+   *   하단 탭 76px + 버튼 줄 77px + 20px. 웹(768px 이상)은 버튼 줄이 왼쪽 패널 안에 있고 토스트는 화면 가운데라 기본 위치와 같다.
    */
   position?: "default" | "above-action-bar";
 }

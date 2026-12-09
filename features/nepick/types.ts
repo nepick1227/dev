@@ -14,6 +14,8 @@ export interface NepickBoardDetail {
   posts: NepickPostItem[];
   /** 가게마다 내가 쓴 가장 최근 글. 다시 추천할 때 추천 이유로 다시 쓴다 (비로그인은 빈 목록) */
   myPosts: NepickMyPost[];
+  /** 가게 좌표. 웹 지도에 게시판 가게 핀을 그릴 때 쓴다 */
+  storeLocations?: { store_id: number; lat: number; lng: number }[];
 }
 
 export interface NepickMyPost {

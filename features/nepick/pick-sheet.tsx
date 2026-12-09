@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
 import Textarea from "@/components/ui/Textarea";
@@ -8,6 +8,7 @@ import { openLoginPrompt } from "@/features/auth/login-prompt-events";
 import { NEPICK_POST_MAX_LENGTH } from "@/lib/nepick";
 import type { NepickBoardStoreItem, NepickPickResult } from "@/types/database";
 import { NepickApiError, pickNepickStore, resolveKakaoStore } from "./api";
+import { hasMyRecordFor } from "./my-record-check";
 import PickStoreOptions, { boardStoreToChoice, type PickChoice } from "./pick-store-options";
 import SectionLabel from "./section-label";
 import SwitchConfirm from "./switch-confirm";
@@ -19,7 +20,7 @@ interface PickSheetProps {
   stores: NepickBoardStoreItem[];
   /** 가게마다 내가 쓴 가장 최근 글. 그 가게를 고르면 이유 칸에 미리 채운다 (고쳐서 보내면 그 글이 고쳐진다) */
   myPosts: NepickMyPost[];
-  /** 가게 카드의 "여기 추천"으로 열었을 때 미리 골라 둘 가게 */
+  /** 가게 카드의 "나도 추천"으로 열었을 때 미리 골라 둘 가게 */
   initialStoreId: number | null;
   onClose: () => void;
   onPicked: (result: NepickPickResult) => void;
@@ -52,6 +53,25 @@ export default function PickSheet({ slug, foodName, stores, myPosts, initialStor
   const prefilledRef = useRef(reason);
   // 카카오 검색 가게는 한 번만 등록한다 (바꾸기 확인 뒤 다시 보낼 때 재사용)
   const resolvedRef = useRef<{ kakaoId: string; storeId: number } | null>(null);
+
+  // 고른 가게가 내 기록에 없으면 "내 기록에도 저장돼요"를 보여 준다. 어떤 가게를 확인한 결과인지 함께 둔다
+  const [recordCheck, setRecordCheck] = useState<{ choice: PickChoice; isNew: boolean } | null>(null);
+  useEffect(() => {
+    if (!choice) return;
+    let ignore = false;
+    hasMyRecordFor(choice)
+      .then((hasRecord) => {
+        if (!ignore) setRecordCheck({ choice, isNew: !hasRecord });
+      })
+      .catch(() => {
+        // 확인하지 못하면 안내를 보여 준다 (모르고 기록이 생기는 것보다 낫다)
+        if (!ignore) setRecordCheck({ choice, isNew: true });
+      });
+    return () => {
+      ignore = true;
+    };
+  }, [choice]);
+  const willCreateRecord = choice !== null && recordCheck?.choice === choice && recordCheck.isNew;
 
   const trimmedReason = reason.trim();
   const canSubmit = choice !== null && trimmedReason.length > 0 && !isSubmitting;
@@ -155,7 +175,7 @@ export default function PickSheet({ slug, foodName, stores, myPosts, initialStor
     >
       {/* 설명은 스크롤 영역 밖에 둬서 잘리지 않게 한다 */}
       <p className="-mt-1 mb-4 text-[13px] leading-normal text-text-secondary">
-        이 게시판에서는 한 곳만 추천할 수 있어요. 아직 기록하지 않은 가게면 오늘 날짜로 내 기록에도 저장돼요.
+        게시판마다 한 곳만 추천할 수 있어요.
       </p>
       <div className="hide-scrollbar -mx-5 flex md:-mx-6 max-h-[min(55dvh,520px)] flex-col gap-6 overflow-y-auto px-5 pb-1 md:px-6">
         <section>
@@ -166,6 +186,12 @@ export default function PickSheet({ slug, foodName, stores, myPosts, initialStor
             onChoose={changeChoice}
             onClear={() => changeChoice(null)}
           />
+          {/* 내 기록에 없는 가게를 골랐을 때만 */}
+          {willCreateRecord && (
+            <p className="mt-2 text-[12.5px] leading-normal text-text-description">
+              아직 기록하지 않은 가게라 내 기록에도 오늘 날짜로 저장돼요.
+            </p>
+          )}
         </section>
         <section>
           <SectionLabel htmlFor="nepick-pick-reason" required>추천하는 이유</SectionLabel>

@@ -14,15 +14,21 @@ interface BoardStoreCardProps {
   /** 접었을 때 보여 주는 앞의 글 */
   previewPosts: NepickPostItem[];
   actions: NepickCardActions;
-  /** "여기 추천": 이 가게를 골라 둔 추천하기 시트를 연다 */
+  /** "나도 추천": 이 가게를 골라 둔 추천하기 시트를 연다 */
   onPick: (store: NepickBoardStoreItem) => void;
   /** "추천 철회": 내 추천 가게에서만 보인다 */
   onWithdraw: (store: NepickBoardStoreItem) => void;
   /** 철회 요청을 보내는 중이면 버튼을 막는다 */
   isWithdrawing: boolean;
+  /** 웹: 카드를 누르면 오른쪽 지도를 이 가게로 옮긴다 (버튼·입력칸을 누른 것은 제외) */
+  onFocusMap?: (storeId: number) => void;
+  /** 지도에서 핀을 누르면 이 카드로 스크롤할 때 쓰는 id */
+  elementId?: string;
 }
 
-/** 게시판 안 가게 한 곳. 추천/비추천, 여기 추천, 댓글 읽기와 댓글을 모두 카드 안에서 한다 */
+const INTERACTIVE_SELECTOR = "button, a, input, textarea, select, label";
+
+/** 게시판 안 가게 한 곳. 추천/비추천, 나도 추천, 댓글 읽기와 댓글을 모두 카드 안에서 한다 */
 export default function BoardStoreCard({
   slug,
   rank,
@@ -32,11 +38,24 @@ export default function BoardStoreCard({
   onPick,
   onWithdraw,
   isWithdrawing,
+  onFocusMap,
+  elementId,
 }: BoardStoreCardProps) {
   const area = formatStoreArea(store.address);
 
   return (
-    <article className="flex flex-col gap-3 rounded-[18px] border border-border bg-surface p-4">
+    <article
+      id={elementId}
+      onClick={
+        onFocusMap
+          ? (event) => {
+              if ((event.target as Element).closest(INTERACTIVE_SELECTOR)) return;
+              onFocusMap(store.store_id);
+            }
+          : undefined
+      }
+      className={`flex flex-col gap-3 rounded-[18px] border border-border bg-surface p-4 ${onFocusMap ? "cursor-pointer" : ""}`}
+    >
       <div className="flex items-start gap-2.5">
         <span className={`min-w-[22px] shrink-0 text-[18px] font-[800] leading-[1.3] ${rank <= 3 ? "text-primary" : "text-text-tertiary"}`}>
           <span className="sr-only">순위 </span>
@@ -71,7 +90,7 @@ export default function BoardStoreCard({
             </Button>
           ) : (
             <Button size="sm" className="whitespace-nowrap" onClick={() => onPick(store)}>
-              여기 추천
+              나도 추천
             </Button>
           )}
         </div>

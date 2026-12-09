@@ -30,7 +30,7 @@ export default function Header({
     <header
       className={[
         "sticky top-0 z-10 flex shrink-0 items-center justify-between md:relative md:mx-auto md:h-auto md:w-full md:max-w-[720px] md:px-6 md:pb-6 md:pt-9",
-        size === "large" ? "h-[68px] px-5 pt-3" : "h-14 px-4",
+        size === "large" ? "h-14 px-5" : "h-14 px-4",
         transparent ? "bg-transparent" : noBorder ? "bg-surface md:bg-transparent" : "border-b border-divider bg-surface md:border-0 md:bg-transparent",
       ]
         .filter(Boolean)
@@ -47,7 +47,7 @@ export default function Header({
           </button>
         )}
         {title && (
-          <h1 className={size === "large" ? "text-[26px] font-[800] tracking-[-0.5px] text-text-primary md:text-[22px]" : "text-[18px] font-[800] text-text-primary md:text-[22px]"}>{title}</h1>
+          <h1 className={size === "large" ? "text-[22px] font-[800] tracking-[-0.5px] text-text-primary" : "text-[18px] font-[800] text-text-primary md:text-[22px]"}>{title}</h1>
         )}
       </div>
 

@@ -8,6 +8,8 @@ import MapOverlay from "./MapOverlay";
 import HomePanelContent, { type PanelView } from "./HomePanelContent";
 import MyPickMapToggle from "./MyPickMapToggle";
 import SelectedStoreCard from "./SelectedStoreCard";
+import type { BoardMapPin } from "@/features/nepick/board-map-events";
+import { useBoardMapPins } from "@/features/nepick/use-board-map-pins";
 import StoreCard from "./StoreCard";
 import Spinner from "@/components/ui/Spinner";
 import Modal from "@/components/ui/Modal";
@@ -29,7 +31,7 @@ import type { KakaoSearchResult } from "@/hooks/use-kakao-search";
 
 function createRankMarker(
   map: kakao.maps.Map,
-  store: Store,
+  store: Pick<Store, "name">,
   rank: number,
   dimmed: boolean,
   lat: number,
@@ -216,6 +218,8 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
   const [userPosition, setUserPosition] = useState<{ lat: number; lng: number } | null>(null);
   // tapMode: 지도 배경 탭으로 가게 선택 시 랭킹 마커 숨기고 단일 핀만 표시
   const [tapMode, setTapMode] = useState(false);
+  // 준비된 지도. 네 픽 게시판 핀(useBoardMapPins)이 지도 준비를 알아야 해서 상태로도 둔다
+  const [readyMap, setReadyMap] = useState<kakao.maps.Map | null>(null);
 
   const sheetDefaultSnap = cardOpenedRef.current ? "collapsed" : "half" as const;
   const isMapFull = snap === "collapsed";
@@ -455,7 +459,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
     }
   }, [getDesktopInsets, isDesktopLayout]);
 
-  const fitStoresToVisibleMap = useCallback((map: kakao.maps.Map, stores: Store[]) => {
+  const fitStoresToVisibleMap = useCallback((map: kakao.maps.Map, stores: Pick<Store, "lat" | "lng">[]) => {
     if (stores.length === 0) return;
 
     if (stores.length === 1) {
@@ -480,6 +484,24 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
       insets.left
     );
   }, [getFitInsets, panToVisible]);
+
+  // 웹 네 픽 게시판: 그 게시판 가게만 순위 핀으로 보인다 (boardPins가 null이 아니면 랭킹 핀 대신)
+  const createBoardMarker = useCallback(
+    (map: kakao.maps.Map, pin: BoardMapPin, dimmed: boolean) => createRankMarker(map, pin, pin.rank, dimmed, pin.lat, pin.lng),
+    []
+  );
+  const panToBoardPin = useCallback(
+    (map: kakao.maps.Map, pin: BoardMapPin) => panToVisible(map, pin.lat, pin.lng),
+    [panToVisible]
+  );
+  const boardPins = useBoardMapPins({
+    enabled: initialPanel === "nepick",
+    map: readyMap,
+    createMarker: createBoardMarker,
+    fitToPins: fitStoresToVisibleMap,
+    panToPin: panToBoardPin,
+  });
+  const isBoardPinView = boardPins !== null;
 
   const loadMyPickStores = useCallback(async () => {
     setIsMyPickLoading(true);
@@ -546,6 +568,9 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
     markersRef.current.forEach((m) => m.setMap(null));
     markersRef.current = [];
 
+    // 네 픽 게시판 핀을 보이는 동안은 랭킹 핀을 그리지 않는다
+    if (isBoardPinView) return;
+
     if (tapMode) {
       // 지도 탭으로 선택된 경우 단일 마커만 표시
       if (selectedStore) {
@@ -582,6 +607,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
       markersRef.current = [];
     };
   }, [
+    isBoardPinView,
     isMyPickOnlyView,
     myPickStores,
     panelStores,
@@ -607,6 +633,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
     map.setCenter(new kakao.maps.LatLng(pos.lat, pos.lng));
     setSearchPosition({ lat: pos.lat, lng: pos.lng });
     geocoderRef.current = new kakao.maps.services.Geocoder();
+    setReadyMap(map);
 
     const refetch = () => {
       if (myPickModeRef.current) {

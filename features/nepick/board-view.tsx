@@ -16,6 +16,7 @@ import NepickPanelHeader from "./panel-header";
 import PickSheet from "./pick-sheet";
 import type { NepickCardActions } from "./types";
 import WithdrawConfirm from "./withdraw-confirm";
+import { boardStoreElementId, useBoardMapSync } from "./use-board-map-sync";
 import { useNepickResource } from "./use-nepick-resource";
 
 interface BoardViewProps {
@@ -31,6 +32,7 @@ export default function BoardView({ slug }: BoardViewProps) {
   const isPanel = useIsNepickPanel();
   const load = useCallback(() => fetchNepickBoard(slug), [slug]);
   const { data, error, reload } = useNepickResource(load);
+  const focusStoreOnMap = useBoardMapSync(isPanel, data);
   const { toast, showToast } = useToast();
   const [sheet, setSheet] = useState<SheetState>(null);
   const [withdrawingId, setWithdrawingId] = useState<number | null>(null);
@@ -137,17 +139,11 @@ export default function BoardView({ slug }: BoardViewProps) {
                   내 추천 <strong className="font-bold">{myPick.name}</strong>
                 </p>
               )}
-              {/* 웹은 하단 고정 대신 내용 흐름 안에 둔다. 아래 가게 카드와 같은 폭(바깥 px-1을 상쇄) */}
-              <div className="-mx-1 mt-4 hidden md:block">
-                <Button variant={myPick ? "secondary" : "primary"} fullWidth onClick={() => openSheet(null)}>
-                  {pickButtonLabel}
-                </Button>
-              </div>
             </div>
 
             {data.stores.length === 0 ? (
               <p className="rounded-[18px] border border-border bg-surface px-6 py-14 text-center text-[14px] text-text-secondary">
-                아직 추천된 가게가 없어요
+                첫 추천을 기다리고 있어요
               </p>
             ) : (
               <ol className="flex flex-col gap-3">
@@ -162,6 +158,8 @@ export default function BoardView({ slug }: BoardViewProps) {
                       onPick={handlePickStore}
                       onWithdraw={setWithdrawTarget}
                       isWithdrawing={withdrawingId === store.board_store_id}
+                      onFocusMap={focusStoreOnMap}
+                      elementId={boardStoreElementId(store.store_id)}
                     />
                   </li>
                 ))}
@@ -171,9 +169,9 @@ export default function BoardView({ slug }: BoardViewProps) {
         )}
       </div>
 
-      {/* 모바일은 하단 탭 바로 위에 고정 */}
+      {/* 추천 버튼은 화면 아래에 고정한다. 모바일은 하단 탭 바로 위, 웹은 왼쪽 패널 맨 아래 */}
       {data && (
-        <div className="border-t border-divider bg-surface px-5 py-3 md:hidden">
+        <div className={`border-t border-divider bg-surface py-3 ${isPanel ? "px-4" : "px-5 md:px-6"}`}>
           <Button variant={myPick ? "secondary" : "primary"} fullWidth onClick={() => openSheet(null)}>
             {pickButtonLabel}
           </Button>

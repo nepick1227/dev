@@ -20,7 +20,16 @@
 | 돈가스 | `donkatsu.webp` | [unsplash.com/photos/fvGOeiYaza4](https://unsplash.com/photos/three-breaded-cutlets-with-shredded-cabbage-and-lemon-fvGOeiYaza4) | Zhang Ziyu | Unsplash License |
 | 햄버거 | `hamburger.webp` | [unsplash.com/photos/F_xGk7V0Xbc](https://unsplash.com/photos/close-up-photography-of-burger-with-patty-and-slice-cheese-F_xGk7V0Xbc) | Erik Odiin | Unsplash License |
 
-사진이 아직 없는 게시판: 제육볶음, 짜장면, 백반, 순댓국. Unsplash에 쓸 만한 무료 사진이 없었다. 직접 촬영하거나 공공누리 1유형(출처 표기 필요) 사진을 찾는다.
+### 팀이 직접 준비한 사진 (2026-12-09 추가)
+
+| 게시판 | 파일 | 출처 | 비고 |
+|---|---|---|---|
+| 제육볶음 | `jeyuk-bokkeum.webp` | 팀 제공 | 음식이 가운데 오도록 1200×560으로 자름 |
+| 백반 | `baekban.webp` | 팀 제공 | 〃 |
+| 순댓국 | `sundaeguk.webp` | 팀 제공 | 〃 |
+| 짜장면 | `jjajangmyeon.webp` | 팀 제공 | 〃 |
+
+원본 오른쪽 아래에 AI 이미지 생성 도구 표시(✦)가 있었다. 자르면서 화면에서는 빠졌다. 실제 가게 사진처럼 보이지 않게 게시판 배경으로만 쓴다.
 
 ### 다른 후보 (Unsplash License)
 
