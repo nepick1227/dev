@@ -26,7 +26,7 @@ const NAV_ITEMS: NavItem[] = [
     ),
   },
   {
-    href: "/board",
+    href: "/yourpick",
     label: "네 픽",
     icon: (active) => (
       <TrophyIcon size={22} color={active ? "var(--color-primary)" : "var(--color-text-muted)"} />

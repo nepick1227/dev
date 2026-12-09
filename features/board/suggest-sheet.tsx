@@ -34,7 +34,7 @@ export default function SuggestSheet({ onClose, onSent }: SuggestSheetProps) {
     } catch (sendError) {
       if (sendError instanceof BoardApiError && sendError.status === 401) {
         onClose();
-        openLoginPrompt("/board");
+        openLoginPrompt("/yourpick");
         return;
       }
       setError(sendError instanceof BoardApiError ? sendError.message : "보내지 못했어요. 다시 시도해 주세요.");

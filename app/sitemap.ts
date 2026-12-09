@@ -8,7 +8,7 @@ const routes = [
   "/auth/terms",
   "/home",
   "/record",
-  "/board",
+  "/yourpick",
   "/mypick",
   "/profile",
 ];

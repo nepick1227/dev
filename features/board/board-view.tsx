@@ -58,14 +58,14 @@ export default function BoardView({ slug }: BoardViewProps) {
   /** 쓰기 동작은 로그인한 사람만. 비로그인이면 로그인 뒤 이 게시판으로 돌아온다 */
   const ensureLogin = useCallback(() => {
     if (isAuthenticated) return true;
-    openLoginPrompt(`/board/${slug}`);
+    openLoginPrompt(`/yourpick/${slug}`);
     return false;
   }, [isAuthenticated, slug]);
 
   /** 쓰기 실패: 로그인이 풀렸으면 로그인 안내, 아니면 토스트 */
   const handleCardError = useCallback((cardError: unknown, fallback: string) => {
     if (cardError instanceof BoardApiError && cardError.status === 401) {
-      openLoginPrompt(`/board/${slug}`);
+      openLoginPrompt(`/yourpick/${slug}`);
       return;
     }
     showToast(cardError instanceof BoardApiError ? cardError.message : fallback);
@@ -106,7 +106,7 @@ export default function BoardView({ slug }: BoardViewProps) {
     } catch (withdrawError) {
       setWithdrawTarget(null);
       if (withdrawError instanceof BoardApiError && withdrawError.status === 401) {
-        openLoginPrompt(`/board/${slug}`);
+        openLoginPrompt(`/yourpick/${slug}`);
         return;
       }
       showToast(withdrawError instanceof BoardApiError ? withdrawError.message : "철회하지 못했어요. 다시 시도해 주세요.");
@@ -125,9 +125,9 @@ export default function BoardView({ slug }: BoardViewProps) {
   return (
     <>
       {isPanel ? (
-        <BoardPanelHeader title={foodName ?? "네 픽"} onBack={() => router.push("/board")} />
+        <BoardPanelHeader title={foodName ?? "네 픽"} onBack={() => router.push("/yourpick")} />
       ) : (
-        <Header title={foodName ?? "네 픽"} showBack onBack={() => router.push("/board")} />
+        <Header title={foodName ?? "네 픽"} showBack onBack={() => router.push("/yourpick")} />
       )}
       <div className={`min-h-0 flex-1 overflow-y-auto bg-bg ${isPanel ? "ranking-scrollbar" : "hide-scrollbar"}`}>
         {!data ? (
