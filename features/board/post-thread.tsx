@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, type ReactNode } from "react";
+import { EditIcon, TrashIcon } from "@/components/ui/icons";
 import type { BoardPostItem } from "@/types/database";
 import PostEditInput from "./post-edit-input";
 import PostItem from "./post-item";
@@ -54,6 +55,8 @@ interface PostThreadProps {
 
 // 글자 버튼은 누르면 글자색이 진해진다 (눌림 상태)
 const TEXT_BUTTON = "-mx-1 min-h-11 px-1.5 text-[12px] text-text-secondary active:text-text-primary disabled:text-disabled-text";
+// 아이콘 버튼 (수정·삭제). 터치 영역 44px, 누르면 진해진다
+const ICON_BUTTON = "-my-3 flex h-11 w-9 items-center justify-center text-text-tertiary active:text-text-primary disabled:text-disabled-text";
 const FOOTER_BUTTON = "-my-3 self-start min-h-11 pr-3 text-left text-[12px] font-bold text-text-secondary active:text-text-primary disabled:text-disabled-text";
 
 interface PostButtonProps {
@@ -62,13 +65,22 @@ interface PostButtonProps {
   onSelect: (post: BoardPostItem) => void;
   className?: string;
   disabled?: boolean;
+  /** 있으면 글자 대신 아이콘만 보이고 label은 화면 읽기용 이름이 된다 */
+  icon?: ReactNode;
 }
 
-function PostButton({ post, label, onSelect, className = TEXT_BUTTON, disabled = false }: PostButtonProps) {
+function PostButton({ post, label, onSelect, className, disabled = false, icon }: PostButtonProps) {
   const handleClick = useCallback(() => onSelect(post), [onSelect, post]);
   return (
-    <button type="button" onClick={handleClick} disabled={disabled} className={className}>
-      {label}
+    <button
+      type="button"
+      onClick={handleClick}
+      disabled={disabled}
+      aria-label={icon ? label : undefined}
+      title={icon ? label : undefined}
+      className={className ?? (icon ? ICON_BUTTON : TEXT_BUTTON)}
+    >
+      {icon ?? label}
     </button>
   );
 }
@@ -94,8 +106,8 @@ export default function PostThread({
     if (!item.is_mine) return <PostButton post={item} label="신고" onSelect={handlers.onReport} />;
     return (
       <>
-        <PostButton post={item} label="수정" onSelect={handlers.onEdit} disabled={deletingId === item.post_id} />
-        <PostButton post={item} label="삭제" onSelect={handlers.onDelete} disabled={deletingId === item.post_id} />
+        <PostButton post={item} label="수정" icon={<EditIcon size={16} />} onSelect={handlers.onEdit} disabled={deletingId === item.post_id} />
+        <PostButton post={item} label="삭제" icon={<TrashIcon size={16} />} onSelect={handlers.onDelete} disabled={deletingId === item.post_id} />
       </>
     );
   };

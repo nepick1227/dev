@@ -55,7 +55,7 @@ export default function PostItem({ post, action, editor, footer, children, isRep
           </time>
           {post.edited_at && <span className="shrink-0 text-[12px] text-text-tertiary">(수정됨)</span>}
         </span>
-        {action && <span className="ml-auto flex shrink-0 items-center gap-1">{action}</span>}
+        {action && <span className="ml-auto flex shrink-0 items-center">{action}</span>}
       </div>
       {editor ?? <p className="whitespace-pre-line break-words text-[14px] leading-normal text-text-body">{post.body}</p>}
       {footer}
