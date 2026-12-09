@@ -2,6 +2,7 @@
 
 import { useCallback } from "react";
 import PickCountBadge from "@/components/ui/PickCountBadge";
+import LikeButton from "@/features/like/like-button";
 import type { Store } from "@/types/database";
 
 interface Coordinates {
@@ -79,6 +80,8 @@ export default function StoreCard({ store, rank, onClick, userPosition }: StoreC
       </div>
 
       <PickCountBadge count={store.pick_count} className="mt-0.5" />
+      {/* 좋아요(하트) 자리 미리보기: 픽 수 오른쪽 끝 */}
+      <LikeButton storeId={store.id} size={20} className="-my-2.5 -mr-2.5" />
     </div>
   );
 }

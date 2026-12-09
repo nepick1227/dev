@@ -12,6 +12,7 @@ import { CopyIcon, ShareIcon, EditIcon, TrashIcon, ChevronDownIcon, CafeIcon, Re
 import { RecommendationBadge } from "@/components/ui/Badge";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
+import LikeButton from "@/features/like/like-button";
 import type { RecordWithStore } from "@/types/database";
 
 interface RecordCardProps {
@@ -193,6 +194,8 @@ export default function RecordCard({
                 </span>
                 <RecommendationBadge type={record.recommendation} compact={compact} />
               </div>
+              {/* 좋아요(하트) 자리 미리보기: ⋮ 버튼 왼쪽. 같은 가게 기록이 여러 개여도 하트 상태는 가게 하나에 하나다 */}
+              <LikeButton storeId={record.stores.id} size={18} className="-my-2 ml-auto" />
               <div className="ml-1 shrink-0">
                 <button
                   ref={menuBtnRef}

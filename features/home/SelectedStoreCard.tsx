@@ -8,6 +8,7 @@ import { pushGtmEvent } from "@/lib/analytics/gtm";
 import { createClient } from "@/lib/supabase/client";
 import { openLoginPrompt } from "@/features/auth/login-prompt-events";
 import StoreBadges from "@/features/board/store-badges";
+import LikeButton from "@/features/like/like-button";
 import type { Store } from "@/types/database";
 
 export const CARD_BOTTOM_PX = 20;
@@ -78,7 +79,10 @@ export default function SelectedStoreCard({ store, rank, onClose, desktopSidebar
           <span className="flex h-[22px] items-center rounded-[7px] bg-bg px-2 text-[11.5px] font-bold text-text-secondary md:h-6 md:rounded-lg md:px-[9px] md:text-[12px]">
             {categoryLabel}
           </span>
-          <button onClick={onClose} className="-my-[7px] -mr-[7px] ml-auto flex h-10 w-10 items-center justify-center rounded-full" aria-label="닫기">
+          <span aria-hidden="true" className="flex-1" />
+          {/* 좋아요(하트) 자리 미리보기: 닫기 버튼 왼쪽 */}
+          <LikeButton storeId={store.id} size={20} className="-my-[9px]" />
+          <button onClick={onClose} className="-my-[7px] -mr-[7px] flex h-10 w-10 items-center justify-center rounded-full" aria-label="닫기">
             <CloseIcon size={16} color="var(--color-text-muted)" />
           </button>
         </div>

@@ -277,6 +277,40 @@ export function MoreVerticalIcon({ size = 16, color = "currentColor", className 
   );
 }
 
+/** 1~3위 메달 (줄 없는 원형, 가운데 순위 숫자). 색은 lib/rank-medal.ts에서 받는다 */
+export function MedalIcon({ rank, colors, size = 22, className }: { rank: number; colors: { light: string; dark: string; ring: string; text: string }; size?: number; className?: string }) {
+  const id = `medal-icon-${rank}`;
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" className={className} aria-hidden="true">
+      <defs>
+        <radialGradient id={id} cx="38%" cy="30%" r="70%">
+          <stop offset="0%" stopColor={colors.light} />
+          <stop offset="100%" stopColor={colors.dark} />
+        </radialGradient>
+      </defs>
+      <circle cx="16" cy="16" r="14.5" fill={`url(#${id})`} stroke={colors.ring} strokeWidth="1.5" />
+      <circle cx="16" cy="16" r="10.5" fill="none" stroke={colors.ring} strokeWidth="1" opacity="0.55" />
+      <ellipse cx="11" cy="9.5" rx="4" ry="2.5" fill="white" opacity="0.45" />
+      <text x="16" y="21" textAnchor="middle" fontSize="14" fontWeight="800" fontFamily="sans-serif" fill={colors.text}>{rank}</text>
+    </svg>
+  );
+}
+
+/** 좋아요 (하트). filled면 속을 채운다 */
+export function HeartIcon({ size = 20, color = "currentColor", className, filled = false }: IconProps & { filled?: boolean }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M12 20.5C12 20.5 3 15.2 3 8.9C3 6.2 5.1 4 7.7 4C9.5 4 11.1 5 12 6.5C12.9 5 14.5 4 16.3 4C18.9 4 21 6.2 21 8.9C21 15.2 12 20.5 12 20.5Z"
+        fill={filled ? color : "none"}
+        stroke={color}
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 /** 원 없는 체크 표시. 배지 안 작은 아이콘용 */
 export function CheckIcon({ size = 12, color = "currentColor", className }: IconProps) {
   return (
