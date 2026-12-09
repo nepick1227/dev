@@ -1,7 +1,9 @@
 "use client";
 
 import Button from "@/components/ui/Button";
-import { BOARD_MY_PICK_EMOJI, BOARD_RANK_MEDALS } from "@/lib/board";
+import { MedalIcon } from "@/components/ui/icons";
+import { BOARD_MY_PICK_EMOJI } from "@/lib/board";
+import { getMedalColors } from "@/lib/rank-medal";
 import type { BoardStoreItem, BoardPostItem } from "@/types/database";
 import { useIsBoardPanel } from "./panel-context";
 import StorePosts from "./store-posts";
@@ -46,6 +48,7 @@ export default function BoardStoreCard({
   const isPanel = useIsBoardPanel();
   // 전체 주소 (도로명 우선). 길면 줄을 바꿔 다 보여 준다
   const address = store.road_address || store.address;
+  const medal = getMedalColors(rank);
 
   return (
     <article
@@ -61,12 +64,12 @@ export default function BoardStoreCard({
       className={`flex ${isPanel ? "scroll-mt-3" : "scroll-mt-[68px]"} flex-col gap-3 rounded-[18px] border border-border bg-surface p-4 ${onFocusMap ? "cursor-pointer" : ""}`}
     >
       <div className="flex items-start gap-2.5">
-        {/* 1~3위는 금·은·동 메달 이모지, 4위부터 회색 숫자. 칸 폭(22px)은 같아서 아래 줄 정렬(pl-8)이 그대로다 */}
+        {/* 1~3위는 금·은·동 메달(지도 핀과 같은 모양), 4위부터 회색 숫자. 칸 폭(22px)은 같아서 아래 줄 정렬(pl-8)이 그대로다 */}
         <span className="min-w-[22px] shrink-0 text-[18px] font-[800] leading-[1.3] text-text-tertiary">
           <span className="sr-only">순위 </span>
-          {BOARD_RANK_MEDALS[rank] ? (
+          {medal ? (
             <>
-              <span aria-hidden="true">{BOARD_RANK_MEDALS[rank]}</span>
+              <MedalIcon rank={rank} colors={medal} size={22} className="mt-px" />
               <span className="sr-only">{rank}</span>
             </>
           ) : rank}

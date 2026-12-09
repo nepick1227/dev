@@ -23,6 +23,7 @@ import { pushGtmEvent } from "@/lib/analytics/gtm";
 import AuthGate from "@/features/auth/AuthGate";
 import { openLoginPrompt } from "@/features/auth/login-prompt-events";
 import { parseKakaoCategory, parseKakaoSubcategory } from "@/utils/format";
+import { getMedalColors, medalPinSvgBody } from "@/lib/rank-medal";
 import type { Category } from "./types";
 import type { Store } from "@/types/database";
 import type { KakaoSearchResult } from "@/hooks/use-kakao-search";
@@ -75,6 +76,14 @@ function createRankMarker(
   lat: number,
   lng: number
 ): kakao.maps.Marker {
+  // 1~3위는 금·은·동 메달 핀(줄 없는 원형), 나머지는 빨간 물방울 핀
+  const medal = getMedalColors(rank);
+  if (medal) {
+    const medalSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="40" viewBox="0 0 32 40" opacity="${dimmed ? 0.5 : 1}">
+    ${medalPinSvgBody(rank, medal)}
+  </svg>`;
+    return svgMarker(map, store.name, medalSvg, [32, 40], [16, 39], lat, lng);
+  }
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="42" viewBox="0 0 32 42" opacity="${dimmed ? 0.5 : 1}">
     ${rankPinSvgBody(rank)}
   </svg>`;
