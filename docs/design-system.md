@@ -332,7 +332,7 @@ UI 작업 전 아래 순서로 판단한다.
 - 게시판 카드는 radius 18px, border, padding 16px다. 목록 카드는 테두리 없는 사진 카드다(radius 18px, padding 16px).
 - 순위 1~3은 primary, 이후는 text-tertiary다.
 - 네픽지수 배지는 1 이상이면 primary-soft, 0이면 neutral-soft다.
-- [추천완료] 딱지는 `picker-badge.tsx`만 사용한다. rounded-full, 11px bold, primary-soft다.
+- [추천완료] 딱지는 `picker-badge.tsx`만 사용한다. rounded-full, 11px bold, `bg-success-soft text-success-text`에 앞쪽 `CheckIcon` 11px(원 없는 체크)다. 빨강(primary)은 추천 CTA·순위·에러와 겹쳐서 이미 끝난 상태는 초록으로 구분한다.
 - 글은 최신순이다. 카드에는 최근 댓글 2개까지 보이고(답글은 빼고 `답글 N개 보기`만), 더 있으면 `댓글 N개 모두 보기`로 그 자리에서 펼친다. N은 답글을 포함한 글 수다.
 - 비추천(안 가볼래요) 수는 어디에도 표시하지 않는다.
 - 탈퇴한 사람의 닉네임은 `탈퇴한 사용자`로 표시한다.

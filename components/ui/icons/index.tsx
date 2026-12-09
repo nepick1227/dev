@@ -255,6 +255,15 @@ export function SendIcon({ size = 18, color = "currentColor", className }: IconP
   );
 }
 
+/** 원 없는 체크 표시. 배지 안 작은 아이콘용 */
+export function CheckIcon({ size = 12, color = "currentColor", className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path d="M5 12.5L10 17.5L19 7" stroke={color} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 /** 입력값 확인 결과: 사용 가능 (초록 원 + 체크) */
 export function CircleCheckIcon({ size = 18, color = "var(--color-success)", className }: IconProps) {
   return (
