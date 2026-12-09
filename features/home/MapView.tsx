@@ -85,33 +85,19 @@ function createRankMarker(
   return svgMarker(map, store.name, svg, [32, 40], [16, 40], lat, lng);
 }
 
-/**
- * 네 픽 1~3위 핀. 평소에는 순위 핀 오른쪽 위에 메달 이모지가 걸려 있고,
- * 그 가게를 고르면(카드나 핀을 누르면) 핀 대신 큰 메달 이모지가 그 자리에 선다.
- */
+/** 네 픽 1~3위를 골랐을 때(카드나 핀을 누름) 핀 대신 그 자리에 세우는 큰 메달 이모지 */
 function createMedalMarker(
   map: kakao.maps.Map,
   store: Pick<Store, "name">,
-  rank: number,
   medal: string,
-  dimmed: boolean,
-  focused: boolean,
   lat: number,
   lng: number
 ): kakao.maps.Marker {
-  const opacity = dimmed ? 0.5 : 1;
-  if (focused) {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="52" viewBox="0 0 48 52">
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="52" viewBox="0 0 48 52">
       <defs><filter id="s"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#00000066"/></filter></defs>
       <text x="24" y="40" text-anchor="middle" font-size="38" filter="url(#s)">${medal}</text>
     </svg>`;
-    return svgMarker(map, store.name, svg, [48, 52], [24, 49], lat, lng, 10);
-  }
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="46" height="42" viewBox="0 0 46 42" opacity="${opacity}">
-    ${rankPinSvgBody(rank)}
-    <text x="34" y="17" text-anchor="middle" font-size="17">${medal}</text>
-  </svg>`;
-  return svgMarker(map, store.name, svg, [46, 42], [16, 40], lat, lng, 5 - rank);
+  return svgMarker(map, store.name, svg, [48, 52], [24, 49], lat, lng, 10);
 }
 
 // ── 겹치는 마커 나선형 오프셋 ────────────────────────────
@@ -532,9 +518,10 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
   // 웹 네 픽 게시판: 그 게시판 가게만 순위 핀으로 보인다 (boardPins가 null이 아니면 랭킹 핀 대신)
   const createBoardMarker = useCallback(
     (map: kakao.maps.Map, pin: BoardMapPin, dimmed: boolean, focused: boolean) => {
-      const medal = BOARD_RANK_MEDALS[pin.rank];
+      // 평소에는 모두 순위 숫자 핀. 1~3위를 고르면 그 핀만 큰 메달로 바뀐다
+      const medal = focused ? BOARD_RANK_MEDALS[pin.rank] : undefined;
       return medal
-        ? createMedalMarker(map, pin, pin.rank, medal, dimmed, focused, pin.lat, pin.lng)
+        ? createMedalMarker(map, pin, medal, pin.lat, pin.lng)
         : createRankMarker(map, pin, pin.rank, dimmed, pin.lat, pin.lng);
     },
     []
