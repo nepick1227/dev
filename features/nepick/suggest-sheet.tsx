@@ -34,7 +34,7 @@ export default function SuggestSheet({ onClose, onSent }: SuggestSheetProps) {
     } catch (sendError) {
       if (sendError instanceof NepickApiError && sendError.status === 401) {
         onClose();
-        openLoginPrompt("/nepick");
+        openLoginPrompt("/board");
         return;
       }
       setError(sendError instanceof NepickApiError ? sendError.message : "보내지 못했어요. 다시 시도해 주세요.");

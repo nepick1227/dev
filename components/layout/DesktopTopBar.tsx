@@ -46,7 +46,7 @@ export default function DesktopTopBar() {
   }, []);
 
   const homeActive = pathname.startsWith("/home");
-  const nepickActive = pathname.startsWith("/nepick");
+  const nepickActive = pathname.startsWith("/board");
   const myPickActive = pathname.startsWith("/mypick");
 
   return (
@@ -71,7 +71,7 @@ export default function DesktopTopBar() {
           내 픽
         </Link>
         <Link
-          href="/nepick"
+          href="/board"
           className={`flex h-full shrink-0 items-center whitespace-nowrap px-2.5 text-[15px] transition-colors lg:px-4 ${nepickActive ? "font-[800] text-primary" : "font-semibold text-text-secondary hover:text-text-primary"}`}
         >
           네 픽

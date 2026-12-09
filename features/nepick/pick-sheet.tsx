@@ -129,7 +129,7 @@ export default function PickSheet({ slug, foodName, stores, myPosts, initialStor
       }
       if (apiError?.status === 401) {
         onClose();
-        openLoginPrompt(`/nepick/${slug}`);
+        openLoginPrompt(`/board/${slug}`);
         return;
       }
       setStep("form");

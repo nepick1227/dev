@@ -20,7 +20,7 @@ export default function BoardListCard({ board, isAboveFold }: BoardListCardProps
 
   return (
     <Link
-      href={`/nepick/${board.slug}`}
+      href={`/board/${board.slug}`}
       className="relative isolate flex min-h-[148px] flex-col justify-end gap-1.5 overflow-hidden rounded-[18px] bg-linear-to-br from-text-body to-text-primary p-4 text-white transition-[transform,filter] duration-200 active:scale-[0.99] md:hover:brightness-110"
     >
       {photo && (

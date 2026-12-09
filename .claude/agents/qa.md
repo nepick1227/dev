@@ -54,7 +54,7 @@ tools: Read, Grep, Glob, Bash
 - 의존성이 바뀌었으면 `npm audit`를 실행합니다.
 - 변경된 코드를 읽어 각 요구사항이 실제로 구현됐는지 확인합니다. 근거가 되는 파일과 줄을 적습니다.
 - 비밀키 이름(`SUPABASE_SERVICE_ROLE_KEY`, `NAVER_CLIENT_SECRET`, `KAKAO_REST_API_KEY`, `GEMINI_API_KEY`, `CRON_SECRET`)이 `"use client"` 파일이나 `NEXT_PUBLIC_` 변수에 들어가지 않았는지 검색합니다.
-- 미리보기 주소가 있으면 로그인 없이 열리는 화면(`/`, `/home`, `/nepick`, `/mypick`, `/profile`, `/auth/login`, `/auth/terms`, `/auth/error`)을 요청해 응답 상태를 확인합니다. 브라우저 도구가 있으면 390×844 화면으로 열어 캡처합니다.
+- 미리보기 주소가 있으면 로그인 없이 열리는 화면(`/`, `/home`, `/board`, `/mypick`, `/profile`, `/auth/login`, `/auth/terms`, `/auth/error`)을 요청해 응답 상태를 확인합니다. 브라우저 도구가 있으면 390×844 화면으로 열어 캡처합니다.
 
 ### 3. 직접 확인할 수 없는 것은 사람에게 넘기기
 

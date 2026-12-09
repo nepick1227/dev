@@ -8,6 +8,13 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_APP_VERSION: version,
   },
+  // 네 픽 주소를 /nepick에서 /board로 바꿨다 (nepick.kr/nepick이 서비스 이름과 겹쳐 헷갈려서). 이미 공유된 링크를 살린다
+  async redirects() {
+    return [
+      { source: "/nepick", destination: "/board", permanent: true },
+      { source: "/nepick/:slug", destination: "/board/:slug", permanent: true },
+    ];
+  },
   ...(!isDev && {
     async headers() {
       const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;

@@ -21,7 +21,7 @@ export default function BoardList() {
   const openSuggest = useCallback(async () => {
     const { data: { session } } = await createClient().auth.getSession();
     if (!session) {
-      openLoginPrompt("/nepick");
+      openLoginPrompt("/board");
       return;
     }
     setIsSuggesting(true);
