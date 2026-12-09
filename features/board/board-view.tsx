@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Header from "@/components/layout/Header";
 import Button from "@/components/ui/Button";
+import { ChevronRightIcon, PushPinIcon } from "@/components/ui/icons";
 import Toast from "@/components/ui/Toast";
 import { openLoginPrompt } from "@/features/auth/login-prompt-events";
 import { useToast } from "@/hooks/use-toast";
@@ -113,6 +114,11 @@ export default function BoardView({ slug }: BoardViewProps) {
     }
   }, [reload, showToast, slug]);
 
+  const scrollToMyPick = useCallback((storeId: number) => {
+    document.getElementById(boardStoreElementId(storeId))?.scrollIntoView({ behavior: "smooth", block: "start" });
+    focusStoreOnMap?.(storeId);
+  }, [focusStoreOnMap]);
+
   const pickButtonLabel = myPick ? "다른 가게로 바꾸기" : `+ 인생 ${foodName ?? ""} 맛집 추천하기`;
 
   return (
@@ -135,9 +141,17 @@ export default function BoardView({ slug }: BoardViewProps) {
                 당신의 인생 {foodName} 맛집은 어디인가요?
               </p>
               {myPick && (
-                <p className="mt-1.5 text-[13px] text-text-body">
-                  내 추천 <strong className="font-bold">{myPick.name}</strong>
-                </p>
+                // 누르면 목록의 내 추천 가게 카드로 스크롤한다 (웹은 지도도 그 가게로 옮긴다)
+                <button
+                  type="button"
+                  onClick={() => scrollToMyPick(myPick.store_id)}
+                  className="-mx-1 -mb-[13px] mt-[-7px] flex min-h-11 max-w-full items-center gap-1 px-1 text-left text-[13px] text-text-body active:text-text-primary"
+                >
+                  <PushPinIcon size={14} color="var(--color-primary)" className="shrink-0" />
+                  <span className="shrink-0">내 추천</span>
+                  <strong className="min-w-0 truncate font-bold">{myPick.name}</strong>
+                  <ChevronRightIcon size={14} color="var(--color-text-tertiary)" className="shrink-0" />
+                </button>
               )}
             </div>
 

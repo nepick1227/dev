@@ -98,6 +98,16 @@ export function MapPinIcon({ size = 24, color = "currentColor", className }: Ico
   );
 }
 
+/** 압정. 네 픽에서 "내 추천 가게" 표시 (지도 위치 표시인 MapPinIcon과 모양을 구분한다) */
+export function PushPinIcon({ size = 24, color = "currentColor", className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path d="M8.5 3H15.5L14.5 9L17.5 12V14H6.5V12L9.5 9L8.5 3Z" fill={color} stroke={color} strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M12 14V21" stroke={color} strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function EditIcon({ size = 24, color = "currentColor", className }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">

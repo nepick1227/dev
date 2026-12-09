@@ -1,8 +1,10 @@
 "use client";
 
 import Button from "@/components/ui/Button";
+import { PushPinIcon } from "@/components/ui/icons";
 import { formatStoreArea } from "@/utils/format";
 import type { BoardStoreItem, BoardPostItem } from "@/types/database";
+import { useIsBoardPanel } from "./panel-context";
 import StorePosts from "./store-posts";
 import StoreVoteButtons from "./store-vote-buttons";
 import type { BoardCardActions } from "./types";
@@ -41,6 +43,8 @@ export default function BoardStoreCard({
   onFocusMap,
   elementId,
 }: BoardStoreCardProps) {
+  // 내 추천 줄을 눌러 이 카드로 스크롤할 때 위 여백. 모바일은 화면 위에 고정된 헤더(56px) 아래로 맞춘다
+  const isPanel = useIsBoardPanel();
   const area = formatStoreArea(store.address);
 
   return (
@@ -54,7 +58,7 @@ export default function BoardStoreCard({
             }
           : undefined
       }
-      className={`flex flex-col gap-3 rounded-[18px] border border-border bg-surface p-4 ${onFocusMap ? "cursor-pointer" : ""}`}
+      className={`flex ${isPanel ? "scroll-mt-3" : "scroll-mt-[68px]"} flex-col gap-3 rounded-[18px] border border-border bg-surface p-4 ${onFocusMap ? "cursor-pointer" : ""}`}
     >
       <div className="flex items-start gap-2.5">
         <span className={`min-w-[22px] shrink-0 text-[18px] font-[800] leading-[1.3] ${rank <= 3 ? "text-primary" : "text-text-tertiary"}`}>
@@ -74,9 +78,11 @@ export default function BoardStoreCard({
             </span>
           </div>
           <div className="mt-[3px] flex min-w-0 items-center gap-1.5">
+            {/* 내 추천 표시: 압정 아이콘 (화면 읽기 프로그램에는 "내 추천"). 게시판 위 "내 추천 ○○ ›" 줄과 같은 아이콘이다 */}
             {store.is_my_pick && (
-              <span className="shrink-0 rounded-full bg-primary-soft px-2 py-[3px] text-[11px] font-bold text-primary">
-                내 추천
+              <span className="flex shrink-0 items-center" title="내 추천">
+                <PushPinIcon size={14} color="var(--color-primary)" />
+                <span className="sr-only">내 추천</span>
               </span>
             )}
             {area && <p className="truncate text-[13px] text-text-secondary">{area}</p>}
