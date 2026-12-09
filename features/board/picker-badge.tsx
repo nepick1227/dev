@@ -1,11 +1,15 @@
 import { CheckIcon } from "@/components/ui/icons";
 
-/** [추천완료] 딱지. 이름이 바뀌면 이 파일만 고친다 */
+/** [추천완료] 딱지. 화면에는 체크 아이콘만, 화면 읽기에는 "추천완료"로 읽힌다. 이름이 바뀌면 이 파일만 고친다 */
 export default function PickerBadge() {
   return (
-    <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-success-soft py-[3px] pr-2 pl-1.5 text-[11px] font-bold text-success-text">
-      <CheckIcon size={11} />
-      추천완료
+    <span
+      role="img"
+      aria-label="추천완료"
+      title="추천완료"
+      className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-success-soft text-success-text"
+    >
+      <CheckIcon size={12} />
     </span>
   );
 }
