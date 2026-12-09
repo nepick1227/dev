@@ -9,6 +9,7 @@ import HomePanelContent, { type PanelView } from "./HomePanelContent";
 import MyPickMapToggle from "./MyPickMapToggle";
 import SelectedStoreCard from "./SelectedStoreCard";
 import type { BoardMapPin } from "@/features/board/board-map-events";
+import { BOARD_RANK_MEDALS } from "@/lib/board";
 import { useBoardMapPins } from "@/features/board/use-board-map-pins";
 import StoreCard from "./StoreCard";
 import Spinner from "@/components/ui/Spinner";
@@ -35,12 +36,15 @@ function createRankMarker(
   rank: number,
   dimmed: boolean,
   lat: number,
-  lng: number
+  lng: number,
+  /** 있으면 흰 원 안에 순위 숫자 대신 이 이모지를 넣는다 (네 픽 1~3위 메달) */
+  emoji?: string
 ): kakao.maps.Marker {
   const fontSize = rank > 9 ? 9 : 11;
   const opacity = dimmed ? 0.5 : 1;
-  const innerIcon =
-    rank > 0
+  const innerIcon = emoji
+    ? `<text x="16" y="19.5" text-anchor="middle" font-size="13">${emoji}</text>`
+    : rank > 0
       ? `<text x="16" y="18" text-anchor="middle" font-size="${fontSize}" font-weight="bold" font-family="sans-serif" fill="#D32F2F">${rank}</text>`
       : `<polyline points="12,14 14.5,17 19.5,10.5" fill="none" stroke="#D32F2F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="42" viewBox="0 0 32 42" opacity="${opacity}">
@@ -487,7 +491,8 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
 
   // 웹 네 픽 게시판: 그 게시판 가게만 순위 핀으로 보인다 (boardPins가 null이 아니면 랭킹 핀 대신)
   const createBoardMarker = useCallback(
-    (map: kakao.maps.Map, pin: BoardMapPin, dimmed: boolean) => createRankMarker(map, pin, pin.rank, dimmed, pin.lat, pin.lng),
+    (map: kakao.maps.Map, pin: BoardMapPin, dimmed: boolean) =>
+      createRankMarker(map, pin, pin.rank, dimmed, pin.lat, pin.lng, BOARD_RANK_MEDALS[pin.rank]),
     []
   );
   const panToBoardPin = useCallback(

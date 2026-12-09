@@ -4,7 +4,8 @@ import { useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Header from "@/components/layout/Header";
 import Button from "@/components/ui/Button";
-import { ChevronRightIcon, PushPinIcon } from "@/components/ui/icons";
+import { ChevronRightIcon } from "@/components/ui/icons";
+import { BOARD_MY_PICK_EMOJI } from "@/lib/board";
 import Toast from "@/components/ui/Toast";
 import { openLoginPrompt } from "@/features/auth/login-prompt-events";
 import { useToast } from "@/hooks/use-toast";
@@ -147,7 +148,7 @@ export default function BoardView({ slug }: BoardViewProps) {
                   onClick={() => scrollToMyPick(myPick.store_id)}
                   className="-mx-1 -mb-[13px] mt-[-7px] flex min-h-11 max-w-full items-center gap-1 px-1 text-left text-[13px] text-text-body active:text-text-primary"
                 >
-                  <PushPinIcon size={14} color="var(--color-primary)" className="shrink-0" />
+                  <span aria-hidden="true" className="shrink-0 text-[13px]">{BOARD_MY_PICK_EMOJI}</span>
                   <span className="shrink-0">내 추천</span>
                   <strong className="min-w-0 truncate font-bold">{myPick.name}</strong>
                   <ChevronRightIcon size={14} color="var(--color-text-tertiary)" className="shrink-0" />

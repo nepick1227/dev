@@ -98,37 +98,6 @@ export function MapPinIcon({ size = 24, color = "currentColor", className }: Ico
   );
 }
 
-const MEDAL_COLORS = {
-  1: ["var(--color-medal-gold)", "var(--color-medal-gold-dark)"],
-  2: ["var(--color-medal-silver)", "var(--color-medal-silver-dark)"],
-  3: ["var(--color-medal-bronze)", "var(--color-medal-bronze-dark)"],
-} as const;
-
-/** 금·은·동 메달 (1~3위). 리본은 브랜드 색, 원 안에 순위 숫자. 이모지는 기기마다 모양이 달라 SVG로 그린다 */
-export function MedalIcon({ rank, size = 22, className }: { rank: 1 | 2 | 3; size?: number; className?: string }) {
-  const [fill, dark] = MEDAL_COLORS[rank];
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <path d="M5.5 1H10L13 8.5H8.5L5.5 1Z" fill="var(--color-primary)" />
-      <path d="M18.5 1H14L11 8.5H15.5L18.5 1Z" fill="var(--color-primary-dark)" />
-      <circle cx="12" cy="15" r="7.6" fill={fill} stroke={dark} strokeWidth="1.4" />
-      <text x="12" y="18.6" textAnchor="middle" fontSize="10" fontWeight="800" fill={dark} fontFamily="inherit">
-        {rank}
-      </text>
-    </svg>
-  );
-}
-
-/** 압정. 네 픽에서 "내 추천 가게" 표시 (지도 위치 표시인 MapPinIcon과 모양을 구분한다) */
-export function PushPinIcon({ size = 24, color = "currentColor", className }: IconProps) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <path d="M8.5 3H15.5L14.5 9L17.5 12V14H6.5V12L9.5 9L8.5 3Z" fill={color} stroke={color} strokeWidth="1.6" strokeLinejoin="round" />
-      <path d="M12 14V21" stroke={color} strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 export function EditIcon({ size = 24, color = "currentColor", className }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">

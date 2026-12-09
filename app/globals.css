@@ -22,14 +22,6 @@
   --color-rating-negative:     #C77700;
   --color-rating-negative-soft:#FFF3E0;
 
-  /* 순위 메달 (네 픽 1~3위). -dark는 테두리와 숫자 */
-  --color-medal-gold:        #F6C343;
-  --color-medal-gold-dark:   #A87A06;
-  --color-medal-silver:      #D5DAE0;
-  --color-medal-silver-dark: #6E7782;
-  --color-medal-bronze:      #E3A06B;
-  --color-medal-bronze-dark: #9A5A26;
-
   /* UI */
   --color-border:          #E6E8EB;
   --color-border-strong:   #D8DADE;   /* 점선 업로드 테두리, 시트 손잡이 */

@@ -24,3 +24,9 @@ export const BOARD_FOOD_NAME_MAX_LENGTH = 20;
 export function formatNepickIndex(foodName: string, index: number) {
   return `${foodName} 네픽지수 ${new Intl.NumberFormat("ko-KR").format(index)}`;
 }
+
+/** 1~3위 메달 이모지 (가게 카드, 웹 지도 핀) */
+export const BOARD_RANK_MEDALS: Record<number, string> = { 1: "🥇", 2: "🥈", 3: "🥉" };
+
+/** 내 추천 표시 이모지 (가게 카드 이름 앞, 게시판 위 "내 추천" 줄) */
+export const BOARD_MY_PICK_EMOJI = "📌";
