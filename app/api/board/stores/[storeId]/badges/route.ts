@@ -13,7 +13,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ stor
   }
 
   try {
-    const { data, error } = await createBoardClient().rpc("board_list_store_badges", { p_store_id: storeId });
+    const { data, error } = await createBoardClient().rpc("yourpick_list_store_badges", { p_store_id: storeId });
     if (error) throw error;
     return NextResponse.json({ badges: data ?? [] });
   } catch (error) {

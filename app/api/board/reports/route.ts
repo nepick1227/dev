@@ -17,9 +17,9 @@ import {
 interface ReportedPostRow {
   body: string;
   created_at: string;
-  board_stores: {
+  yourpick_stores: {
     stores: { name: string } | null;
-    boards: { food_name: string; slug: string } | null;
+    yourpick_boards: { food_name: string; slug: string } | null;
   } | null;
 }
 
@@ -28,8 +28,8 @@ async function notifyReport(client: BoardClient, postId: number, reason: string,
   let post: ReportedPostRow | null = null;
   try {
     const { data } = await client
-      .from("board_posts")
-      .select("body, created_at, board_stores(stores(name), boards(food_name, slug))")
+      .from("yourpick_posts")
+      .select("body, created_at, yourpick_stores(stores(name), yourpick_boards(food_name, slug))")
       .eq("id", postId)
       .maybeSingle();
     post = data as unknown as ReportedPostRow | null;
@@ -37,8 +37,8 @@ async function notifyReport(client: BoardClient, postId: number, reason: string,
     // 조회 실패는 무시하고 번호만 보낸다
   }
 
-  const board = post?.board_stores?.boards;
-  const storeName = post?.board_stores?.stores?.name;
+  const board = post?.yourpick_stores?.yourpick_boards;
+  const storeName = post?.yourpick_stores?.stores?.name;
 
   await sendAdminNotice({
     // 예: (글 #123) 신고 접수: 햄버거 > 포온스수제버거. 게시판·가게를 못 찾으면 번호만 적는다
@@ -56,7 +56,7 @@ async function notifyReport(client: BoardClient, postId: number, reason: string,
       `신고 이유: ${noticeSafeText(reason)}`,
       `신고한 사용자 id: ${reporterId}`,
       "",
-      "처리는 Supabase의 board_reports, board_posts 테이블에서 해 주세요.",
+      "처리는 Supabase의 yourpick_reports, yourpick_posts 테이블에서 해 주세요.",
     ],
   });
 }
@@ -91,7 +91,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const client = createBoardClient();
-    const { error } = await client.rpc("board_report", {
+    const { error } = await client.rpc("yourpick_report", {
       p_user_id: viewerId,
       p_board_store_id: null,
       p_post_id: postId,

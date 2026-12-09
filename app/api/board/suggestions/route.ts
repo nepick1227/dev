@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
   const { data: body, error: bodyError } = await readJsonBody<SuggestionBody>(req, 512);
   if (bodyError) return bodyError;
 
-  // DB(board_clean_text)와 같은 기준으로 지워야 눈에 안 보이는 문자만 쓴 이름을 여기서 막는다
+  // DB(yourpick_clean_text)와 같은 기준으로 지워야 눈에 안 보이는 문자만 쓴 이름을 여기서 막는다
   const foodName = typeof body?.foodName === "string" ? cleanBoardText(body.foodName) : "";
   if (foodName.length < 1 || foodName.length > BOARD_FOOD_NAME_MAX_LENGTH) {
     return badRequest(FOOD_NAME_LENGTH_MESSAGE);
@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const client = createBoardClient();
-    const { error } = await client.rpc("board_suggest_food", {
+    const { error } = await client.rpc("yourpick_suggest_food", {
       p_user_id: viewerId,
       p_food_name: foodName,
       p_reason: null,
@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
           `음식 이름: ${noticeSafeText(foodName)}`,
           `제안한 사용자 id: ${viewerId}`,
           "",
-          "제안 목록은 Supabase의 board_suggestions 테이블에서 볼 수 있어요.",
+          "제안 목록은 Supabase의 yourpick_suggestions 테이블에서 볼 수 있어요.",
         ],
       })
     );

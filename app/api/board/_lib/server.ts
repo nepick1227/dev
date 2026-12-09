@@ -32,7 +32,7 @@ export async function findActiveBoard(client: BoardClient, slug: string) {
   if (!BOARD_SLUG_PATTERN.test(slug)) return null;
 
   const { data, error } = await client
-    .from("boards")
+    .from("yourpick_boards")
     .select("id, slug, food_name")
     .eq("slug", slug)
     .eq("is_active", true)
@@ -109,10 +109,10 @@ function findWriteErrorCode(message: string): BoardErrorCode | null {
 /** 24시간 한도(신고·음식 제안)에 걸렸을 때. 잠시 뒤 다시 해도 계속 실패하므로 따로 안내한다 */
 export const DAILY_LIMIT_MESSAGE = "오늘은 더 보낼 수 없어요. 내일 다시 보내 주세요.";
 
-// DB의 board_clean_text가 양 끝에서 지우는 문자와 같게 맞춘다 (공백, 눈에 안 보이는 문자)
+// DB의 yourpick_clean_text가 양 끝에서 지우는 문자와 같게 맞춘다 (공백, 눈에 안 보이는 문자)
 const BOARD_TRIM_PATTERN = /^[ \t\r\n ᅟᅠ​‌‍⁠　ㅤ﻿ﾠ]+|[ \t\r\n ᅟᅠ​‌‍⁠　ㅤ﻿ﾠ]+$/g;
 
-/** DB의 board_clean_text와 같은 기준으로 양 끝을 지운다. 길이 검사를 DB와 맞추려고 쓴다 */
+/** DB의 yourpick_clean_text와 같은 기준으로 양 끝을 지운다. 길이 검사를 DB와 맞추려고 쓴다 */
 export function cleanBoardText(value: string) {
   return value.replace(BOARD_TRIM_PATTERN, "");
 }
@@ -156,7 +156,7 @@ export function isPositiveId(value: unknown): value is number {
 /** 주소의 게시판에 올라온 가게인지 확인한다 (다른 게시판 가게에 쓰는 것을 막는다) */
 export async function boardHasStore(client: BoardClient, boardId: number, boardStoreId: number) {
   const { data, error } = await client
-    .from("board_stores")
+    .from("yourpick_stores")
     .select("id")
     .eq("id", boardStoreId)
     .eq("board_id", boardId)

@@ -64,7 +64,7 @@ export interface Board {
 
 export interface BoardStore {
   id: number;
-  board_id: number; // → boards.id
+  board_id: number; // → yourpick_boards.id
   store_id: number; // → stores.id
   created_by: string | null; // UUID → profiles.id
   is_hidden: boolean; // 운영자 숨김
@@ -73,7 +73,7 @@ export interface BoardStore {
 
 export interface BoardPost {
   id: number;
-  board_store_id: number; // → board_stores.id
+  board_store_id: number; // → yourpick_stores.id
   user_id: string; // UUID → profiles.id
   body: string; // 1~200자
   is_hidden: boolean; // 운영자 숨김
@@ -83,15 +83,15 @@ export interface BoardPost {
 
 export interface BoardPick {
   id: number;
-  board_id: number; // → boards.id (게시판마다 한 사람 한 곳)
-  board_store_id: number; // → board_stores.id
+  board_id: number; // → yourpick_boards.id (게시판마다 한 사람 한 곳)
+  board_store_id: number; // → yourpick_stores.id
   user_id: string; // UUID → profiles.id
-  reason_post_id: number; // → board_posts.id
+  reason_post_id: number; // → yourpick_posts.id
   created_at: string;
 }
 
 export interface BoardVote {
-  board_store_id: number; // → board_stores.id
+  board_store_id: number; // → yourpick_stores.id
   user_id: string; // UUID → profiles.id
   value: 1 | -1; // 추천 / 비추천
   created_at: string;
@@ -116,7 +116,7 @@ export interface BoardSuggestion {
 
 // ── 네 픽 함수 결과 타입 ────────────────────────────────
 
-/** board_list() */
+/** yourpick_list() */
 export interface BoardSummary {
   board_id: number;
   slug: string;
@@ -127,7 +127,7 @@ export interface BoardSummary {
   top_nepick_index: number | null;
 }
 
-/** board_list_stores(p_board_id, p_viewer_id) */
+/** yourpick_list_stores(p_board_id, p_viewer_id) */
 export interface BoardStoreItem {
   board_store_id: number;
   store_id: number;
@@ -143,7 +143,7 @@ export interface BoardStoreItem {
   my_vote: 1 | 0 | -1;
 }
 
-/** board_list_posts(p_board_id, p_viewer_id, p_board_store_id, p_per_store) */
+/** yourpick_list_posts(p_board_id, p_viewer_id, p_board_store_id, p_per_store) */
 export interface BoardPostItem {
   post_id: number;
   board_store_id: number;
@@ -162,14 +162,14 @@ export interface BoardPostItem {
   edited_at: string | null;
 }
 
-/** board_list_store_badges(p_store_id) */
+/** yourpick_list_store_badges(p_store_id) */
 export interface BoardStoreBadge {
   slug: string;
   food_name: string;
   nepick_index: number;
 }
 
-/** board_pick_store(...) */
+/** yourpick_pick_store(...) */
 export interface BoardPickResult {
   board_store_id: number;
   post_id: number;
@@ -181,8 +181,8 @@ export interface BoardPickResult {
   edited_post?: boolean;
 }
 
-// board_begin_write, board_insert_post, board_clean_text,
-// board_store_is_writable, board_store_is_visible은
+// yourpick_begin_write, yourpick_insert_post, yourpick_clean_text,
+// yourpick_store_is_writable, yourpick_store_is_visible은
 // 다른 DB 함수 안에서만 쓰므로 서버에서 직접 부르지 않는다.
 
 /** 네 픽 쓰기 함수가 내는 오류 이름. 서버 라우트에서 안내 문구로 바꾼다 */

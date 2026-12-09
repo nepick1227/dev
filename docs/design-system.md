@@ -409,7 +409,7 @@ UI 작업 전 아래 순서로 판단한다.
 
 관련 구현은 `features/board`의 `board-list`, `board-view`, `board-store-card`다.
 
-- 화면은 게시판 목록(`/board`)과 게시판(`/board/[slug]`) 두 개뿐이다. 옛 주소 `/nepick`, `/nepick/[slug]`는 `next.config.ts`에서 새 주소로 영구 이동(308)시킨다. 서비스 이름(nepick.kr)과 겹쳐 `nepick.kr/nepick`이 헷갈려서 바꿨다. 코드 폴더(`features/board`), API(`/api/board/*`), DB(`boards`, `board_*`)도 같은 이름으로 맞췄다. 네픽지수(`nepick_index`)와 브랜드 이름이 들어간 것(애니메이션 `nepick-fade-in`, 화면 간 이벤트 `nepick:*`)은 그대로 둔다. 가게별 페이지를 만들지 않고 게시판 한 페이지에서 모든 동작을 한다.
+- 화면은 게시판 목록(`/yourpick`)과 게시판(`/yourpick/[slug]`) 두 개뿐이다. 옛 주소 `/nepick`, `/nepick/[slug]`는 `next.config.ts`에서 새 주소로 영구 이동(308)시킨다. 서비스 이름(nepick.kr)과 겹쳐 `nepick.kr/nepick`이 헷갈려서 바꿨다. 코드 폴더(`features/board`)와 API(`/api/board/*`)는 `board`, DB는 주소와 같은 `yourpick_boards`, `yourpick_*`다. 네픽지수(`nepick_index`)와 브랜드 이름이 들어간 것(애니메이션 `nepick-fade-in`, 화면 간 이벤트 `nepick:*`)은 그대로 둔다. 가게별 페이지를 만들지 않고 게시판 한 페이지에서 모든 동작을 한다.
 - 목록 헤더는 내 픽·프로필과 같은 큰 제목(`size="large"`)이고, 모바일에서는 아래 구분선이 있다.
 - 모바일 목록은 white surface, 게시판은 `bg` 위 흰 카드다.
 - 웹(`768px` 이상)은 내 픽처럼 홈 지도와 좌측 사이드바를 쓴다(`app/yourpick/layout.tsx` → `responsive-board-layout.tsx`). 목록과 게시판 모두 사이드바 안에 그리고, 둘 사이를 오가도 지도는 유지된다. 화면은 React 트리의 같은 자리에 두고 웹에서는 DOM만 사이드바 자리(`MapView`의 `onPanelSlotChange`)로 옮기므로, 768px을 넘나들어도 입력 중인 내용이 유지되고 서버 HTML에도 모바일 화면이 들어간다. 목록 패널 머리말은 `네픽러들의 선택` 서브타이틀과 `네 픽` 타이틀, 게시판 패널은 `<`(ChevronLeft 24px, 36px 원형 터치 영역) + 음식 이름 머리말(`panel-header.tsx`)이다. 웹 패널의 뒤로가기는 글자 `뒤로` 대신 이 아이콘 버튼으로 통일한다(내 픽 패널 포함).

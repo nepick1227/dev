@@ -42,7 +42,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ pos
 
   try {
     const client = createBoardClient();
-    const { data, error } = await client.rpc("board_add_reply", {
+    const { data, error } = await client.rpc("yourpick_add_reply", {
       p_user_id: viewerId,
       p_parent_post_id: parentPostId,
       p_body: body,

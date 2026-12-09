@@ -33,7 +33,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
     const board = await findActiveBoard(client, slug);
     if (!board) return boardNotFound();
 
-    const { data, error } = await client.rpc("board_list_posts", {
+    const { data, error } = await client.rpc("yourpick_list_posts", {
       p_board_id: board.id,
       p_viewer_id: await getViewerId(),
       p_board_store_id: boardStoreId,
@@ -79,7 +79,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
     if (!board) return boardNotFound();
     if (!(await boardHasStore(client, board.id, boardStoreId))) return storeNotFound();
 
-    const { data, error } = await client.rpc("board_add_post", {
+    const { data, error } = await client.rpc("yourpick_add_post", {
       p_user_id: viewerId,
       p_board_store_id: boardStoreId,
       p_body: body,

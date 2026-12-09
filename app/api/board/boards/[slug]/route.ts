@@ -7,13 +7,13 @@ import { boardNotFound, createBoardClient, findActiveBoard, getViewerId, loadFai
 /**
  * 가게마다 내가 쓴 가장 최근 일반 댓글 (삭제·숨김·답글 제외).
  * 철회했다가 다시 추천할 때 이 글을 추천 이유로 다시 쓸 수 있게 화면에 알려 준다.
- * DB의 board_pick_store가 이유를 비워 보냈을 때 고르는 글과 같은 기준이다.
+ * DB의 yourpick_pick_store가 이유를 비워 보냈을 때 고르는 글과 같은 기준이다.
  */
 async function findMyLatestPosts(client: BoardClient, viewerId: string, stores: BoardStoreItem[]) {
   if (stores.length === 0) return [];
 
   const { data, error } = await client
-    .from("board_posts")
+    .from("yourpick_posts")
     .select("board_store_id, body")
     .eq("user_id", viewerId)
     .in("board_store_id", stores.map((store) => store.board_store_id))
@@ -32,7 +32,7 @@ async function findMyLatestPosts(client: BoardClient, viewerId: string, stores: 
 }
 
 /**
- * 웹 지도 핀용 가게 좌표. board_list_stores는 좌표를 내려 주지 않아서 stores에서 따로 읽는다.
+ * 웹 지도 핀용 가게 좌표. yourpick_list_stores는 좌표를 내려 주지 않아서 stores에서 따로 읽는다.
  * stores는 공용 가게 정보라 비로그인에게 보여도 된다 (가게 이름·주소는 이미 내려 준다).
  */
 async function findStoreLocations(client: BoardClient, stores: BoardStoreItem[]) {
@@ -58,8 +58,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
 
     const viewerId = await getViewerId();
     const [storesRes, postsRes] = await Promise.all([
-      client.rpc("board_list_stores", { p_board_id: board.id, p_viewer_id: viewerId }),
-      client.rpc("board_list_posts", {
+      client.rpc("yourpick_list_stores", { p_board_id: board.id, p_viewer_id: viewerId }),
+      client.rpc("yourpick_list_posts", {
         p_board_id: board.id,
         p_viewer_id: viewerId,
         p_per_store: BOARD_PREVIEW_POST_COUNT,

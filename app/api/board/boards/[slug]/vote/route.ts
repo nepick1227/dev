@@ -42,7 +42,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
     if (!board) return boardNotFound();
     if (!(await boardHasStore(client, board.id, boardStoreId))) return storeNotFound();
 
-    const { error } = await client.rpc("board_set_vote", {
+    const { error } = await client.rpc("yourpick_set_vote", {
       p_user_id: viewerId,
       p_board_store_id: boardStoreId,
       p_value: value,

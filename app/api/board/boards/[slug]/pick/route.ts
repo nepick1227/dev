@@ -59,7 +59,7 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
     const board = await findActiveBoard(client, slug);
     if (!board) return boardNotFound();
 
-    const { data, error } = await client.rpc("board_pick_store", {
+    const { data, error } = await client.rpc("yourpick_pick_store", {
       p_user_id: viewerId,
       p_board_id: board.id,
       p_store_id: storeId,
@@ -88,7 +88,7 @@ export async function DELETE(req: NextRequest, { params }: RouteContext) {
     const board = await findActiveBoard(client, slug);
     if (!board) return boardNotFound();
 
-    const { data, error } = await client.rpc("board_unpick", {
+    const { data, error } = await client.rpc("yourpick_unpick", {
       p_user_id: viewerId,
       p_board_id: board.id,
     });

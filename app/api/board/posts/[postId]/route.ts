@@ -30,7 +30,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ p
 
   try {
     const client = createBoardClient();
-    const { error } = await client.rpc("board_delete_post", { p_user_id: viewerId, p_post_id: postId });
+    const { error } = await client.rpc("yourpick_delete_post", { p_user_id: viewerId, p_post_id: postId });
     if (error) throw error;
 
     return NextResponse.json({ deleted: true });
@@ -68,7 +68,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ po
 
   try {
     const client = createBoardClient();
-    const { error } = await client.rpc("board_edit_post", { p_user_id: viewerId, p_post_id: postId, p_body: body });
+    const { error } = await client.rpc("yourpick_edit_post", { p_user_id: viewerId, p_post_id: postId, p_body: body });
     if (error) throw error;
 
     return NextResponse.json({ edited: true });

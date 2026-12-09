@@ -12,10 +12,10 @@ export async function GET(req: NextRequest) {
     const client = createBoardClient();
     const viewerId = await getViewerId();
     const [boardsRes, picksRes] = await Promise.all([
-      client.rpc("board_list"),
+      client.rpc("yourpick_list"),
       viewerId
         // 운영자 숨김으로 무효가 된 추천은 [추천완료]로 보지 않는다
-        ? client.from("board_active_picks").select("board_id").eq("user_id", viewerId)
+        ? client.from("yourpick_active_picks").select("board_id").eq("user_id", viewerId)
         : Promise.resolve({ data: [] as { board_id: number }[], error: null }),
     ]);
     if (boardsRes.error) throw boardsRes.error;

@@ -46,13 +46,13 @@
 `food_name`도 중복이 안 되므로, 먼저 아래 쿼리로 같은 음식 이름이 다른 주소로 이미 있는지 확인한다. 결과가 나오면 그 행의 이름이나 주소를 먼저 정리한 뒤 실행한다. 그대로 실행하면 오류가 나서 10개 모두 들어가지 않는다.
 
 ```sql
-SELECT slug, food_name FROM public.boards
+SELECT slug, food_name FROM public.yourpick_boards
 WHERE food_name IN ('제육볶음','김치찌개','돈가스','짜장면','햄버거','백반','짬뽕','김밥','떡볶이','순댓국')
   AND slug NOT IN ('jeyuk-bokkeum','kimchi-jjigae','donkatsu','jjajangmyeon','hamburger','baekban','jjamppong','gimbap','tteokbokki','sundaeguk');
 ```
 
 ```sql
-INSERT INTO public.boards (slug, food_name, sort_order) VALUES
+INSERT INTO public.yourpick_boards (slug, food_name, sort_order) VALUES
   ('jeyuk-bokkeum', '제육볶음', 10),
   ('kimchi-jjigae', '김치찌개', 20),
   ('donkatsu',      '돈가스',   30),
