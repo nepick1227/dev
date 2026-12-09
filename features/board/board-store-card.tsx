@@ -66,8 +66,15 @@ export default function BoardStoreCard({
           {rank}
         </span>
         <div className="min-w-0 flex-1">
-          {/* 가게명 옆에 네픽지수. 가게명이 길면 남는 폭에 맞춰 말줄임표로 줄인다 */}
+          {/* 압정(내 추천) + 가게명 + 네픽지수. 가게명이 길면 남는 폭에 맞춰 말줄임표로 줄인다 */}
           <div className="flex min-w-0 items-center gap-1.5">
+            {/* 내 추천 표시: 압정 아이콘 (화면 읽기 프로그램에는 "내 추천"). 게시판 위 "내 추천 ○○ ›" 줄과 같은 아이콘이다 */}
+            {store.is_my_pick && (
+              <span className="flex shrink-0 items-center" title="내 추천">
+                <PushPinIcon size={14} color="var(--color-primary)" />
+                <span className="sr-only">내 추천</span>
+              </span>
+            )}
             <h2 className="min-w-0 truncate text-[16px] font-[800] text-text-primary" title={store.name}>{store.name}</h2>
             <span
               className={`shrink-0 rounded-full px-2 py-[3px] text-[11px] font-bold ${
@@ -78,13 +85,6 @@ export default function BoardStoreCard({
             </span>
           </div>
           <div className="mt-[3px] flex min-w-0 items-center gap-1.5">
-            {/* 내 추천 표시: 압정 아이콘 (화면 읽기 프로그램에는 "내 추천"). 게시판 위 "내 추천 ○○ ›" 줄과 같은 아이콘이다 */}
-            {store.is_my_pick && (
-              <span className="flex shrink-0 items-center" title="내 추천">
-                <PushPinIcon size={14} color="var(--color-primary)" />
-                <span className="sr-only">내 추천</span>
-              </span>
-            )}
             {area && <p className="truncate text-[13px] text-text-secondary">{area}</p>}
           </div>
         </div>
