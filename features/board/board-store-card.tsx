@@ -66,7 +66,7 @@ export default function BoardStoreCard({
           {rank}
         </span>
         <div className="min-w-0 flex-1">
-          {/* 압정(내 추천) + 가게명 + 네픽지수. 가게명이 길면 남는 폭에 맞춰 말줄임표로 줄인다 */}
+          {/* 압정(내 추천) + 가게명. 가게명이 길면 남는 폭에 맞춰 말줄임표로 줄인다 */}
           <div className="flex min-w-0 items-center gap-1.5">
             {/* 내 추천 표시: 압정 아이콘 (화면 읽기 프로그램에는 "내 추천"). 게시판 위 "내 추천 ○○ ›" 줄과 같은 아이콘이다 */}
             {store.is_my_pick && (
@@ -76,17 +76,18 @@ export default function BoardStoreCard({
               </span>
             )}
             <h2 className="min-w-0 truncate text-[16px] font-[800] text-text-primary" title={store.name}>{store.name}</h2>
-            <span
-              className={`shrink-0 rounded-full px-2 py-[3px] text-[11px] font-bold ${
-                store.nepick_index > 0 ? "bg-primary-soft text-primary" : "bg-rating-neutral-soft text-text-secondary"
-              }`}
-            >
-              네픽지수 {store.nepick_index}
-            </span>
           </div>
           <div className="mt-[3px] flex min-w-0 items-center gap-1.5">
             {area && <p className="truncate text-[13px] text-text-secondary">{area}</p>}
           </div>
+          {/* 가게 정보(주소) 다음 줄에 이 게시판의 지표. 가게명 줄은 이름이 최대한 보이도록 비워 둔다 */}
+          <span
+            className={`mt-1.5 inline-flex rounded-full px-2 py-[3px] text-[11px] font-bold ${
+              store.nepick_index > 0 ? "bg-primary-soft text-primary" : "bg-rating-neutral-soft text-text-secondary"
+            }`}
+          >
+            네픽지수 {store.nepick_index}
+          </span>
         </div>
         {/* 카드 오른쪽 맨 위. 가볼래요/안 가볼래요와 떨어뜨려 헷갈리지 않게 한다 */}
         <div className="shrink-0">
