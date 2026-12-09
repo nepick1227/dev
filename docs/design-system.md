@@ -187,7 +187,7 @@ UI 작업 전 아래 순서로 판단한다.
 - 하드코딩 색상(`#D8DADE` 등) 대신 토큰 클래스를 쓴다.
 - 닉네임은 최대 12자, 한줄소개는 최대 100자, 코멘트는 최대 500자다.
 - 글자 수는 입력 박스 안이 아니라 바로 아래 우측에 표시한다.
-- 시트·확인창 안의 입력 항목 제목은 기록 추가 화면과 같은 14.5px bold다. 네 픽은 `features/nepick/section-label.tsx`를 쓴다.
+- 시트·확인창 안의 입력 항목 제목은 기록 추가 화면과 같은 14.5px bold다. 네 픽은 `features/board/section-label.tsx`를 쓴다.
 - 토스트와 안내 문구는 한 문장이면 마침표 없이(`댓글을 삭제했어요`), 두 문장이면 마침표를 찍는다(`저장에 실패했어요. 다시 시도해 주세요.`). 서버 라우트가 돌려주는 오류 문구도 같다.
 - 제목(빈 화면·오류 화면·확인창 제목)에는 마침표와 느낌표를 쓰지 않는다. 확인창 아래 설명 문단은 문장이므로 마침표를 찍는다(`삭제한 댓글은 복구할 수 없어요.`).
 - 사용자에게 보이는 문구는 해요체로 쓴다. 탈퇴 완료 인사처럼 격식이 필요한 문장만 합니다체를 쓴다.
@@ -321,14 +321,14 @@ UI 작업 전 아래 순서로 판단한다.
 
 ## 11. 네 픽
 
-관련 구현은 `features/nepick`의 `board-list`, `board-view`, `board-store-card`다.
+관련 구현은 `features/board`의 `board-list`, `board-view`, `board-store-card`다.
 
-- 화면은 게시판 목록(`/board`)과 게시판(`/board/[slug]`) 두 개뿐이다. 옛 주소 `/nepick`, `/nepick/[slug]`는 `next.config.ts`에서 새 주소로 영구 이동(308)시킨다. 서비스 이름(nepick.kr)과 겹쳐 `nepick.kr/nepick`이 헷갈려서 바꿨다. 코드 폴더(`features/nepick`)와 API(`/api/nepick/*`), DB(`nepick_*`)는 이름을 그대로 둔다. 가게별 페이지를 만들지 않고 게시판 한 페이지에서 모든 동작을 한다.
+- 화면은 게시판 목록(`/board`)과 게시판(`/board/[slug]`) 두 개뿐이다. 옛 주소 `/nepick`, `/nepick/[slug]`는 `next.config.ts`에서 새 주소로 영구 이동(308)시킨다. 서비스 이름(nepick.kr)과 겹쳐 `nepick.kr/nepick`이 헷갈려서 바꿨다. 코드 폴더(`features/board`), API(`/api/board/*`), DB(`boards`, `board_*`)도 같은 이름으로 맞췄다. 네픽지수(`nepick_index`)와 브랜드 이름이 들어간 것(애니메이션 `nepick-fade-in`, 화면 간 이벤트 `nepick:*`)은 그대로 둔다. 가게별 페이지를 만들지 않고 게시판 한 페이지에서 모든 동작을 한다.
 - 목록 헤더는 내 픽·프로필과 같은 큰 제목(`size="large"`)이고, 모바일에서는 아래 구분선이 있다.
 - 모바일 목록은 white surface, 게시판은 `bg` 위 흰 카드다.
-- 웹(`768px` 이상)은 내 픽처럼 홈 지도와 좌측 사이드바를 쓴다(`app/board/layout.tsx` → `responsive-nepick-layout.tsx`). 목록과 게시판 모두 사이드바 안에 그리고, 둘 사이를 오가도 지도는 유지된다. 화면은 React 트리의 같은 자리에 두고 웹에서는 DOM만 사이드바 자리(`MapView`의 `onPanelSlotChange`)로 옮기므로, 768px을 넘나들어도 입력 중인 내용이 유지되고 서버 HTML에도 모바일 화면이 들어간다. 목록 패널 머리말은 `네픽러들의 선택` 서브타이틀과 `네 픽` 타이틀, 게시판 패널은 `<`(ChevronLeft 24px, 36px 원형 터치 영역) + 음식 이름 머리말(`panel-header.tsx`)이다. 웹 패널의 뒤로가기는 글자 `뒤로` 대신 이 아이콘 버튼으로 통일한다(내 픽 패널 포함).
+- 웹(`768px` 이상)은 내 픽처럼 홈 지도와 좌측 사이드바를 쓴다(`app/board/layout.tsx` → `responsive-board-layout.tsx`). 목록과 게시판 모두 사이드바 안에 그리고, 둘 사이를 오가도 지도는 유지된다. 화면은 React 트리의 같은 자리에 두고 웹에서는 DOM만 사이드바 자리(`MapView`의 `onPanelSlotChange`)로 옮기므로, 768px을 넘나들어도 입력 중인 내용이 유지되고 서버 HTML에도 모바일 화면이 들어간다. 목록 패널 머리말은 `네픽러들의 선택` 서브타이틀과 `네 픽` 타이틀, 게시판 패널은 `<`(ChevronLeft 24px, 36px 원형 터치 영역) + 음식 이름 머리말(`panel-header.tsx`)이다. 웹 패널의 뒤로가기는 글자 `뒤로` 대신 이 아이콘 버튼으로 통일한다(내 픽 패널 포함).
 - 게시판 목록 카드 첫 줄은 `{음식} 추천 N · 가게 N`(20px 800 이름 옆에 13px white/80 숫자를 글자 아랫선에 맞춤, 999 넘으면 `999+`)이고 오른쪽 끝에 [추천완료] 딱지, 그 아래 `네 픽 피셜 인생 맛집 순위` 문구, 마지막 줄은 `1위 {가게}`(추천이 없으면 `아직 추천이 없어요`)다. 추천은 게시판 전체 추천 합계(가게별 네픽지수의 합), 가게는 게시판에 보이는 가게 수(댓글만 있는 가게 포함)다.
-- 게시판 목록 카드는 카드 전체에 음식 사진을 깔고(최소 높이 148px), 아래쪽을 검은 그라데이션으로 덮어 흰 글자를 올린다. 사진이 없으면 text-body → text-primary 그라데이션 배경이다. 웹에서 마우스를 올리면 카드 전체가 살짝 밝아진다(brightness 110%, 사진이 없는 카드도 같다). 사진 출처와 규칙은 `docs/nepick-board-photos.md`를 따른다.
+- 게시판 목록 카드는 카드 전체에 음식 사진을 깔고(최소 높이 148px), 아래쪽을 검은 그라데이션으로 덮어 흰 글자를 올린다. 사진이 없으면 text-body → text-primary 그라데이션 배경이다. 웹에서 마우스를 올리면 카드 전체가 살짝 밝아진다(brightness 110%, 사진이 없는 카드도 같다). 사진 출처와 규칙은 `docs/board-photos.md`를 따른다.
 - 게시판 카드는 radius 18px, border, padding 16px다. 목록 카드는 테두리 없는 사진 카드다(radius 18px, padding 16px).
 - 순위 1~3은 primary, 이후는 text-tertiary다.
 - 네픽지수 배지는 1 이상이면 primary-soft, 0이면 neutral-soft다.
@@ -402,7 +402,7 @@ UI 변경 PR에서는 아래 항목을 확인한다.
 | 지도·시트 | `features/home/MapView.tsx`, `features/home/MapOverlay.tsx`, `components/map/BottomSheet.tsx` |
 | 홈 랭킹·가게 카드 | `features/home/RankingSheet.tsx`, `features/home/StoreCard.tsx`, `features/home/SelectedStoreCard.tsx` |
 | 기록 | `features/record/RecordForm.tsx`, `features/record/RecordEditForm.tsx` |
-| 네 픽 | `features/nepick/board-list.tsx`, `features/nepick/board-view.tsx`, `features/nepick/board-store-card.tsx` |
+| 네 픽 | `features/board/board-list.tsx`, `features/board/board-view.tsx`, `features/board/board-store-card.tsx` |
 | 내 픽 | `features/mypick/ResponsiveMyPickPage.tsx`, `features/mypick/Timeline.tsx`, `features/mypick/RecordCard.tsx` |
 | 프로필 | `features/profile/ProfileView.tsx`, `features/profile/ProfileEditForm.tsx`, `features/profile/PermissionsView.tsx`, `features/profile/WithdrawalView.tsx` |
 | 인증 게이트 | `features/auth/AuthGate.tsx`, `features/auth/LoginPromptHost.tsx`, `app/auth/*` |

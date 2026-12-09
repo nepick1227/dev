@@ -7,7 +7,7 @@ import PickCountBadge from "@/components/ui/PickCountBadge";
 import { pushGtmEvent } from "@/lib/analytics/gtm";
 import { createClient } from "@/lib/supabase/client";
 import { openLoginPrompt } from "@/features/auth/login-prompt-events";
-import StoreBadges from "@/features/nepick/store-badges";
+import StoreBadges from "@/features/board/store-badges";
 import type { Store } from "@/types/database";
 
 export const CARD_BOTTOM_PX = 20;

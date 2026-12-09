@@ -1,15 +1,15 @@
 import type { ReactNode } from "react";
 import PageContainer from "@/components/layout/PageContainer";
-import ResponsiveNepickLayout from "@/features/nepick/responsive-nepick-layout";
+import ResponsiveBoardLayout from "@/features/board/responsive-board-layout";
 
-interface NepickLayoutProps {
+interface BoardLayoutProps {
   children: ReactNode;
 }
 
-export default function NepickLayout({ children }: NepickLayoutProps) {
+export default function BoardLayout({ children }: BoardLayoutProps) {
   return (
-    <PageContainer className="nepick-page">
-      <ResponsiveNepickLayout>{children}</ResponsiveNepickLayout>
+    <PageContainer className="board-page">
+      <ResponsiveBoardLayout>{children}</ResponsiveBoardLayout>
     </PageContainer>
   );
 }

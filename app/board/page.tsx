@@ -1,5 +1,5 @@
-import NepickHome from "@/features/nepick/nepick-home";
+import BoardHome from "@/features/board/board-home";
 
-export default function NepickPage() {
-  return <NepickHome />;
+export default function BoardPage() {
+  return <BoardHome />;
 }

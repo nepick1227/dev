@@ -1,0 +1,39 @@
+"use client";
+
+import Header from "@/components/layout/Header";
+import BoardList from "./board-list";
+import { useIsBoardPanel } from "./panel-context";
+import BoardPanelHeader from "./panel-header";
+
+const INTRO = "네픽러가 뽑은 인생 맛집은? 선정 메뉴당 1곳만 추천할 수 있어요.";
+
+/** 네 픽 첫 화면 (게시판 목록). 웹 사이드바 안이면 홈·내 픽 패널과 같은 머리말을 쓴다 */
+export default function BoardHome() {
+  const isPanel = useIsBoardPanel();
+
+  if (isPanel) {
+    return (
+      <>
+        <BoardPanelHeader label="네픽러들의 선택" title="네 픽" />
+        <div className="ranking-scrollbar min-h-0 flex-1 overflow-y-auto">
+          <div className="px-[22px] pb-6">
+            <p className="pb-4 pt-2 text-[13px] leading-normal text-text-secondary">{INTRO}</p>
+            <BoardList />
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Header title="네 픽" size="large" />
+      <div className="hide-scrollbar min-h-0 flex-1 overflow-y-auto bg-surface md:bg-bg">
+        <div className="app-content-readable px-5 pb-6 md:px-6">
+          <p className="pb-4 pt-4 text-[14px] md:pt-1 leading-normal text-text-secondary">{INTRO}</p>
+          <BoardList />
+        </div>
+      </div>
+    </>
+  );
+}

@@ -8,8 +8,8 @@ import MapOverlay from "./MapOverlay";
 import HomePanelContent, { type PanelView } from "./HomePanelContent";
 import MyPickMapToggle from "./MyPickMapToggle";
 import SelectedStoreCard from "./SelectedStoreCard";
-import type { BoardMapPin } from "@/features/nepick/board-map-events";
-import { useBoardMapPins } from "@/features/nepick/use-board-map-pins";
+import type { BoardMapPin } from "@/features/board/board-map-events";
+import { useBoardMapPins } from "@/features/board/use-board-map-pins";
 import StoreCard from "./StoreCard";
 import Spinner from "@/components/ui/Spinner";
 import Modal from "@/components/ui/Modal";
@@ -178,8 +178,8 @@ function createLocationDot(map: kakao.maps.Map, lat: number, lng: number): kakao
 interface MapViewProps {
   initialPanel?: PanelView;
   /**
-   * 웹 사이드바의 네 픽 화면 자리(빈 요소)를 알려 준다. initialPanel이 "nepick"일 때 쓴다.
-   * 네 픽 화면은 ResponsiveNepickLayout이 그리고 이 자리로 옮겨 붙인다 (화면 모드가 바뀌어도 상태 유지)
+   * 웹 사이드바의 네 픽 화면 자리(빈 요소)를 알려 준다. initialPanel이 "board"일 때 쓴다.
+   * 네 픽 화면은 ResponsiveBoardLayout이 그리고 이 자리로 옮겨 붙인다 (화면 모드가 바뀌어도 상태 유지)
    */
   onPanelSlotChange?: (element: HTMLDivElement | null) => void;
 }
@@ -283,7 +283,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
 
   useEffect(() => {
     // 네 픽 화면의 지도는 홈 패널 전환 이벤트를 받지 않는다 (홈으로 이동하기 전에 사이드바가 바뀌지 않도록)
-    if (initialPanel === "nepick") return;
+    if (initialPanel === "board") return;
     const handlePanelView = (event: Event) => {
       const nextView = (event as CustomEvent<PanelView>).detail;
       if (!["ranking", "mypick", "profile"].includes(nextView)) return;
@@ -312,7 +312,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
   }, [isAuthReady, isAuthenticated, panelView]);
 
   useEffect(() => {
-    if (initialPanel === "nepick") return;
+    if (initialPanel === "board") return;
     const handleHomeReset = () => {
       setPanelView("ranking");
       setIsMyPickMapMode(false);
@@ -495,7 +495,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
     [panToVisible]
   );
   const boardPins = useBoardMapPins({
-    enabled: initialPanel === "nepick",
+    enabled: initialPanel === "board",
     map: readyMap,
     createMarker: createBoardMarker,
     fitToPins: fitStoresToVisibleMap,
@@ -966,7 +966,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
 
   // 플로팅 버튼 위치: 카드 열림 → 카드 위, collapsed → 시트(88px)+gap(8px) 위
   // 랭킹과 네 픽은 비로그인도 볼 수 있다
-  const isPublicPanel = panelView === "ranking" || panelView === "nepick";
+  const isPublicPanel = panelView === "ranking" || panelView === "board";
 
   if (!isAuthReady && !isPublicPanel) {
     return (
@@ -1082,7 +1082,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
               )}
             </div>
           </>
-        ) : panelView === "nepick" ? (
+        ) : panelView === "board" ? (
           <div ref={onPanelSlotChange} className="flex min-h-0 flex-1 flex-col" />
         ) : (
           <HomePanelContent

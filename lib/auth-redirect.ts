@@ -1,4 +1,4 @@
-import { NEPICK_SLUG_PATTERN } from "@/lib/nepick";
+import { BOARD_SLUG_PATTERN } from "@/lib/board";
 
 // /nepick은 옛 네 픽 주소다. 로그인 중이던 사용자가 돌아올 수 있게 남겨 두고, next.config.ts가 /board로 보낸다
 const ALLOWED_NEXT_PATHS = new Set(["/home", "/board", "/nepick", "/mypick", "/profile", "/record"]);
@@ -8,7 +8,7 @@ function isAllowedNextPath(pathname: string) {
   if (ALLOWED_NEXT_PATHS.has(pathname)) return true;
   // 네 픽 게시판: /board/[slug] (옛 주소 /nepick/[slug])
   return BOARD_PREFIXES.some(
-    (prefix) => pathname.startsWith(prefix) && NEPICK_SLUG_PATTERN.test(pathname.slice(prefix.length))
+    (prefix) => pathname.startsWith(prefix) && BOARD_SLUG_PATTERN.test(pathname.slice(prefix.length))
   );
 }
 

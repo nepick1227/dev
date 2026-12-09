@@ -12,7 +12,7 @@
 ## 핵심 정책
 
 - 공용 가게 정보는 카카오 API로 확인한 참조 데이터입니다.
-- 네 픽(`nepick_*`)의 글, 추천, 투표, 신고, 제안은 브라우저에서 직접 읽거나 쓸 수 없습니다. `app/api` 라우트가 `auth.getUser()`로 확인한 사용자 id만 `service_role` 함수에 넘기고, 금칙어 검사도 라우트에서 합니다.
+- 네 픽(`boards`, `board_*`. 2026-12-09 전에는 `nepick_*`)의 글, 추천, 투표, 신고, 제안은 브라우저에서 직접 읽거나 쓸 수 없습니다. `app/api` 라우트가 `auth.getUser()`로 확인한 사용자 id만 `service_role` 함수에 넘기고, 금칙어 검사도 라우트에서 합니다.
 - 네 픽 응답에는 닉네임 외의 프로필 정보, 다른 사용자의 id, 비추천 수를 담지 않습니다.
 - 개인 기록은 `records`에만 쌓이며, 한 사용자는 같은 가게에 여러 기록을 남길 수 있습니다.
 - 기록 이미지는 개인 데이터입니다. 기본은 private bucket + signed URL입니다.
@@ -49,6 +49,7 @@
 - `20261125010000_nepick_review_fixes.sql`: 위 파일의 리뷰 반영(인덱스, 보이지 않는 문자 검사, 숨겨진 추천 다시 하기, 목록 조회 개선). 위 파일 다음에 적용
 - `20261202000000_nepick_pick_reuse_post.sql`, `20261202010000_nepick_pick_keep_record.sql`, `20261202020000_nepick_pick_edit_guard.sql`: 추천하기에서 같은 가게의 예전 글 다시 쓰기·고치기. 셋 다 `nepick_pick_store`를 다시 정의하므로 이 순서대로 모두 적용해야 최종 동작(작성 제한·신고된 글 보호 포함)이 됨
 - `20261208000000_nepick_posts_newest_first.sql`: 네 픽 가게 카드 글을 최신순으로 (`nepick_list_posts` 교체, 인자·권한 그대로). 적용 전에는 화면이 예전처럼 오래된 글부터 보임
+- `20261209000000_rename_nepick_to_board.sql`: 네 픽 DB 이름을 `nepick_*`에서 `boards`, `board_*`로 바꿈(테이블 7개, 뷰 2개, 함수 16개, 인덱스·제약·정책 이름 포함. 데이터는 그대로). 위 네 픽 migration을 모두 적용한 뒤에 적용. **이 migration과 `/api/board`를 쓰는 새 코드는 함께 나가야 함**: 둘 사이에는 네 픽 화면이 오류를 냄. 적용 직후 바로 배포하고, 순서를 바꿔 코드를 먼저 배포하지 않는다
 
 ## 운영 DB 확인 SQL
 
@@ -124,15 +125,15 @@ select position('generation_count < 3' in pg_get_functiondef('public.claim_month
 -- 20261125000000 적용 확인: 네 픽 게시판
 select relname, relrowsecurity
 from pg_class
-where relnamespace = 'public'::regnamespace and relkind = 'r' and relname like 'nepick\_%'
+where relnamespace = 'public'::regnamespace and relkind = 'r' and relname in ('boards', 'board_stores', 'board_posts', 'board_picks', 'board_votes', 'board_reports', 'board_suggestions')
 order by relname;
--- 기대값: 7줄, relrowsecurity 모두 true
+-- 기대값: 7줄, relrowsecurity 모두 true (20261209000000 적용 전에는 relname like 'nepick\_%'로 확인)
 
 select count(*) as function_count,
   bool_or(has_function_privilege('anon', oid, 'execute')
     or has_function_privilege('authenticated', oid, 'execute')) as open_to_browser
 from pg_proc
-where pronamespace = 'public'::regnamespace and proname like 'nepick\_%';
+where pronamespace = 'public'::regnamespace and proname like 'board\_%';
 -- 기대값: 16, false (20261125010000까지 적용했을 때. 그 전에는 13)
 ```
 
