@@ -87,7 +87,7 @@ export default function SelectedStoreCard({ store, rank, onClose, desktopSidebar
 
         <div className={`flex min-w-0 items-center gap-2 ${hasBadges ? "mt-2.5" : ""}`}>
           {rank > 0 && (
-            <span className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-primary text-[12px] font-[800] text-white md:h-6 md:w-6 md:text-[12.5px]">
+            <span className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full ${rank <= 3 ? "bg-primary" : "bg-text-secondary"} text-[12px] font-[800] text-white md:h-6 md:w-6 md:text-[12.5px]`}>
               {rank}
             </span>
           )}

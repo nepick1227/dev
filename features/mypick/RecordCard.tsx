@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect, useRef } from "react";
-import { createPortal } from "react-dom";
+import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { pushGtmEvent } from "@/lib/analytics/gtm";
@@ -11,6 +10,7 @@ import { formatTime } from "@/utils/format";
 import { CopyIcon, ShareIcon, EditIcon, TrashIcon, ChevronDownIcon, CafeIcon, RestaurantIcon } from "@/components/ui/icons";
 import { RecommendationBadge } from "@/components/ui/Badge";
 import Modal from "@/components/ui/Modal";
+import MoreMenu from "@/components/ui/MoreMenu";
 import Button from "@/components/ui/Button";
 import LikeButton from "@/features/like/like-button";
 import type { RecordWithStore } from "@/types/database";
@@ -36,52 +36,15 @@ export default function RecordCard({
 }: RecordCardProps) {
   const router = useRouter();
   const [expanded, setExpanded] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const recordImageUrl = useSignedImageUrl("record-images", record.image_url);
   const hasRecordImage = Boolean(record.image_url?.trim());
   const [loadedImageUrl, setLoadedImageUrl] = useState<string | null>(null);
   const isImageLoaded = Boolean(recordImageUrl && loadedImageUrl === recordImageUrl);
-  // ⋮ 메뉴를 body로 포털해 타임라인 overflow 클리핑 회피. 하단이면 위로 플립.
-  const menuBtnRef = useRef<HTMLButtonElement>(null);
-  const [menuPos, setMenuPos] = useState<{ top: number; left: number; up: boolean } | null>(null);
-
-  const toggleMenu = useCallback((e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (menuOpen) { setMenuOpen(false); return; }
-    const rect = menuBtnRef.current?.getBoundingClientRect();
-    if (rect) {
-      const MENU_W = 144;
-      const MENU_H = 200;
-      const up = window.innerHeight - rect.bottom < MENU_H + 12;
-      setMenuPos({
-        left: rect.right - MENU_W,
-        top: up ? rect.top - 4 : rect.bottom + 4,
-        up,
-      });
-    }
-    setMenuOpen(true);
-  }, [menuOpen]);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    const close = () => setMenuOpen(false);
-    const opts = { capture: true } as const;
-    window.addEventListener("scroll", close, opts);
-    window.addEventListener("wheel", close, opts);
-    window.addEventListener("touchmove", close, opts);
-    return () => {
-      window.removeEventListener("scroll", close, opts);
-      window.removeEventListener("wheel", close, opts);
-      window.removeEventListener("touchmove", close, opts);
-    };
-  }, [menuOpen]);
-
   const address = record.stores.road_address || record.stores.address;
   const commentOverflow = record.comment.length > 60 || record.comment.split("\n").length > 2;
 
   const handleCopyAddress = useCallback(async () => {
-    setMenuOpen(false);
     try {
       await navigator.clipboard.writeText(address);
       onShowToast?.("주소가 복사되었어요");
@@ -91,7 +54,6 @@ export default function RecordCard({
   }, [address, onShowToast]);
 
   const handleShare = useCallback(async () => {
-    setMenuOpen(false);
     if (navigator.share) {
       try {
         await navigator.share({ title: record.stores.name, text: `${record.stores.name}\n${address}` });
@@ -107,7 +69,6 @@ export default function RecordCard({
   }, [record.stores.name, address, onShowToast]);
 
   const handleEdit = useCallback(() => {
-    setMenuOpen(false);
     if (onEdit) {
       onEdit(record.id);
     } else {
@@ -196,55 +157,17 @@ export default function RecordCard({
               </div>
               {/* 좋아요(하트) 자리 미리보기: ⋮ 버튼 왼쪽. 같은 가게 기록이 여러 개여도 하트 상태는 가게 하나에 하나다 */}
               <LikeButton storeId={record.stores.id} size={18} className="-my-2 ml-auto" />
-              <div className="ml-1 shrink-0">
-                <button
-                  ref={menuBtnRef}
-                  onClick={toggleMenu}
-                  className={`-m-2 flex h-10 w-10 items-center justify-center transition-colors active:bg-bg ${compact ? "rounded-[7px]" : "rounded-full"}`}
-                  aria-label="더보기"
-                >
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                    <circle cx="8" cy="3" r="1.5" fill="var(--color-text-tertiary)" />
-                    <circle cx="8" cy="8" r="1.5" fill="var(--color-text-tertiary)" />
-                    <circle cx="8" cy="13" r="1.5" fill="var(--color-text-tertiary)" />
-                  </svg>
-                </button>
-                {menuOpen && menuPos && createPortal(
-                  <>
-                    <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} />
-                    <div
-                      style={{
-                        position: "fixed",
-                        left: menuPos.left,
-                        top: menuPos.top,
-                        transform: menuPos.up ? "translateY(-100%)" : undefined,
-                      }}
-                      className="z-50 w-[150px] overflow-hidden rounded-[12px] bg-white p-1.5 shadow-[0_10px_26px_rgba(0,0,0,0.16)]">
-                      <button onClick={handleEdit} className="flex h-10 w-full items-center gap-2.5 rounded-lg px-3 text-[13.5px] font-semibold text-text-body transition-colors active:bg-bg-soft">
-                        <EditIcon size={18} color="var(--color-text-primary)" />
-                        수정하기
-                      </button>
-                      <button onClick={handleCopyAddress} className="flex h-10 w-full items-center gap-2.5 rounded-lg px-3 text-[13.5px] font-semibold text-text-body transition-colors active:bg-bg-soft">
-                        <CopyIcon size={18} color="var(--color-text-primary)" />
-                        주소 복사
-                      </button>
-                      <button onClick={handleShare} className="flex h-10 w-full items-center gap-2.5 rounded-lg px-3 text-[13.5px] font-semibold text-text-body transition-colors active:bg-bg-soft">
-                        <ShareIcon size={18} color="var(--color-text-primary)" />
-                        공유하기
-                      </button>
-                      <div className="mx-3.5 h-px bg-border" />
-                      <button
-                        onClick={(e) => { e.stopPropagation(); setMenuOpen(false); setConfirmDelete(true); }}
-                        className="flex h-10 w-full items-center gap-2.5 rounded-lg px-3 text-[13.5px] font-semibold text-primary transition-colors active:bg-primary-soft"
-                      >
-                        <TrashIcon size={18} color="var(--color-primary)" />
-                        삭제하기
-                      </button>
-                    </div>
-                  </>,
-                  document.body
-                )}
-              </div>
+              {/* ⋮ 메뉴: 공통 MoreMenu. 하트 터치 영역(40px)과 겹치지 않게 왼쪽 음수 여백을 두지 않는다 */}
+              <MoreMenu
+                label="기록 더보기"
+                buttonClassName={`-my-3 -mr-2 flex h-11 w-9 shrink-0 items-center justify-center text-text-tertiary transition-colors active:bg-bg ${compact ? "rounded-[7px]" : "rounded-full"}`}
+                items={[
+                  { label: "수정하기", icon: <EditIcon size={18} color="var(--color-text-primary)" />, onSelect: handleEdit },
+                  { label: "주소 복사", icon: <CopyIcon size={18} color="var(--color-text-primary)" />, onSelect: handleCopyAddress },
+                  { label: "공유하기", icon: <ShareIcon size={18} color="var(--color-text-primary)" />, onSelect: handleShare },
+                  { label: "삭제하기", icon: <TrashIcon size={18} color="var(--color-primary)" />, onSelect: () => setConfirmDelete(true), danger: true },
+                ]}
+              />
             </div>
 
             {/* 주소 */}
