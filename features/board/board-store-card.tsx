@@ -1,5 +1,6 @@
 "use client";
 
+import NepickIndexBadge from "@/components/ui/NepickIndexBadge";
 import Button from "@/components/ui/Button";
 import { MedalIcon } from "@/components/ui/icons";
 import { BOARD_MY_PICK_EMOJI } from "@/lib/board";
@@ -90,13 +91,11 @@ export default function BoardStoreCard({
             {address && <p className="break-keep text-[13px] leading-snug text-text-secondary">{address}</p>}
           </div>
           {/* 가게 정보(주소) 다음 줄에 이 게시판의 지표. 가게명 줄은 이름이 최대한 보이도록 비워 둔다 */}
-          <span
-            className={`mt-1.5 inline-flex rounded-full px-2 py-[3px] text-[11px] font-bold ${
-              store.nepick_index > 0 ? "bg-primary-soft text-primary" : "bg-rating-neutral-soft text-text-secondary"
-            }`}
-          >
-            네픽지수 {store.nepick_index}
-          </span>
+          <NepickIndexBadge
+            label={`네픽지수 ${store.nepick_index}`}
+            muted={store.nepick_index <= 0}
+            className="mt-1.5"
+          />
         </div>
         {/* 카드 오른쪽 맨 위. 가볼래요/안 가볼래요와 떨어뜨려 헷갈리지 않게 한다 */}
         <div className="shrink-0">

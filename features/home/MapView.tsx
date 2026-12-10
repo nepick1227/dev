@@ -74,15 +74,16 @@ function createRankMarker(
   rank: number,
   dimmed: boolean,
   lat: number,
-  lng: number
+  lng: number,
+  useMedal = false
 ): kakao.maps.Marker {
-  // 1~3위는 금·은·동 메달 핀(줄 없는 원형), 나머지는 빨간 물방울 핀
-  const medal = getMedalColors(rank);
+  // 네 픽 게시판 핀만 1~3위를 빨간 핀 안 금·은·동 메달로 그린다. 홈·내 픽만 보기는 빨간 숫자 핀
+  const medal = useMedal ? getMedalColors(rank) : null;
   if (medal) {
-    const medalSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="40" viewBox="0 0 32 40" opacity="${dimmed ? 0.5 : 1}">
+    const medalSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="42" viewBox="0 0 32 42" opacity="${dimmed ? 0.5 : 1}">
     ${medalPinSvgBody(rank, medal)}
   </svg>`;
-    return svgMarker(map, store.name, medalSvg, [32, 40], [16, 39], lat, lng);
+    return svgMarker(map, store.name, medalSvg, [32, 40], [16, 40], lat, lng);
   }
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="42" viewBox="0 0 32 42" opacity="${dimmed ? 0.5 : 1}">
     ${rankPinSvgBody(rank)}
@@ -507,7 +508,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
 
   // 웹 네 픽 게시판: 그 게시판 가게만 순위 핀으로 보인다 (boardPins가 null이 아니면 랭킹 핀 대신)
   const createBoardMarker = useCallback(
-    (map: kakao.maps.Map, pin: BoardMapPin, dimmed: boolean) => createRankMarker(map, pin, pin.rank, dimmed, pin.lat, pin.lng),
+    (map: kakao.maps.Map, pin: BoardMapPin, dimmed: boolean) => createRankMarker(map, pin, pin.rank, dimmed, pin.lat, pin.lng, true),
     []
   );
   const panToBoardPin = useCallback(

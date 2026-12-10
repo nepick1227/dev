@@ -224,7 +224,9 @@ export function CafeIcon({ size = 20, color = "currentColor", className }: IconP
 export function RestaurantIcon({ size = 20, color = "currentColor", className }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <path d="M5.5 4V9.8C5.5 11.3 6.5 12.3 7.8 12.3S9.9 11.3 9.9 9.8V4M7.7 4V20M14.2 4V20M19.5 4C19.5 7.5 16.8 9 16.8 12.3V20" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      {/* 포크(갈래 3개) + 날이 보이는 나이프 */}
+      <path d="M5 3V8C5 9.7 6.1 10.8 7.5 10.8S10 9.7 10 8V3M7.5 3V7M7.5 10.8V21" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M18 21V3C15.6 4.4 14.6 7.6 14.6 11.6C14.6 12.6 15.3 13.2 16.2 13.2H18" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

@@ -277,6 +277,12 @@ info-text:       #3730A3   안내 텍스트 (soft 위)
 info-border:     #A5B4FC   안내 테두리
 info-soft:       #EEF2FF   안내 배경
 
+/* 가게 카테고리 마크 (내 픽 기록 카드) */
+category-food:   #EA580C   음식점 마크 아이콘
+category-food-soft: #FFF1E6 음식점 마크 배경
+category-cafe:   #8A5A35   카페 마크 아이콘
+category-cafe-soft: #F6EEE7 카페 마크 배경
+
 /* 비활성 */
 disabled-bg:     #EDEEF0
 disabled-text:   #9AA0A6

@@ -20,12 +20,17 @@ export function getMedalColors(rank: number): MedalColors | null {
 }
 
 /**
- * 지도용 메달 핀 SVG 본문 (32x40 좌표계). 원형 메달 아래 작은 꼬리가 가게 위치를 가리킨다.
+ * 네 픽 게시판 지도용 메달 핀 SVG 본문 (32x42 좌표계, 홈 빨간 숫자 핀과 같은 크기·꼬리 위치).
+ * 빨간 물방울 핀은 그대로 두고 안쪽 흰 원 자리에 금·은·동 메달을 넣는다. 홈 핀과 같은 지도로 보이게 하려는 모양이다.
  * id는 순위별로 달라야 같은 지도에 여러 개 그려도 그라데이션이 섞이지 않는다.
  */
 export function medalPinSvgBody(rank: number, colors: MedalColors) {
   const id = `medal${rank}`;
   return `<defs>
+      <radialGradient id="${id}p" cx="40%" cy="30%" r="65%">
+        <stop offset="0%" stop-color="#F08080"/>
+        <stop offset="100%" stop-color="#B71C1C"/>
+      </radialGradient>
       <radialGradient id="${id}" cx="38%" cy="30%" r="70%">
         <stop offset="0%" stop-color="${colors.light}"/>
         <stop offset="100%" stop-color="${colors.dark}"/>
@@ -34,11 +39,10 @@ export function medalPinSvgBody(rank: number, colors: MedalColors) {
         <feDropShadow dx="0" dy="2" stdDeviation="1.5" flood-color="#00000055"/>
       </filter>
     </defs>
-    <g filter="url(#${id}s)">
-      <path d="M12 28L16 39L20 28Z" fill="${colors.ring}"/>
-      <circle cx="16" cy="16" r="14" fill="url(#${id})" stroke="${colors.ring}" stroke-width="1.5"/>
-    </g>
-    <circle cx="16" cy="16" r="10" fill="none" stroke="${colors.ring}" stroke-width="1" opacity="0.55"/>
-    <ellipse cx="11" cy="9.5" rx="4" ry="2.5" fill="white" opacity="0.45"/>
-    <text x="16" y="20.5" text-anchor="middle" font-size="13" font-weight="800" font-family="sans-serif" fill="${colors.text}">${rank}</text>`;
+    <path d="M16 2C9.4 2 4 7.4 4 14C4 23 16 40 16 40C16 40 28 23 28 14C28 7.4 22.6 2 16 2Z" fill="url(#${id}p)" filter="url(#${id}s)"/>
+    <ellipse cx="11.5" cy="8.5" rx="3.5" ry="2.5" fill="white" opacity="0.25"/>
+    <circle cx="16" cy="14" r="9" fill="url(#${id})" stroke="${colors.ring}" stroke-width="1.2"/>
+    <circle cx="16" cy="14" r="6.3" fill="none" stroke="${colors.ring}" stroke-width="0.7" opacity="0.55"/>
+    <ellipse cx="13" cy="10.3" rx="2.6" ry="1.5" fill="white" opacity="0.5"/>
+    <text x="16" y="17.8" text-anchor="middle" font-size="10.5" font-weight="800" font-family="sans-serif" fill="${colors.text}">${rank}</text>`;
 }

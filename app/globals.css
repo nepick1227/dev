@@ -22,6 +22,12 @@
   --color-rating-negative:     #C77700;
   --color-rating-negative-soft:#FFF3E0;
 
+  /* 가게 카테고리 마크 (내 픽 기록 카드). 상태색과 겹치지 않게 따로 둔다 */
+  --color-category-food:       #EA580C;
+  --color-category-food-soft:  #FFF1E6;
+  --color-category-cafe:       #8A5A35;
+  --color-category-cafe-soft:  #F6EEE7;
+
   /* UI */
   --color-border:          #E6E8EB;
   --color-border-strong:   #D8DADE;   /* 점선 업로드 테두리, 시트 손잡이 */

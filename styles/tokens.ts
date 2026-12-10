@@ -44,6 +44,12 @@ export const colors = {
   infoBorder: "#A5B4FC",
   infoSoft: "#EEF2FF",
 
+  // 가게 카테고리 마크 (내 픽 기록 카드)
+  categoryFood: "#EA580C",
+  categoryFoodSoft: "#FFF1E6",
+  categoryCafe: "#8A5A35",
+  categoryCafeSoft: "#F6EEE7",
+
   // 에러
   error: "#B71C1C",
 } as const;

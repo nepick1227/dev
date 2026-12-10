@@ -170,11 +170,11 @@ export default function RecordCard({
             compact
               ? "flex h-[38px] w-[38px] items-center justify-center rounded-[11px] border border-divider"
               : "flex h-10 w-10 items-center justify-center rounded-[12px] border border-divider md:h-[38px] md:w-[38px] md:rounded-[11px]",
-            record.stores.category === "cafe" ? "bg-bg-soft" : "bg-primary-soft",
+            record.stores.category === "cafe" ? "bg-category-cafe-soft text-category-cafe" : "bg-category-food-soft text-category-food",
           ].join(" ")}>
             {record.stores.category === "cafe"
-              ? <CafeIcon size={18} color="var(--color-text-body)" />
-              : <RestaurantIcon size={18} color="var(--color-primary)" />
+              ? <CafeIcon size={18} />
+              : <RestaurantIcon size={18} />
             }
           </div>
           <p className={`mt-1 text-center font-semibold leading-tight text-text-tertiary ${compact ? "text-[11.5px]" : "text-[12px]"}`}>
