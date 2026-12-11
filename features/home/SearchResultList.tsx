@@ -78,7 +78,7 @@ export default function SearchResultList({
             >
               <span className={[
                 "flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[9px]",
-                isCafe ? "bg-bg-soft text-text-body" : "bg-primary-soft text-primary",
+                isCafe ? "bg-category-cafe-soft text-category-cafe" : "bg-category-food-soft text-category-food",
               ].join(" ")}>
                 {isCafe ? <CafeIcon size={17} /> : <RestaurantIcon size={17} />}
               </span>

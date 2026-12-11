@@ -178,7 +178,7 @@ UI 작업 전 아래 순서로 판단한다.
 | `Textarea` | radius 12px, 1.5px border, padding 14px, 값 14px. 글자 수는 필드 아래 우측 정렬 |
 | `Chip` | 높이 36px, pill, 1.5px border, 14px. 선택 상태는 primary 배경과 흰 글자 |
 | `MoreMenu` | ⋮ 버튼과 펼침 메뉴. 폭 150px, radius 12px, 항목 40px(아이콘 18px + 13.5px semibold), 위험 동작(`danger`)은 구분선 아래 primary 글자. body에 띄우고 화면 아래쪽이면 위로 열며, 바깥 누름·스크롤·Esc로 닫는다. 네 픽 댓글(`수정하기`·`삭제하기`)과 내 픽 기록 카드(`수정하기`·`주소 복사`·`공유하기`·`삭제하기`)가 같이 쓴다. 항목은 쓰는 쪽이 넘기므로 화면마다 메뉴가 다르다. 기록 카드 ⋮는 왼쪽 음수 여백 없이 하트 바로 오른쪽에 붙여 터치 영역이 겹치지 않게 한다(하트 40px + ⋮ 36px, 겹침 0) |
-| `Badge` | 추천은 primary-soft, 보통은 neutral-soft, 비추천은 orange 계열. compact는 11px, 기본은 12px |
+| `Badge` | 추천은 primary-soft, 보통은 neutral-soft, 비추천은 orange 계열. compact는 11px·높이 22px, 기본은 12px·높이 28px. `leading-none`으로 고정 높이 안에서 가운데 맞추고, compact는 한글 글자가 위로 뜨는 만큼 `pt-[1.5px]`로 내려 가게명 글자 중심과 맞춘다(차이 0.25px 이내) |
 | `Modal` | `document.body`로 portal 렌더링해 부모 쌓임 맥락에 갇히지 않음. z-index 100. 모바일 dim 0.4, 웹 dim 0.45. 중앙 dialog 최대 380px, radius 20px |
 | `Toast` | 화면 하단 중앙, 최대 폭 `100vw - 32px`, radius 14px, 14.5px semibold. 가장 아래 고정 UI보다 20px 위에 뜬다. 모바일에서 하단 탭 위에 고정 버튼 줄이 더 있으면 `position="above-action-bar"` |
 | `Header` | 모바일 56px. 탭 첫 화면(내 픽·네 픽·프로필)의 큰 제목(`size="large"`)도 높이 56px에 제목 22px 800이다(웹도 22px). 웹 콘텐츠 폭 최대 720px. 뒤로가기 아이콘 24px |
@@ -190,7 +190,7 @@ UI 작업 전 아래 순서로 판단한다.
 - 공통 선형 아이콘은 2~2.4px stroke를 기준으로 한다.
 - 닫기 버튼은 원형 테두리나 배경 없이 X 아이콘만 보인다. 터치 영역은 40px를 유지한다.
 - 음식점과 카페 아이콘은 `RestaurantIcon`, `CafeIcon`을 사용하고 같은 박스 안에서 시각적 크기가 맞아야 한다. `RestaurantIcon`은 18px에서도 읽히도록 갈래 3개인 포크와 날이 보이는 나이프로 그린다(선만, 채움 없음).
-- 내 픽 기록 카드의 카테고리 마크(40px 박스)는 음식점 `bg-category-food-soft` + `category-food`(주황), 카페 `bg-category-cafe-soft` + `category-cafe`(브라운)이다. 빨강은 버튼·순위·에러, 노랑·인디고·초록은 상태라서 카테고리에는 쓰지 않는다. 홈 필터 칩·검색 결과의 아이콘 색은 아직 이 규칙을 따르지 않는다(바꿀지 미정). 음식점 마크(주황)와 비추천 배지(앰버)가 한 카드에 같이 나오지만, 비추를 청회색·진회색으로 바꾸면 보통(회색)과 구분이 안 되어 둘 다 유지한다(2026-12-10 결정).
+- 내 픽 기록 카드의 카테고리 마크(40px 박스)는 음식점 `bg-category-food-soft` + `category-food`(주황), 카페 `bg-category-cafe-soft` + `category-cafe`(브라운)이다. 빨강은 버튼·순위·에러, 노랑·인디고·초록은 상태라서 카테고리에는 쓰지 않는다. 홈 검색 결과 목록(`SearchResultList`)의 34px 아이콘 박스도 같은 카테고리 색을 쓴다. 홈 필터 칩은 선택 상태(빨강)를 보여 주는 컨트롤이라 카테고리 색을 쓰지 않는다(2026-12-10 결정). 음식점 마크(주황)와 비추천 배지(앰버)가 한 카드에 같이 나오지만, 비추를 청회색·진회색으로 바꾸면 보통(회색)과 구분이 안 되어 둘 다 유지한다(2026-12-10 결정).
 - 입력 검사 결과 아이콘은 `CircleCheckIcon`(success), `CircleErrorIcon`(primary)을 쓴다. 18px다.
 - 아이콘 목록(`components/ui/icons/index.tsx`). 새로 만들기 전에 여기서 먼저 찾는다.
 
