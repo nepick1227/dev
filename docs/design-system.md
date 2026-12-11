@@ -150,7 +150,7 @@ UI 작업 전 아래 순서로 판단한다.
 
 `components/layout/DesktopTopBar.tsx`를 사용한다.
 
-- 높이 64px, white surface, 하단 divider
+- 로고는 `/brand/nepick-logo-badge.svg`의 빨간 배지 로고(36px)를 쓴다. 포크 심볼(`/brand/nepick-fork.svg`)은 상단바에서 쓰지 않는다(2026-09 교체).
 - 로고는 `/brand/nepick-fork.svg`의 포크 심볼만 사용한다.
 - 메뉴는 `홈`, `내 픽`, `네 픽` 순서; 15px, 활성 메뉴는 primary와 weight 800
 - 메뉴 좌우 여백은 768~1023px 10px, 1024px 이상 16px다. 768px에서 홈 검색창과 겹치지 않게 하려는 값이다.
