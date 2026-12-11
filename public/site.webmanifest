@@ -15,7 +15,7 @@
       "type": "image/png"
     },
     {
-      "src": "/brand/nepick-symbol-512.png",
+      "src": "/brand/nepick-icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

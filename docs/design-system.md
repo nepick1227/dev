@@ -150,8 +150,8 @@ UI 작업 전 아래 순서로 판단한다.
 
 `components/layout/DesktopTopBar.tsx`를 사용한다.
 
-- 로고는 `/brand/nepick-logo-badge.svg`의 빨간 배지 로고(36px)를 쓴다. 포크 심볼(`/brand/nepick-fork.svg`)은 상단바에서 쓰지 않는다(2026-09 교체).
-- 로고는 `/brand/nepick-fork.svg`의 포크 심볼만 사용한다.
+- 높이 64px, white surface, 하단 divider
+- 로고는 `/brand/nepick-logo-badge.svg`의 빨간 배지 로고(36px)를 쓴다. 로고 종류와 바뀐 이력은 `docs/brand-history.md`.
 - 메뉴는 `홈`, `내 픽`, `네 픽` 순서; 15px, 활성 메뉴는 primary와 weight 800
 - 메뉴 좌우 여백은 768~1023px 10px, 1024px 이상 16px다. 768px에서 홈 검색창과 겹치지 않게 하려는 값이다.
 - 기록 CTA는 `+ 기록하기`
@@ -210,7 +210,7 @@ UI 작업 전 아래 순서로 판단한다.
 | `HeartIcon` | 좋아요(하트). 빈 하트 / `filled` 채운 하트 |
 | `MedalIcon` | 1~3위 메달 (네 픽 가게 카드) |
 | `RestaurantIcon`, `CafeIcon` | 음식점·카페 카테고리 |
-| `StarIcon`, `BellIcon` | 지금은 화면에서 쓰지 않음 (`BellIcon`은 권한 화면에 주석으로만 남아 있음) |
+| `BellIcon` | 지금은 화면에서 쓰지 않음 (권한 화면에 주석으로만 남아 있음) |
 | `KakaoIcon`, `NaverIcon`, `GoogleIcon`, `NepickLogo` | 소셜 로그인 버튼, 브랜드 로고 |
 - 추천 선택의 👍/😐/👎는 현재 제품 표현이므로 유지한다.
 
@@ -335,6 +335,7 @@ UI 작업 전 아래 순서로 판단한다.
 - 소셜 인증 화면에서 인증하지 않고 돌아와도 로딩 상태를 해제하고 다른 버튼과 화면을 다시 사용할 수 있어야 한다.
 - 비로그인 모바일 내 픽과 프로필은 상단 페이지 타이틀 없이 white surface의 `AuthGate`를 표시한다.
 - AuthGate 문구는 `로그인하고 내 지도를 만들어요`, CTA는 `3초 만에 시작하기`다.
+- AuthGate 위 로고는 세로형 로고(`/brand/nepick-logo-transparent.png`) 80px, 웹 88px다. 로그인 시트·로그인 화면과 같은 로고다.
 
 인증 프롬프트는 일반 `Modal`과 레이아웃이 다르다. 모바일은 하단 시트, 웹은 400px 중앙 카드이며, 로고와 텍스트를 좌측 정렬한다. 현재 에셋은 `/brand/nepick-logo-transparent.png`를 사용한다.
 

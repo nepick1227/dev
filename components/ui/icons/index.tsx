@@ -107,14 +107,6 @@ export function EditIcon({ size = 24, color = "currentColor", className }: IconP
   );
 }
 
-export function StarIcon({ size = 24, color = "currentColor", className }: IconProps) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <path d="M12 2L15.1 8.3L22 9.3L17 14.1L18.2 21L12 17.8L5.8 21L7 14.1L2 9.3L8.9 8.3L12 2Z" stroke={color} strokeWidth="2" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 // ── 소셜 로그인 아이콘 ────────────────────────────────
 
 export function KakaoIcon({ size = 20 }: { size?: number }) {

@@ -14,7 +14,7 @@ export default function AuthGate({ nextPath }: AuthGateProps) {
   return (
     <div className="flex min-h-0 flex-1 flex-col items-center justify-center bg-surface px-10 text-center md:bg-bg">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/nepick-fork.svg" alt="네픽" className="h-9 w-auto md:h-[38px]" />
+      <img src="/brand/nepick-logo-transparent.png" alt="네픽" className="h-20 w-20 object-contain md:h-[88px] md:w-[88px]" />
       <h1 className="mt-[26px] text-[20px] font-[800] text-text-primary md:text-[22px]">
         로그인하고 내 지도를 만들어요
       </h1>
