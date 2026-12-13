@@ -54,7 +54,7 @@ export async function proxy(request: NextRequest) {
   } = await supabase.auth.getSession();
   const user = session?.user ?? null;
 
-  // "/", /auth/*, /api/auth/*, /api/kakao-search, /board, /board/*, /api/board/* 경로는 항상 허용
+  // "/", /auth/*, /api/auth/*, /api/kakao-search, /yourpick, /yourpick/*, /api/board/* 경로는 항상 허용
   // /nepick, /nepick/*는 옛 네 픽 주소다 (next.config.ts가 /yourpick으로 영구 이동시킨다)
   // 네 픽은 비로그인도 볼 수 있고, /api/board의 쓰기 라우트는 각자 로그인을 확인해 401을 돌려준다
   // "/"는 서버에서 307로 리다이렉트하지 않고 200으로 응답해야
