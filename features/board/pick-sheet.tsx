@@ -188,7 +188,7 @@ export default function PickSheet({ slug, foodName, stores, myPosts, initialStor
           />
           {/* 내 기록에 없는 가게를 골랐을 때만 */}
           {willCreateRecord && (
-            <p className="mt-2 text-[12.5px] leading-normal text-text-description">
+            <p className="mt-2 text-[12px] leading-normal text-text-description">
               아직 기록하지 않은 가게라 내 기록에도 오늘 날짜로 저장돼요.
             </p>
           )}

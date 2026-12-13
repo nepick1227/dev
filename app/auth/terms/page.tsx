@@ -32,12 +32,12 @@ function CheckboxItem({ checked, required, label, desc, onChange, onDetailClick 
       <button type="button" onClick={onChange} className="flex min-w-0 flex-1 items-center gap-3 text-left">
         <CheckDot checked={checked} />
         <span className="min-w-0 flex-1">
-          <span className="block text-[14.5px] font-bold text-text-body">
+          <span className="block text-[14px] font-bold text-text-body">
             <span className={required ? "text-primary" : "text-text-tertiary"}>
               {required ? "[필수]" : "[선택]"}
             </span>{" "}{label}
           </span>
-          <span className="mt-[3px] block text-[12.5px] leading-snug text-text-tertiary">{desc}</span>
+          <span className="mt-[3px] block text-[12px] leading-snug text-text-tertiary">{desc}</span>
         </span>
       </button>
       <button type="button" onClick={onDetailClick} className="flex h-9 w-8 shrink-0 items-center justify-end text-[22px] text-text-muted" aria-label={`${label} 전문 보기`}>
@@ -63,7 +63,7 @@ function TermsDetailView({ termsKey, onBack }: { termsKey: TermsKey; onBack: () 
           </div>
           <TermsContent
             content={terms.content}
-            className="px-5 pb-[30px] pt-[22px] text-[13.5px] leading-[1.75] md:rounded-[20px] md:border md:border-border md:bg-surface md:p-8 md:text-[14px] md:leading-[1.8]"
+            className="px-5 pb-[30px] pt-[22px] text-[13px] leading-prose md:rounded-[20px] md:border md:border-border md:bg-surface md:p-8 md:text-[14px]"
           />
         </div>
       </div>
@@ -126,7 +126,7 @@ export default function TermsPage() {
       <div className="hide-scrollbar min-h-0 flex-1 overflow-y-auto">
         <main className="mx-auto w-full max-w-[520px] px-6 pb-8 pt-14 md:pb-[60px]">
           <NepickLogo size={112} />
-          <h1 className="mt-[22px] text-[24px] font-[800] tracking-[-0.5px] text-text-primary">서비스 이용 동의</h1>
+          <h1 className="mt-[22px] text-[22px] font-[800] tracking-[-0.5px] text-text-primary">서비스 이용 동의</h1>
           <p className="mt-2 text-[14px] leading-relaxed text-text-description">네픽을 이용하기 위해 아래 약관에 동의해 주세요.</p>
 
           <button type="button" onClick={handleAllToggle} className="mt-[26px] flex w-full items-center gap-3 rounded-[14px] bg-bg-soft p-4 text-left">

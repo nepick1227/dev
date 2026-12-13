@@ -12,7 +12,7 @@ interface SectionLabelProps {
 
 /** 네 픽 시트·확인창의 입력 항목 제목. 기록 추가 화면(RecordForm)과 같은 14.5px bold 규격 */
 export default function SectionLabel({ children, htmlFor, required = false, optional = false }: SectionLabelProps) {
-  const className = "mb-[9px] block text-[14.5px] font-bold text-text-primary";
+  const className = "mb-[9px] block text-[14px] font-bold text-text-primary";
   const content = (
     <>
       {children}

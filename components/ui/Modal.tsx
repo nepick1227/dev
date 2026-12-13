@@ -68,7 +68,7 @@ export default function Modal({
           {title && (
             <h2
               id="modal-title"
-              className="mb-2 text-center text-[17px] font-[800] text-text-primary"
+              className="mb-2 text-center text-[18px] font-[800] text-text-primary"
             >
               {title}
             </h2>
@@ -110,7 +110,7 @@ export default function Modal({
           <div className="px-5 pb-3 pt-2 md:px-6 md:pt-6">
             <h2
               id="modal-title"
-              className="text-[21px] font-[800] tracking-[-0.4px] text-text-primary"
+              className="text-[22px] font-[800] tracking-[-0.4px] text-text-primary"
             >
               {title}
             </h2>

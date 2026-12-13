@@ -23,7 +23,7 @@ export default function BoardPanelHeader({ title, label, onBack }: BoardPanelHea
         >
           <ChevronLeftIcon size={24} color="var(--color-text-primary)" />
         </button>
-        <h2 className="min-w-0 truncate text-[17px] font-extrabold text-text-primary">{title}</h2>
+        <h2 className="min-w-0 truncate text-[18px] font-extrabold text-text-primary">{title}</h2>
       </div>
     );
   }

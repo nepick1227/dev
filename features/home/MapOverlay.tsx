@@ -233,7 +233,7 @@ export default function MapOverlay({
           onFocus={handleFocus}
           onClick={handleFocus}
           placeholder="장소 검색"
-          className="h-11 w-full rounded-xl border-0 bg-bg py-0 pl-10 pr-10 text-[14.5px] text-text-primary outline-none placeholder:text-text-tertiary"
+          className="h-11 w-full rounded-xl border-0 bg-bg py-0 pl-10 pr-10 text-[14px] text-text-primary outline-none placeholder:text-text-tertiary"
           autoComplete="off"
         />
         {query && (

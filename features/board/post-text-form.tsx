@@ -89,13 +89,13 @@ export default function PostTextForm({
               type="button"
               onClick={onCancel}
               disabled={isSending}
-              className="-mx-2 -my-3 min-h-11 px-2 text-[12.5px] font-semibold text-text-secondary active:text-text-primary disabled:text-disabled-text"
+              className="-mx-2 -my-3 min-h-11 px-2 text-[12px] font-semibold text-text-secondary active:text-text-primary disabled:text-disabled-text"
             >
               취소
             </button>
           ) : <span />}
           {showCounter && (
-            <p className="text-right text-[12.5px] font-semibold text-text-description" aria-live="polite">
+            <p className="text-right text-[12px] font-semibold text-text-description" aria-live="polite">
               {value.length}/{BOARD_POST_MAX_LENGTH}
             </p>
           )}

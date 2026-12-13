@@ -141,7 +141,7 @@ export default function Timeline({
           <div className="flex gap-2">
             <button
               onClick={() => setViewMode("timeline")}
-              className={`${desktopPanel ? "h-[34px] text-[13.5px]" : "h-9 text-[14px]"} rounded-full px-[15px] transition-all duration-200 ${
+              className={`${desktopPanel ? "h-[34px] text-[13px]" : "h-9 text-[14px]"} rounded-full px-[15px] transition-all duration-200 ${
                 viewMode === "timeline"
                   ? "bg-primary font-bold text-white shadow-[0_3px_10px_rgba(211,47,47,0.28)]"
                   : desktopPanel
@@ -153,7 +153,7 @@ export default function Timeline({
             </button>
             <button
               onClick={() => setViewMode("monthly")}
-              className={`${desktopPanel ? "h-[34px] text-[13.5px]" : "h-9 text-[14px]"} rounded-full px-[15px] transition-all duration-200 ${
+              className={`${desktopPanel ? "h-[34px] text-[13px]" : "h-9 text-[14px]"} rounded-full px-[15px] transition-all duration-200 ${
                 viewMode === "monthly"
                   ? "bg-primary font-bold text-white shadow-[0_3px_10px_rgba(211,47,47,0.28)]"
                   : desktopPanel
@@ -173,7 +173,7 @@ export default function Timeline({
                 router.push("/record");
               }
             }}
-            className="hidden h-8 items-center gap-1.5 rounded-full bg-primary-soft px-[13px] text-[12.5px] font-bold text-primary md:flex"
+            className="hidden h-8 items-center gap-1.5 rounded-full bg-primary-soft px-[13px] text-[12px] font-bold text-primary md:flex"
           >
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
               <path d="M6 1.5V10.5M1.5 6H10.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -196,7 +196,7 @@ export default function Timeline({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="맛집 이름, 코멘트 검색"
-            className={`h-[42px] w-full rounded-[12px] border-0 pl-10 pr-9 text-[14px] text-text-primary outline-none placeholder:text-text-tertiary md:h-10 md:rounded-[11px] md:text-[13.5px] ${desktopPanel ? "bg-bg-soft" : "bg-bg"}`}
+            className={`h-[42px] w-full rounded-[12px] border-0 pl-10 pr-9 text-[14px] text-text-primary outline-none placeholder:text-text-tertiary md:h-10 md:rounded-[11px] md:text-[13px] ${desktopPanel ? "bg-bg-soft" : "bg-bg"}`}
           />
           {searchQuery && (
             <button
@@ -266,7 +266,7 @@ export default function Timeline({
               {grouped.map(([date, dayRecords]) => (
                 <div key={date} className={desktopPanel ? "px-5 pt-3" : "app-content-readable px-5 pt-4 md:px-0 md:pt-5"}>
                   <div className={`mb-3 ${desktopPanel ? "flex items-center gap-2.5" : ""}`}>
-                    <span className="text-[14px] font-[800] text-text-body md:text-[13.5px]">
+                    <span className="text-[14px] font-[800] text-text-body md:text-[13px]">
                       {formatDateGroupLabel(date)}
                     </span>
                     {desktopPanel && <span className="h-px flex-1 bg-divider" />}

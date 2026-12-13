@@ -150,7 +150,7 @@ function MypickPanel({
             pushGtmEvent("record_start_from_mypick");
             onCreateRecord();
           }}
-          className="h-8 shrink-0 rounded-full bg-primary-soft px-[13px] text-[12.5px] font-bold text-primary"
+          className="h-8 shrink-0 rounded-full bg-primary-soft px-[13px] text-[12px] font-bold text-primary"
         >
           + 내 픽 추가
         </button>
@@ -440,7 +440,7 @@ function PanelShell({ title, onBack, children }: { title: string; onBack: () => 
         >
           <ChevronLeftIcon size={24} color="var(--color-text-primary)" />
         </button>
-        <h2 className="text-[17px] font-extrabold text-text-primary">{title}</h2>
+        <h2 className="text-[18px] font-extrabold text-text-primary">{title}</h2>
       </div>
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">{children}</div>
     </div>

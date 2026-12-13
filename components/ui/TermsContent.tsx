@@ -104,7 +104,7 @@ export default function TermsContent({ content, className = "" }: TermsContentPr
 
         return (
           <div key={index} className="my-1 overflow-hidden rounded-[14px] border border-border">
-            <table className="w-full table-fixed border-collapse text-left text-[12.5px] leading-[1.55] md:text-[13px]">
+            <table className="w-full table-fixed border-collapse text-left text-[12px] leading-relaxed md:text-[13px]">
               <colgroup>
                 <col className="w-[36%]" />
                 <col className="w-[64%]" />

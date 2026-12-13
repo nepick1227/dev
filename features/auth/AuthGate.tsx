@@ -18,7 +18,7 @@ export default function AuthGate({ nextPath }: AuthGateProps) {
       <h1 className="mt-[26px] text-[20px] font-[800] text-text-primary md:text-[22px]">
         로그인하고 내 지도를 만들어요
       </h1>
-      <p className="mt-2.5 max-w-[340px] text-[14px] leading-[1.6] text-text-description md:text-[14.5px]">
+      <p className="mt-2.5 max-w-[340px] text-[14px] leading-relaxed text-text-description">
         {description}
       </p>
       <button

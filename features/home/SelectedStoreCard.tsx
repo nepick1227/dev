@@ -87,7 +87,7 @@ export default function SelectedStoreCard({ store, rank, onClose, desktopSidebar
 
         <div className={`flex min-w-0 items-center gap-2 ${hasBadges ? "mt-2.5" : ""}`}>
           {rank > 0 && (
-            <span className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full ${rank <= 3 ? "bg-primary" : "bg-text-secondary"} text-[12px] font-[800] text-white md:h-6 md:w-6 md:text-[12.5px]`}>
+            <span className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full ${rank <= 3 ? "bg-primary" : "bg-text-secondary"} text-[12px] font-[800] text-white md:h-6 md:w-6`}>
               {rank}
             </span>
           )}
@@ -99,13 +99,13 @@ export default function SelectedStoreCard({ store, rank, onClose, desktopSidebar
         <StoreStatLine category={store.category} pickCount={store.pick_count} className="mt-1" />
 
         {/* ②안: 구분선 아래 지도핀 아이콘 + 주소 + 복사 */}
-        <div className="mt-3 flex items-center gap-1.5 border-t border-divider pt-3 text-[12.5px] text-text-description md:text-[13px]">
+        <div className="mt-3 flex items-center gap-1.5 border-t border-divider pt-3 text-[12px] text-text-description md:text-[13px]">
           <MapPinIcon size={14} className="shrink-0 text-text-tertiary" />
           <span className="min-w-0 flex-1 truncate">{address}</span>
           <button
             onClick={handleCopy}
             className={[
-              "relative flex h-[23px] w-10 shrink-0 items-center justify-center rounded-[7px] p-0 text-[11px] font-bold transition-colors before:absolute before:-inset-y-2 before:content-[''] md:text-[11.5px]",
+              "relative flex h-[23px] w-10 shrink-0 items-center justify-center rounded-[7px] p-0 text-[11px] font-bold transition-colors before:absolute before:-inset-y-2 before:content-[''] md:text-[12px]",
               copied ? "bg-success-soft text-success-text" : "bg-bg text-text-secondary",
             ].join(" ")}
             aria-label={copied ? "주소 복사 완료" : "주소 복사"}

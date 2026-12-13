@@ -339,7 +339,7 @@ export default function RecordEditForm({
 
           {/* 방문 일시 */}
           <section className="mb-6 md:mb-5">
-            <label className="mb-[9px] block text-[14.5px] font-bold text-text-primary">
+            <label className="mb-[9px] block text-[14px] font-bold text-text-primary">
               방문일시
               <span className="ml-1 text-primary">*</span>
             </label>
@@ -359,7 +359,7 @@ export default function RecordEditForm({
 
           {/* 추천 여부 */}
           <section className="mb-6 md:mb-5">
-            <p className="mb-[9px] text-[14.5px] font-bold text-text-primary">
+            <p className="mb-[9px] text-[14px] font-bold text-text-primary">
               내 입맛엔 어땠나요?
               <span className="ml-1 text-primary">*</span>
             </p>
@@ -368,7 +368,7 @@ export default function RecordEditForm({
 
           {/* 코멘트 */}
           <section className="mb-6">
-            <label className="mb-[9px] block text-[14.5px] font-bold text-text-primary">
+            <label className="mb-[9px] block text-[14px] font-bold text-text-primary">
               코멘트
               <span className="ml-1 text-primary">*</span>
             </label>

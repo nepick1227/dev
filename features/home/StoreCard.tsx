@@ -55,7 +55,7 @@ export default function StoreCard({ store, rank, onClick, userPosition }: StoreC
       {/* 순위: 홈은 빨간 숫자 유지(1~3위 빨강, 4위부터 회색). 메달은 네 픽 게시판에서만 쓴다 */}
       {rank !== undefined && (
         <span className={[
-          "w-6 shrink-0 self-start text-center text-[17px] font-[800] leading-[22px]",
+          "w-6 shrink-0 self-start text-center text-[18px] font-[800] leading-[22px]",
           rank <= 3 ? "text-primary" : "text-text-tertiary",
         ].join(" ")}>
           {rank}
@@ -64,11 +64,11 @@ export default function StoreCard({ store, rank, onClick, userPosition }: StoreC
 
       {/* 가게 정보: 이름 / 음식점 · 거리 · N픽 / 주소 */}
       <div className="flex min-w-0 flex-1 flex-col gap-1 overflow-hidden">
-        <span className="truncate text-[15.5px] font-bold leading-[22px] text-text-primary">
+        <span className="truncate text-[15px] font-bold leading-[22px] text-text-primary">
           {store.name}
         </span>
         <StoreStatLine category={store.category} pickCount={store.pick_count} distance={distance} />
-        <span className="truncate text-[12.5px] text-text-tertiary">
+        <span className="truncate text-[12px] text-text-tertiary">
           {store.road_address ?? store.address}
         </span>
       </div>

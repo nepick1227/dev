@@ -242,7 +242,7 @@ function LoginContent() {
         <div className="mb-3">
           <NepickLogo size={112} />
         </div>
-        <p className="mb-3 text-center text-[14px] leading-[1.55] text-text-description">
+        <p className="mb-3 text-center text-[14px] leading-relaxed text-text-description">
           내가 직접 남기는 믿을 만한 맛집 기록
         </p>
       </div>
@@ -262,7 +262,7 @@ function LoginContent() {
           <button
             onClick={() => handleOAuthLogin("kakao")}
             disabled={isLoading}
-            className="flex h-[54px] w-full items-center justify-center gap-[9px] rounded-[14px] bg-[#FEE500] text-[16px] font-bold text-[#191600] transition-all active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 md:h-[52px] md:rounded-[13px] md:text-[15.5px]"
+            className="flex h-[54px] w-full items-center justify-center gap-[9px] rounded-[14px] bg-[#FEE500] text-[16px] font-bold text-[#191600] transition-all active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 md:h-[52px] md:rounded-[13px] md:text-[15px]"
             aria-label="카카오로 시작하기"
           >
             {loadingProvider === "kakao" ? (
@@ -296,7 +296,7 @@ function LoginContent() {
               window.location.href = naverUrl.toString();
             }}
             disabled={isLoading}
-            className="flex h-[54px] w-full items-center justify-center gap-[9px] rounded-[14px] bg-[#03C75A] text-[16px] font-bold text-white transition-all active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 md:h-[52px] md:rounded-[13px] md:text-[15.5px]"
+            className="flex h-[54px] w-full items-center justify-center gap-[9px] rounded-[14px] bg-[#03C75A] text-[16px] font-bold text-white transition-all active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 md:h-[52px] md:rounded-[13px] md:text-[15px]"
             aria-label="네이버로 시작하기"
           >
             {loadingProvider === "naver" ? (
@@ -320,7 +320,7 @@ function LoginContent() {
           <button
             onClick={() => handleOAuthLogin("google")}
             disabled={isLoading}
-            className="flex h-[54px] w-full items-center justify-center gap-[9px] rounded-[14px] border-[1.5px] border-border bg-white text-[16px] font-bold text-text-body transition-all active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 md:h-[52px] md:rounded-[13px] md:text-[15.5px]"
+            className="flex h-[54px] w-full items-center justify-center gap-[9px] rounded-[14px] border-[1.5px] border-border bg-white text-[16px] font-bold text-text-body transition-all active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 md:h-[52px] md:rounded-[13px] md:text-[15px]"
             aria-label="구글로 시작하기"
           >
             {loadingProvider === "google" ? (

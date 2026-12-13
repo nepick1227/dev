@@ -102,10 +102,10 @@ export default function WithdrawalView({ onCancel, actionPlacement = "fixed" }: 
         }
       >
         <div className="text-[34px] leading-none">😢</div>
-        <h2 className="mt-[14px] text-[17px] font-[800] text-text-primary">
+        <h2 className="mt-[14px] text-[18px] font-[800] text-text-primary">
           정말 탈퇴하시겠어요?
         </h2>
-        <p className="mt-2 text-[13.5px] leading-[1.6] text-text-description">
+        <p className="mt-2 text-[13px] leading-relaxed text-text-description">
           탈퇴 시 동일 계정으로 30일 이내 재가입이 불가하며, 계정 및 모든 데이터는 복구되지 않습니다.
         </p>
 
@@ -126,7 +126,7 @@ export default function WithdrawalView({ onCancel, actionPlacement = "fixed" }: 
               </svg>
             )}
           </div>
-          <span className="text-[13.5px] font-semibold text-text-body">
+          <span className="text-[13px] font-semibold text-text-body">
             위 내용을 확인하였습니다.
           </span>
         </button>
@@ -211,7 +211,7 @@ function ReasonOption({
     <button
       type="button"
       onClick={onClick}
-      className={`flex h-[50px] w-full items-center gap-[11px] rounded-[13px] border-[1.5px] px-4 text-left text-[14.5px] transition-colors ${
+      className={`flex h-[50px] w-full items-center gap-[11px] rounded-[13px] border-[1.5px] px-4 text-left text-[14px] transition-colors ${
         selected ? "border-primary bg-primary-soft" : "border-border bg-surface"
       }`}
     >

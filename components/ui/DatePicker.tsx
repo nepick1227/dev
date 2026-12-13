@@ -170,7 +170,7 @@ export default function DatePicker({
             <button
               type="button"
               onClick={handleHeaderClick}
-              className="text-[15.5px] font-[800] text-text-primary active:opacity-70"
+              className="text-[15px] font-[800] text-text-primary active:opacity-70"
             >
               {headerLabel}
             </button>
@@ -213,7 +213,7 @@ export default function DatePicker({
                         type="button"
                         disabled={disabled}
                         onClick={() => handleDay(day)}
-                        className={`flex h-[34px] w-full items-center justify-center rounded-[10px] text-[13.5px] transition-colors ${
+                        className={`flex h-[34px] w-full items-center justify-center rounded-[10px] text-[13px] transition-colors ${
                           selected
                             ? "bg-primary font-[800] text-white"
                             : disabled

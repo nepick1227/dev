@@ -16,7 +16,7 @@ const formatter = new Intl.NumberFormat("ko-KR");
  */
 export default function StoreStatLine({ category, pickCount, distance, className = "" }: StoreStatLineProps) {
   return (
-    <p className={`flex min-w-0 items-center gap-1 text-[12.5px] font-semibold text-text-secondary ${className}`}>
+    <p className={`flex min-w-0 items-center gap-1 text-[12px] font-semibold text-text-secondary ${className}`}>
       <span className="shrink-0">{category === "cafe" ? "카페" : "음식점"}</span>
       {distance && (
         <>

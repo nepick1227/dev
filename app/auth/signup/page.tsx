@@ -232,13 +232,13 @@ function SignupContent() {
           <h2 className="mt-5 text-[20px] font-[800] text-text-primary md:mt-[22px] md:text-[22px]">
             프로필을 설정해 주세요
           </h2>
-          <p className="mt-[7px] text-[13.5px] leading-relaxed text-text-description md:mt-2 md:text-[14px]">
+          <p className="mt-[7px] text-[13px] leading-relaxed text-text-description md:mt-2 md:text-[14px]">
             나중에 프로필 탭에서 수정할 수 있어요.
           </p>
         </div>
 
         <div className="nepick-fade-in mt-[26px] [animation-delay:50ms] md:mt-7">
-          <label className="mb-[9px] block text-[14.5px] font-bold text-text-primary">
+          <label className="mb-[9px] block text-[14px] font-bold text-text-primary">
             닉네임 <span className="text-primary">*</span>
           </label>
           <div className="relative">
@@ -265,17 +265,17 @@ function SignupContent() {
             </div>
           </div>
           <div className="mt-1.5 flex items-center justify-between px-1">
-            <span className={["min-h-[1lh] text-[12.5px] font-semibold", msgColorClass].join(" ")} aria-live="polite">
+            <span className={["min-h-[1lh] text-[12px] font-semibold", msgColorClass].join(" ")} aria-live="polite">
               {nicknameMessage}
             </span>
-            <span className="ml-auto shrink-0 text-[12.5px] font-semibold text-text-description">
+            <span className="ml-auto shrink-0 text-[12px] font-semibold text-text-description">
               {nickname.length}/12
             </span>
           </div>
         </div>
 
         <div className="nepick-fade-in mt-[18px] [animation-delay:100ms] md:mt-5">
-          <label className="mb-[9px] block text-[14.5px] font-bold text-text-primary">
+          <label className="mb-[9px] block text-[14px] font-bold text-text-primary">
             생년월일
             <OptionalMark />
           </label>
@@ -288,7 +288,7 @@ function SignupContent() {
         </div>
 
         <div className="nepick-fade-in mt-[18px] [animation-delay:150ms] md:mt-5">
-          <label className="mb-[9px] block text-[14.5px] font-bold text-text-primary">
+          <label className="mb-[9px] block text-[14px] font-bold text-text-primary">
             성별
             <OptionalMark />
           </label>
@@ -302,7 +302,7 @@ function SignupContent() {
                 key={opt.value}
                 type="button"
                 onClick={() => setGender(opt.value)}
-                className={`h-11 flex-1 rounded-[12px] border-[1.5px] text-[13.5px] font-semibold transition-colors md:text-[14px] ${
+                className={`h-11 flex-1 rounded-[12px] border-[1.5px] text-[13px] font-semibold transition-colors md:text-[14px] ${
                   gender === opt.value
                     ? "border-primary-border bg-primary-soft text-primary"
                     : "border-border bg-surface text-text-secondary"
@@ -315,7 +315,7 @@ function SignupContent() {
         </div>
 
         <div className="nepick-fade-in mt-[18px] [animation-delay:200ms] md:mt-5">
-          <label className="mb-[9px] block text-[14.5px] font-bold text-text-primary">
+          <label className="mb-[9px] block text-[14px] font-bold text-text-primary">
             한줄소개
             <OptionalMark />
           </label>

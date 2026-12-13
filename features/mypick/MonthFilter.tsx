@@ -47,7 +47,7 @@ export default function MonthFilter({ value, onChange, compact = false }: MonthF
 
         <button
           onClick={() => setShowPicker(true)}
-          className={`${compact ? "min-w-20 text-[13.5px]" : "min-w-22.5 text-[14px]"} text-center font-[800] text-text-primary`}
+          className={`${compact ? "min-w-20 text-[13px]" : "min-w-22.5 text-[14px]"} text-center font-[800] text-text-primary`}
         >
           {label}
         </button>
@@ -108,7 +108,7 @@ function MonthPickerModal({ year, month, onSelect, onClose }: MonthPickerModalPr
         </div>
         {yearMode ? (
           <>
-            <p className="mb-[14px] text-center text-[15.5px] font-[800] text-text-primary">
+            <p className="mb-[14px] text-center text-[15px] font-[800] text-text-primary">
               연도 선택
             </p>
             <div className="grid grid-cols-3 gap-2">
@@ -125,7 +125,7 @@ function MonthPickerModal({ year, month, onSelect, onClose }: MonthPickerModalPr
                         setYearMode(false);
                       }
                     }}
-                    className={`h-[38px] rounded-[10px] text-[13.5px] font-semibold transition-colors disabled:opacity-20 ${
+                    className={`h-[38px] rounded-[10px] text-[13px] font-semibold transition-colors disabled:opacity-20 ${
                       isSelected
                         ? "bg-primary text-white"
                         : "text-text-primary"
@@ -150,7 +150,7 @@ function MonthPickerModal({ year, month, onSelect, onClose }: MonthPickerModalPr
               </button>
               <button
                 onClick={() => setYearMode(true)}
-                className="text-[15.5px] font-[800] text-text-primary"
+                className="text-[15px] font-[800] text-text-primary"
               >
                 {selYear}년
               </button>
@@ -177,7 +177,7 @@ function MonthPickerModal({ year, month, onSelect, onClose }: MonthPickerModalPr
                     onClick={() => {
                       if (!isFuture) onSelect(selYear, m);
                     }}
-                    className={`h-[38px] rounded-[10px] text-[13.5px] font-semibold transition-colors disabled:opacity-20 ${
+                    className={`h-[38px] rounded-[10px] text-[13px] font-semibold transition-colors disabled:opacity-20 ${
                       isSelected
                         ? "bg-primary text-white"
                         : "text-text-primary"

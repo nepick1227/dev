@@ -66,7 +66,7 @@ export default function BoardStoreCard({
     >
       <div className="flex items-start gap-2.5">
         {/* 1~3위는 금·은·동 메달(지도 핀과 같은 모양), 4위부터 회색 숫자. 칸 폭(22px)은 같아서 아래 줄 정렬(pl-8)이 그대로다 */}
-        <span className="min-w-[22px] shrink-0 text-[18px] font-[800] leading-[1.3] text-text-tertiary">
+        <span className="min-w-[22px] shrink-0 text-[18px] font-[800] leading-snug text-text-tertiary">
           <span className="sr-only">순위 </span>
           {medal ? (
             <>

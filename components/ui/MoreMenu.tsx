@@ -22,7 +22,7 @@ interface MoreMenuProps {
 
 const MENU_WIDTH = 150;
 const ITEM_HEIGHT = 40;
-const ITEM_CLASS = "flex h-10 w-full items-center gap-2.5 rounded-lg px-3 text-[13.5px] font-semibold transition-colors disabled:text-disabled-text";
+const ITEM_CLASS = "flex h-10 w-full items-center gap-2.5 rounded-lg px-3 text-[13px] font-semibold transition-colors disabled:text-disabled-text";
 
 /**
  * ⋮ 버튼과 펼침 메뉴 (내 픽 기록 카드와 같은 모양).

@@ -130,14 +130,14 @@ export default function ProfileView({ profile, stats, providers, onNavigate, com
           <div className="min-w-0 flex-1">
             {/* 닉네임 + 소셜 아이콘 */}
             <div className="mb-1.5 flex items-center justify-center gap-2 md:justify-start">
-              <h2 className="text-[19px] font-[800] text-text-primary md:text-[21px]">
+              <h2 className="text-[20px] font-[800] text-text-primary md:text-[22px]">
                 {profile.nickname ?? "닉네임 없음"}
               </h2>
               <SocialIcons providers={providers} />
             </div>
 
             {/* 한줄소개 */}
-            <p className="mb-4 line-clamp-2 text-[13.5px] leading-[1.5] text-text-description md:mb-[14px] md:text-[14px]">
+            <p className="mb-4 line-clamp-2 text-[13px] leading-normal text-text-description md:mb-[14px] md:text-[14px]">
               {profile.intro ?? "소개를 작성해 보세요"}
             </p>
 
@@ -150,10 +150,10 @@ export default function ProfileView({ profile, stats, providers, onNavigate, com
                 { label: "비추천", count: stats.notRecommend, unit: "", emoji: recommendationEmojis.not_recommend, highlight: false },
               ].map(({ label, count, unit, emoji, highlight }) => (
                 <div key={label} className="flex min-w-[62px] flex-col items-center rounded-[14px] bg-bg-soft px-2.5 py-2 md:min-w-0 md:flex-row md:gap-1 md:whitespace-nowrap md:bg-transparent md:p-0">
-                  <span className={`text-[19px] font-[800] md:order-2 md:text-[15px] ${highlight ? "text-primary" : "text-text-primary"}`}>
+                  <span className={`text-[20px] font-[800] md:order-2 md:text-[15px] ${highlight ? "text-primary" : "text-text-primary"}`}>
                     {emoji && <span className="mr-1 leading-none">{emoji}</span>}{count}{unit}
                   </span>
-                  <span className="mt-0.5 text-[11.5px] text-text-tertiary md:order-1 md:mt-0 md:text-[13px] md:text-text-secondary">{label}</span>
+                  <span className="mt-0.5 text-[12px] text-text-tertiary md:order-1 md:mt-0 md:text-[13px] md:text-text-secondary">{label}</span>
                 </div>
               ))}
             </div>
@@ -166,7 +166,7 @@ export default function ProfileView({ profile, stats, providers, onNavigate, com
               event.preventDefault();
               onNavigate("/profile/edit");
             }}
-            className="mt-4 flex h-[46px] w-full shrink-0 items-center justify-center rounded-[13px] border-[1.5px] border-border bg-surface text-[15px] font-bold text-text-body md:mt-0 md:h-11 md:w-auto md:px-5 md:text-[14.5px]"
+            className="mt-4 flex h-[46px] w-full shrink-0 items-center justify-center rounded-[13px] border-[1.5px] border-border bg-surface text-[15px] font-bold text-text-body md:mt-0 md:h-11 md:w-auto md:px-5 md:text-[14px]"
           >
             프로필 편집
           </Link>
@@ -179,7 +179,7 @@ export default function ProfileView({ profile, stats, providers, onNavigate, com
         <div className={`px-5 pb-4 ${compact ? "" : "md:mt-[22px] md:px-0 md:pb-0"}`}>
           {menuSections.map((section) => (
             <section key={section.title} className={compact ? "" : "md:mb-[14px] md:overflow-hidden md:rounded-[20px] md:border md:border-divider md:bg-surface"}>
-              <p className={`pb-1 pt-5 text-[12.5px] font-bold text-text-tertiary ${compact ? "" : "md:px-[22px] md:pb-1 md:pt-4 md:text-[12.5px]"}`}>
+              <p className={`pb-1 pt-5 text-[12px] font-bold text-text-tertiary ${compact ? "" : "md:px-[22px] md:pb-1 md:pt-4"}`}>
                 {section.title}
               </p>
               <div>

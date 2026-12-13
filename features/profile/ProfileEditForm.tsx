@@ -265,7 +265,7 @@ export default function ProfileEditForm({ profile, onSaved, onHasChanges, action
 
           <button
             onClick={() => imageInputRef.current?.click()}
-            className="flex h-8 items-center justify-center rounded-full bg-bg px-[14px] text-[12.5px] font-bold text-text-secondary"
+            className="flex h-8 items-center justify-center rounded-full bg-bg px-[14px] text-[12px] font-bold text-text-secondary"
             aria-label="프로필 사진 변경"
           >
             사진 변경
@@ -291,7 +291,7 @@ export default function ProfileEditForm({ profile, onSaved, onHasChanges, action
 
         {/* 닉네임 */}
         <div className="mb-6 md:mb-5">
-          <label className="mb-[9px] block text-[14.5px] font-bold text-text-primary">
+          <label className="mb-[9px] block text-[14px] font-bold text-text-primary">
             닉네임
             <span className="ml-1 text-primary">*</span>
           </label>
@@ -331,7 +331,7 @@ export default function ProfileEditForm({ profile, onSaved, onHasChanges, action
               status={nicknameStatus}
               isOriginal={isNicknameOriginal}
             />
-            <span className="ml-auto shrink-0 text-[12.5px] font-semibold text-text-description">
+            <span className="ml-auto shrink-0 text-[12px] font-semibold text-text-description">
               {nickname.length}/12
             </span>
           </div>
@@ -339,7 +339,7 @@ export default function ProfileEditForm({ profile, onSaved, onHasChanges, action
 
         {/* 한줄소개 */}
         <div className="mb-6 md:mb-5">
-          <label className="mb-[9px] block text-[14.5px] font-bold text-text-primary">
+          <label className="mb-[9px] block text-[14px] font-bold text-text-primary">
             한줄소개
             <OptionalMark />
           </label>
@@ -357,7 +357,7 @@ export default function ProfileEditForm({ profile, onSaved, onHasChanges, action
 
         {/* 생년월일 */}
         <div className="mb-6 md:mb-5">
-          <label className="mb-[9px] block text-[14.5px] font-bold text-text-primary">
+          <label className="mb-[9px] block text-[14px] font-bold text-text-primary">
             생년월일
             <OptionalMark />
           </label>
@@ -371,7 +371,7 @@ export default function ProfileEditForm({ profile, onSaved, onHasChanges, action
 
         {/* 성별 */}
         <div className="mb-6 md:mb-5">
-          <p className="mb-[9px] text-[14.5px] font-bold text-text-primary">
+          <p className="mb-[9px] text-[14px] font-bold text-text-primary">
             성별
             <OptionalMark />
           </p>
@@ -381,7 +381,7 @@ export default function ProfileEditForm({ profile, onSaved, onHasChanges, action
                 key={opt.value}
                 type="button"
                 onClick={() => setGender(opt.value)}
-                className={`h-11 flex-1 rounded-[11px] border-[1.5px] text-[13.5px] font-semibold transition-colors md:text-[14px] ${
+                className={`h-11 flex-1 rounded-[11px] border-[1.5px] text-[13px] font-semibold transition-colors md:text-[14px] ${
                   gender === opt.value
                     ? "border-primary-border bg-primary-soft text-primary"
                     : "border-border bg-surface text-text-secondary"

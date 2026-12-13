@@ -81,14 +81,14 @@ export default function RecordSelectionView({
                 </span>
               </div>
               <div className="flex min-h-[112px] flex-1 flex-col p-3">
-                <p className="h-5 truncate text-[13px] font-bold leading-5 text-text-primary">
+                <p className="h-5 truncate text-[13px] font-bold leading-normal text-text-primary">
                   {record.storeName}
                 </p>
-                <p className="mt-0.5 h-4 truncate text-[11px] leading-4 text-text-secondary">
+                <p className="mt-0.5 h-4 truncate text-[11px] leading-normal text-text-secondary">
                   {formatMonthlyMenuDate(record.visitedAt)}
                   {record.storeArea && ` · ${record.storeArea}`}
                 </p>
-                <p className="mt-1 line-clamp-2 min-h-9 text-[11px] leading-[18px] text-text-secondary">
+                <p className="mt-1 line-clamp-2 min-h-9 text-[11px] leading-relaxed text-text-secondary">
                   {record.comment}
                 </p>
               </div>

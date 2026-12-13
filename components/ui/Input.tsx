@@ -43,10 +43,10 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           )}
         </div>
         {error && (
-          <p className="text-[12.5px] font-semibold text-primary">{error}</p>
+          <p className="text-[12px] font-semibold text-primary">{error}</p>
         )}
         {hint && !error && (
-          <p className="text-[12.5px] font-semibold text-text-description">{hint}</p>
+          <p className="text-[12px] font-semibold text-text-description">{hint}</p>
         )}
       </div>
     );

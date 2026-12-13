@@ -138,7 +138,7 @@ export default function RecordCard({
               : <RestaurantIcon size={18} />
             }
           </div>
-          <p className={`mt-1 text-center font-semibold leading-tight text-text-tertiary ${compact ? "text-[11.5px]" : "text-[12px]"}`}>
+          <p className={`mt-1 text-center font-semibold leading-snug text-text-tertiary ${compact ? "text-[12px]" : "text-[12px]"}`}>
             {formatTime(record.visited_at)}
           </p>
           {!isLast && <div className={`mt-1 flex-1 bg-border ${compact ? "w-0.5" : "w-px"}`} />}
@@ -150,7 +150,7 @@ export default function RecordCard({
             {/* 가게명 + 추천 배지 + ⋮ 버튼 */}
             <div className={`flex items-center justify-between ${compact ? "h-6" : "h-7"}`}>
               <div className="flex min-w-0 items-center gap-2">
-                <span className={`min-w-0 truncate font-bold text-text-primary ${compact ? "text-[14.5px]" : "text-[15.5px]"}`}>
+                <span className={`min-w-0 truncate font-bold text-text-primary ${compact ? "text-[14px]" : "text-[15px]"}`}>
                   {record.stores.name}
                 </span>
                 <RecommendationBadge type={record.recommendation} compact={compact} />
@@ -172,7 +172,7 @@ export default function RecordCard({
 
             {/* 주소 */}
             <div className={`flex h-5 items-center ${compact ? "mt-[3px]" : "mt-1.5"}`}>
-              <span className={`truncate font-semibold text-text-tertiary ${compact ? "text-[12px]" : "text-[12.5px]"}`}>
+              <span className={`truncate font-semibold text-text-tertiary ${compact ? "text-[12px]" : "text-[12px]"}`}>
                 {address.length > 28 ? address.slice(0, 28) + "…" : address}
               </span>
             </div>
@@ -181,7 +181,7 @@ export default function RecordCard({
             <div className={`flex gap-2 ${compact ? "mt-[7px]" : "mt-3"}`}>
               <div className="min-w-0 flex-1">
                 <div
-                  className={`relative bg-bg-soft leading-[1.5] text-text-body whitespace-pre-wrap ${compact ? "rounded-[11px] px-3 py-2.5 text-[13px]" : "rounded-[12px] px-[13px] py-[11px] text-[13.5px]"} ${
+                  className={`relative bg-bg-soft leading-normal text-text-body whitespace-pre-wrap ${compact ? "rounded-[11px] px-3 py-2.5 text-[13px]" : "rounded-[12px] px-[13px] py-[11px] text-[13px]"} ${
                     commentOverflow ? "pb-7" : ""
                   } ${hasRecordImage ? "min-h-16" : ""}`}
                 >

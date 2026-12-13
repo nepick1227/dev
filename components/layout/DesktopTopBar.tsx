@@ -84,9 +84,9 @@ export default function DesktopTopBar() {
         <Link
           href="/record"
           onClick={(event) => void handleRecord(event)}
-          className="flex h-11 items-center gap-[7px] rounded-xl bg-primary pl-[15px] pr-[18px] text-[14.5px] font-bold text-white shadow-[0_4px_12px_rgba(211,47,47,0.28)] transition-colors hover:bg-primary-dark"
+          className="flex h-11 items-center gap-[7px] rounded-xl bg-primary pl-[15px] pr-[18px] text-[14px] font-bold text-white shadow-[0_4px_12px_rgba(211,47,47,0.28)] transition-colors hover:bg-primary-dark"
         >
-          <span className="text-[19px] font-medium leading-none">＋</span>
+          <span className="text-[20px] font-medium leading-none">＋</span>
           기록하기
         </Link>
 
@@ -102,7 +102,7 @@ export default function DesktopTopBar() {
           <Link
             href="/auth/login"
             onClick={handleLogin}
-            className="flex h-11 items-center rounded-xl border-[1.5px] border-border px-[18px] text-[14.5px] font-bold text-text-body"
+            className="flex h-11 items-center rounded-xl border-[1.5px] border-border px-[18px] text-[14px] font-bold text-text-body"
           >
             로그인
           </Link>

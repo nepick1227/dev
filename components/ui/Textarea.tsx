@@ -55,13 +55,13 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
         </div>
         <div className="flex items-start justify-between gap-2">
           <p className={[
-            "text-[12.5px] font-semibold",
+            "text-[12px] font-semibold",
             error ? "text-primary" : "text-text-description",
           ].join(" ")}>
             {error ?? hint ?? ""}
           </p>
           <span className={[
-            "shrink-0 text-[12.5px] font-semibold",
+            "shrink-0 text-[12px] font-semibold",
             isOverLimit ? "text-primary" : "text-text-description",
           ].join(" ")}>
             {count}/{limit}
