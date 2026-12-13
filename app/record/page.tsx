@@ -67,7 +67,7 @@ function RecordPageContent() {
         }
       >
         <p className="text-[14px] leading-relaxed text-text-secondary">
-          작성 중인 내용은 저장되지 않습니다.
+          작성 중인 내용은 저장되지 않아요.
         </p>
       </Modal>
 

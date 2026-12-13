@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Spinner from "@/components/ui/Spinner";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
+import { ChevronLeftIcon } from "@/components/ui/icons";
 import Timeline from "@/features/mypick/Timeline";
 import MonthlyMenuEvent from "@/features/monthly-menu/MonthlyMenuEvent";
 import ProfileView from "@/features/profile/ProfileView";
@@ -17,7 +18,7 @@ import { createClient } from "@/lib/supabase/client";
 import { pushGtmEvent } from "@/lib/analytics/gtm";
 import type { Profile, RecordWithStore } from "@/types/database";
 
-type PanelView = "ranking" | "mypick" | "profile" | "nepick";
+type PanelView = "ranking" | "mypick" | "profile" | "board";
 
 interface HomePanelContentProps {
   view: PanelView;
@@ -140,7 +141,7 @@ function MypickPanel({
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 items-start justify-between gap-3 px-[22px] pt-5">
         <div>
-          <p className="text-[11px] font-bold text-text-tertiary">내 기록</p>
+          <p className="text-[11px] font-bold text-text-tertiary">내가 기록한 맛집</p>
           <h2 className="mt-0.5 text-[18px] font-[800] leading-snug text-text-primary">내 픽</h2>
         </div>
         <button
@@ -149,7 +150,7 @@ function MypickPanel({
             pushGtmEvent("record_start_from_mypick");
             onCreateRecord();
           }}
-          className="h-8 shrink-0 rounded-full bg-primary-soft px-[13px] text-[12.5px] font-bold text-primary"
+          className="h-8 shrink-0 rounded-full bg-primary-soft px-[13px] text-[12px] font-bold text-primary"
         >
           + 내 픽 추가
         </button>
@@ -230,7 +231,7 @@ function ProfilePanel({ onNavigate }: { onNavigate: (href: string) => void }) {
         </div>
       ) : (
         <div className="flex flex-1 flex-col items-center justify-center px-5 text-center text-text-secondary">
-          <p className="text-[14px] font-semibold text-text-primary">프로필을 불러오지 못했어요.</p>
+          <p className="text-[14px] font-semibold text-text-primary">프로필을 불러오지 못했어요</p>
           <p className="mt-1 text-[13px]">잠시 후 화면을 새로고침해 주세요.</p>
         </div>
       )}
@@ -410,7 +411,7 @@ function ProfileEditPanel({ onBack, onSaved }: { onBack: () => void; onSaved: ()
         }
       >
         <p className="text-[14px] leading-relaxed text-text-secondary">
-          변경한 내용은 저장되지 않습니다.
+          변경한 내용은 저장되지 않아요.
         </p>
       </Modal>
     </>
@@ -421,7 +422,7 @@ function UnsupportedPanel({ title, onBack }: { title: string; onBack: () => void
   return (
     <PanelShell title={title} onBack={onBack}>
       <div className="flex flex-1 items-center justify-center px-5 text-center text-text-secondary">
-        <p className="text-[14px] leading-relaxed">이 메뉴는 아직 패널 안에서 준비 중입니다.</p>
+        <p className="text-[14px] leading-relaxed">이 메뉴는 아직 준비 중이에요.</p>
       </div>
     </PanelShell>
   );
@@ -432,12 +433,14 @@ function PanelShell({ title, onBack, children }: { title: string; onBack: () => 
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex h-16 shrink-0 items-center gap-2 border-b border-border px-4">
         <button
+          type="button"
           onClick={onBack}
-          className="rounded-full border border-border px-3 py-1.5 text-[13px] font-semibold text-text-secondary"
+          className="-ml-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-bg"
+          aria-label="뒤로가기"
         >
-          뒤로
+          <ChevronLeftIcon size={24} color="var(--color-text-primary)" />
         </button>
-        <h2 className="text-[17px] font-extrabold text-text-primary">{title}</h2>
+        <h2 className="text-[18px] font-extrabold text-text-primary">{title}</h2>
       </div>
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">{children}</div>
     </div>
@@ -484,7 +487,7 @@ function LeaveConfirmModal({
       }
     >
       <p className="text-[14px] leading-relaxed text-text-secondary">
-        작성 중인 내용은 저장되지 않습니다.
+        작성 중인 내용은 저장되지 않아요.
       </p>
     </Modal>
   );

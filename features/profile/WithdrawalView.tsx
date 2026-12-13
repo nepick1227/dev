@@ -102,10 +102,10 @@ export default function WithdrawalView({ onCancel, actionPlacement = "fixed" }: 
         }
       >
         <div className="text-[34px] leading-none">😢</div>
-        <h2 className="mt-[14px] text-[17px] font-[800] text-text-primary">
+        <h2 className="mt-[14px] text-[18px] font-[800] text-text-primary">
           정말 탈퇴하시겠어요?
         </h2>
-        <p className="mt-2 text-[13.5px] leading-[1.6] text-text-description">
+        <p className="mt-2 text-[13px] leading-relaxed text-text-description">
           탈퇴 시 동일 계정으로 30일 이내 재가입이 불가하며, 계정 및 모든 데이터는 복구되지 않습니다.
         </p>
 
@@ -126,7 +126,7 @@ export default function WithdrawalView({ onCancel, actionPlacement = "fixed" }: 
               </svg>
             )}
           </div>
-          <span className="text-[13.5px] font-semibold text-text-body">
+          <span className="text-[13px] font-semibold text-text-body">
             위 내용을 확인하였습니다.
           </span>
         </button>
@@ -135,7 +135,7 @@ export default function WithdrawalView({ onCancel, actionPlacement = "fixed" }: 
       {/* 탈퇴 사유 선택 */}
       <div className={`app-content-narrow flex flex-1 flex-col px-5 pb-32 pt-6 md:mt-0 md:!max-w-[432px] md:flex-none md:border-0 md:bg-transparent md:px-0 md:pb-0 md:pt-0 ${actionPlacement === "contained" ? "md:!max-w-none md:px-5 md:pt-6" : ""}`}>
         <h2 className="mb-1.5 text-[18px] font-[800] text-text-primary">
-          탈퇴 사유를 알려주세요
+          탈퇴 사유를 알려 주세요
         </h2>
         <p className="mb-6 text-[13px] text-text-description">
           소중한 의견을 담아 더 나은 네픽을 만들겠습니다.
@@ -211,7 +211,7 @@ function ReasonOption({
     <button
       type="button"
       onClick={onClick}
-      className={`flex h-[50px] w-full items-center gap-[11px] rounded-[13px] border-[1.5px] px-4 text-left text-[14.5px] transition-colors ${
+      className={`flex h-[50px] w-full items-center gap-[11px] rounded-[13px] border-[1.5px] px-4 text-left text-[14px] transition-colors ${
         selected ? "border-primary bg-primary-soft" : "border-border bg-surface"
       }`}
     >
@@ -219,7 +219,7 @@ function ReasonOption({
         className={`h-[18px] w-[18px] shrink-0 rounded-full border-[1.5px] transition-colors ${
           selected
             ? "border-primary bg-primary shadow-[inset_0_0_0_3px_#fff]"
-            : "border-[#D8DADE] bg-transparent"
+            : "border-border-strong bg-transparent"
         }`}
       />
       <span className={selected ? "font-bold text-primary" : "font-semibold text-text-body"}>

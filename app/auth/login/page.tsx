@@ -204,11 +204,11 @@ function LoginContent() {
   // URL 에러 파라미터를 직접 메시지로 변환 (effect 불필요)
   const errorMessage =
     initialError === "account_deleted"
-      ? "탈퇴 후 30일 이내에는 동일 계정으로 재가입이 불가합니다."
+      ? "탈퇴 후 30일 동안은 같은 계정으로 다시 가입할 수 없어요"
       : initialError === "provider_conflict"
-      ? "이미 다른 로그인 방식으로 가입된 이메일입니다. 기존 로그인 방식으로 로그인해 주세요."
+      ? "이미 다른 로그인 방식으로 가입된 이메일이에요. 기존 로그인 방식으로 로그인해 주세요."
       : initialError === "login_failed" || initialError === "auth_failed"
-      ? "로그인에 실패했습니다. 다시 시도해 주세요."
+      ? "로그인에 실패했어요. 다시 시도해 주세요."
       : null;
 
   const handleOAuthLogin = useCallback(async (provider: "kakao" | "google") => {
@@ -227,7 +227,7 @@ function LoginContent() {
     });
 
     if (error) {
-      setLoginError("로그인을 시작할 수 없습니다. 잠시 후 다시 시도해 주세요.");
+      setLoginError("로그인을 시작할 수 없어요. 잠시 후 다시 시도해 주세요.");
       setLoadingProvider(null);
     }
   }, [next]);
@@ -242,7 +242,7 @@ function LoginContent() {
         <div className="mb-3">
           <NepickLogo size={112} />
         </div>
-        <p className="mb-3 text-center text-[14px] leading-[1.55] text-text-description">
+        <p className="mb-3 text-center text-[14px] leading-relaxed text-text-description">
           내가 직접 남기는 믿을 만한 맛집 기록
         </p>
       </div>
@@ -262,7 +262,7 @@ function LoginContent() {
           <button
             onClick={() => handleOAuthLogin("kakao")}
             disabled={isLoading}
-            className="flex h-[54px] w-full items-center justify-center gap-[9px] rounded-[14px] bg-[#FEE500] text-[16px] font-bold text-[#191600] transition-all active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 md:h-[52px] md:rounded-[13px] md:text-[15.5px]"
+            className="flex h-[54px] w-full items-center justify-center gap-[9px] rounded-[14px] bg-[#FEE500] text-[16px] font-bold text-[#191600] transition-all active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 md:h-[52px] md:rounded-[13px] md:text-[15px]"
             aria-label="카카오로 시작하기"
           >
             {loadingProvider === "kakao" ? (
@@ -296,7 +296,7 @@ function LoginContent() {
               window.location.href = naverUrl.toString();
             }}
             disabled={isLoading}
-            className="flex h-[54px] w-full items-center justify-center gap-[9px] rounded-[14px] bg-[#03C75A] text-[16px] font-bold text-white transition-all active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 md:h-[52px] md:rounded-[13px] md:text-[15.5px]"
+            className="flex h-[54px] w-full items-center justify-center gap-[9px] rounded-[14px] bg-[#03C75A] text-[16px] font-bold text-white transition-all active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 md:h-[52px] md:rounded-[13px] md:text-[15px]"
             aria-label="네이버로 시작하기"
           >
             {loadingProvider === "naver" ? (
@@ -320,7 +320,7 @@ function LoginContent() {
           <button
             onClick={() => handleOAuthLogin("google")}
             disabled={isLoading}
-            className="flex h-[54px] w-full items-center justify-center gap-[9px] rounded-[14px] border-[1.5px] border-border bg-white text-[16px] font-bold text-text-body transition-all active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 md:h-[52px] md:rounded-[13px] md:text-[15.5px]"
+            className="flex h-[54px] w-full items-center justify-center gap-[9px] rounded-[14px] border-[1.5px] border-border bg-white text-[16px] font-bold text-text-body transition-all active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 md:h-[52px] md:rounded-[13px] md:text-[15px]"
             aria-label="구글로 시작하기"
           >
             {loadingProvider === "google" ? (

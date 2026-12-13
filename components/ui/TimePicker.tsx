@@ -57,9 +57,9 @@ export default function TimePicker({ value, onChange }: TimePickerProps) {
           />
           <div className="nepick-fade-in relative w-full rounded-t-[26px] bg-surface px-[22px] pb-[34px] pt-3 md:w-[340px] md:rounded-[20px] md:p-[22px]">
             <div className="flex justify-center pb-[14px] md:hidden">
-              <div className="h-[5px] w-10 rounded-full bg-[#E2E4E8]" />
+              <div className="h-[5px] w-10 rounded-full bg-border-strong" />
             </div>
-            <h2 className="text-[15.5px] font-[800] text-text-primary">방문 시각</h2>
+            <h2 className="text-[15px] font-[800] text-text-primary">방문 시각</h2>
 
             <div className="mt-[14px] grid grid-cols-2 gap-2">
               {["오전", "오후"].map((p) => (
@@ -67,7 +67,7 @@ export default function TimePicker({ value, onChange }: TimePickerProps) {
                   key={p}
                   type="button"
                   onClick={() => onChange(toHHMM(p, hour12, minute))}
-                  className={`h-[38px] rounded-[10px] text-[13.5px] transition-colors ${period === p ? "bg-primary font-[800] text-white" : "bg-bg-soft font-semibold text-text-body"}`}
+                  className={`h-[38px] rounded-[10px] text-[13px] transition-colors ${period === p ? "bg-primary font-[800] text-white" : "bg-bg-soft font-semibold text-text-body"}`}
                 >
                   {p}
                 </button>
@@ -81,7 +81,7 @@ export default function TimePicker({ value, onChange }: TimePickerProps) {
                   key={h}
                   type="button"
                   onClick={() => onChange(toHHMM(period, h, minute))}
-                  className={`h-[38px] rounded-[10px] text-[13.5px] transition-colors ${hour12 === h ? "bg-primary font-[800] text-white" : "bg-bg-soft font-semibold text-text-body"}`}
+                  className={`h-[38px] rounded-[10px] text-[13px] transition-colors ${hour12 === h ? "bg-primary font-[800] text-white" : "bg-bg-soft font-semibold text-text-body"}`}
                 >
                   {h}
                 </button>
@@ -95,7 +95,7 @@ export default function TimePicker({ value, onChange }: TimePickerProps) {
                   key={m}
                   type="button"
                   onClick={() => onChange(toHHMM(period, hour12, m))}
-                  className={`h-[38px] rounded-[10px] text-[13.5px] transition-colors ${minute === m ? "bg-primary font-[800] text-white" : "bg-bg-soft font-semibold text-text-body"}`}
+                  className={`h-[38px] rounded-[10px] text-[13px] transition-colors ${minute === m ? "bg-primary font-[800] text-white" : "bg-bg-soft font-semibold text-text-body"}`}
                 >
                   {String(m).padStart(2, "0")}
                 </button>

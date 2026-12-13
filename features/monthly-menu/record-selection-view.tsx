@@ -20,8 +20,8 @@ export default function RecordSelectionView({
       <div className="flex min-h-72 flex-col items-center justify-center text-center">
         <p className="text-[16px] font-bold text-text-primary">사진 기록이 더 필요해요</p>
         <p className="mt-2 text-[13px] leading-relaxed text-text-secondary">
-          전월에 이미지가 포함된 기록이 3개 이상일 때<br />
-          월간 메뉴판을 만들 수 있습니다.
+          지난달에 사진을 남긴 기록이 3개 이상일 때<br />
+          월간 메뉴판을 만들 수 있어요.
         </p>
       </div>
     );
@@ -32,7 +32,7 @@ export default function RecordSelectionView({
       <div className="flex min-h-72 flex-col items-center justify-center text-center">
         <p className="text-[16px] font-bold text-text-primary">이번 달 메뉴판을 모두 만들었어요</p>
         <p className="mt-2 text-[13px] text-text-secondary">
-          월간 메뉴판은 한 달에 {MONTHLY_MENU_MAX_GENERATIONS}번까지 생성할 수 있습니다.
+          월간 메뉴판은 한 달에 {MONTHLY_MENU_MAX_GENERATIONS}번까지 생성할 수 있어요.
         </p>
       </div>
     );
@@ -43,10 +43,10 @@ export default function RecordSelectionView({
       <div className="mb-4 flex items-end justify-between gap-3">
         <div>
           <p className="text-[15px] font-bold text-text-primary">
-            내픽 기록을 2~3개 골라주세요
+            내 픽 기록을 2~3개 골라 주세요
           </p>
           <p className="mt-1 text-[12px] text-text-secondary">
-            전월 이미지 기록 {status.records.length}개
+            지난달 사진 기록 {status.records.length}개
           </p>
         </div>
         <span className="shrink-0 text-[13px] font-bold text-primary">
@@ -81,14 +81,14 @@ export default function RecordSelectionView({
                 </span>
               </div>
               <div className="flex min-h-[112px] flex-1 flex-col p-3">
-                <p className="h-5 truncate text-[13px] font-bold leading-5 text-text-primary">
+                <p className="h-5 truncate text-[13px] font-bold leading-normal text-text-primary">
                   {record.storeName}
                 </p>
-                <p className="mt-0.5 h-4 truncate text-[11px] leading-4 text-text-secondary">
+                <p className="mt-0.5 h-4 truncate text-[11px] leading-normal text-text-secondary">
                   {formatMonthlyMenuDate(record.visitedAt)}
                   {record.storeArea && ` · ${record.storeArea}`}
                 </p>
-                <p className="mt-1 line-clamp-2 min-h-9 text-[11px] leading-[18px] text-text-secondary">
+                <p className="mt-1 line-clamp-2 min-h-9 text-[11px] leading-relaxed text-text-secondary">
                   {record.comment}
                 </p>
               </div>

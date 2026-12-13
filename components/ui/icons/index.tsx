@@ -107,14 +107,6 @@ export function EditIcon({ size = 24, color = "currentColor", className }: IconP
   );
 }
 
-export function StarIcon({ size = 24, color = "currentColor", className }: IconProps) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <path d="M12 2L15.1 8.3L22 9.3L17 14.1L18.2 21L12 17.8L5.8 21L7 14.1L2 9.3L8.9 8.3L12 2Z" stroke={color} strokeWidth="2" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 // ── 소셜 로그인 아이콘 ────────────────────────────────
 
 export function KakaoIcon({ size = 20 }: { size?: number }) {
@@ -224,7 +216,9 @@ export function CafeIcon({ size = 20, color = "currentColor", className }: IconP
 export function RestaurantIcon({ size = 20, color = "currentColor", className }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <path d="M5.5 4V9.8C5.5 11.3 6.5 12.3 7.8 12.3S9.9 11.3 9.9 9.8V4M7.7 4V20M14.2 4V20M19.5 4C19.5 7.5 16.8 9 16.8 12.3V20" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      {/* 포크(갈래 3개) + 날이 보이는 나이프 */}
+      <path d="M5 3V8C5 9.7 6.1 10.8 7.5 10.8S10 9.7 10 8V3M7.5 3V7M7.5 10.8V21" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M18 21V3C15.6 4.4 14.6 7.6 14.6 11.6C14.6 12.6 15.3 13.2 16.2 13.2H18" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -251,6 +245,91 @@ export function SendIcon({ size = 18, color = "currentColor", className }: IconP
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
       <path d="M4 12L20 4L14 20L11.5 13.5L4 12Z" stroke={color} strokeWidth="2" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** 신고 (경광등) */
+export function SirenIcon({ size = 24, color = "currentColor", className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path d="M6 18V13C6 9.7 8.7 7 12 7C15.3 7 18 9.7 18 13V18" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M4 18H20V21H4V18Z" stroke={color} strokeWidth="2" strokeLinejoin="round" />
+      <path d="M12 11V14M12 2V4M4.2 5.2L5.6 6.6M19.8 5.2L18.4 6.6M2 11H3.5M20.5 11H22" stroke={color} strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** 세로 점 세 개 (더보기 메뉴) */
+export function MoreVerticalIcon({ size = 16, color = "currentColor", className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <circle cx="8" cy="3" r="1.5" fill={color} />
+      <circle cx="8" cy="8" r="1.5" fill={color} />
+      <circle cx="8" cy="13" r="1.5" fill={color} />
+    </svg>
+  );
+}
+
+/** 1~3위 메달 (줄 없는 원형, 가운데 순위 숫자). 색은 lib/rank-medal.ts에서 받는다 */
+export function MedalIcon({ rank, colors, size = 22, className }: { rank: number; colors: { light: string; dark: string; ring: string; text: string }; size?: number; className?: string }) {
+  const id = `medal-icon-${rank}`;
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" className={className} aria-hidden="true">
+      <defs>
+        <radialGradient id={id} cx="38%" cy="30%" r="70%">
+          <stop offset="0%" stopColor={colors.light} />
+          <stop offset="100%" stopColor={colors.dark} />
+        </radialGradient>
+      </defs>
+      <circle cx="16" cy="16" r="14.5" fill={`url(#${id})`} stroke={colors.ring} strokeWidth="1.5" />
+      <circle cx="16" cy="16" r="10.5" fill="none" stroke={colors.ring} strokeWidth="1" opacity="0.55" />
+      <ellipse cx="11" cy="9.5" rx="4" ry="2.5" fill="white" opacity="0.45" />
+      <text x="16" y="21" textAnchor="middle" fontSize="14" fontWeight="800" fontFamily="sans-serif" fill={colors.text}>{rank}</text>
+    </svg>
+  );
+}
+
+/** 좋아요 (하트). filled면 속을 채운다 */
+export function HeartIcon({ size = 20, color = "currentColor", className, filled = false }: IconProps & { filled?: boolean }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M12 20.5C12 20.5 3 15.2 3 8.9C3 6.2 5.1 4 7.7 4C9.5 4 11.1 5 12 6.5C12.9 5 14.5 4 16.3 4C18.9 4 21 6.2 21 8.9C21 15.2 12 20.5 12 20.5Z"
+        fill={filled ? color : "none"}
+        stroke={color}
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** 원 없는 체크 표시. 배지 안 작은 아이콘용 */
+export function CheckIcon({ size = 12, color = "currentColor", className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path d="M5 12.5L10 17.5L19 7" stroke={color} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** 입력값 확인 결과: 사용 가능 (초록 원 + 체크) */
+export function CircleCheckIcon({ size = 18, color = "var(--color-success)", className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 18 18" fill="none" className={className} aria-hidden="true">
+      <circle cx="9" cy="9" r="9" fill={color} />
+      <path d="M5 9.5L7.5 12L13 6.5" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** 입력값 확인 결과: 사용 불가·오류 (빨간 원 + X) */
+export function CircleErrorIcon({ size = 18, color = "var(--color-primary)", className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 18 18" fill="none" className={className} aria-hidden="true">
+      <circle cx="9" cy="9" r="9" fill={color} />
+      <path d="M6 6L12 12M12 6L6 12" stroke="white" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }

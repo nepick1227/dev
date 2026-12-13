@@ -73,7 +73,7 @@ export default function AuthErrorPage() {
           문의하기
         </a>
         <Button fullWidth onClick={handleRefresh}>
-          새로고침 하기
+          새로고침하기
         </Button>
       </div>
     </div>

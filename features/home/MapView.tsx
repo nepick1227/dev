@@ -8,6 +8,8 @@ import MapOverlay from "./MapOverlay";
 import HomePanelContent, { type PanelView } from "./HomePanelContent";
 import MyPickMapToggle from "./MyPickMapToggle";
 import SelectedStoreCard from "./SelectedStoreCard";
+import type { BoardMapPin } from "@/features/board/board-map-events";
+import { useBoardMapPins } from "@/features/board/use-board-map-pins";
 import StoreCard from "./StoreCard";
 import Spinner from "@/components/ui/Spinner";
 import Modal from "@/components/ui/Modal";
@@ -21,28 +23,21 @@ import { pushGtmEvent } from "@/lib/analytics/gtm";
 import AuthGate from "@/features/auth/AuthGate";
 import { openLoginPrompt } from "@/features/auth/login-prompt-events";
 import { parseKakaoCategory, parseKakaoSubcategory } from "@/utils/format";
+import { getMedalColors, medalPinSvgBody } from "@/lib/rank-medal";
 import type { Category } from "./types";
 import type { Store } from "@/types/database";
 import type { KakaoSearchResult } from "@/hooks/use-kakao-search";
 
 // ── 커스텀 마커 생성 ─────────────────────────────────────
 
-function createRankMarker(
-  map: kakao.maps.Map,
-  store: Store,
-  rank: number,
-  dimmed: boolean,
-  lat: number,
-  lng: number
-): kakao.maps.Marker {
+/** 빨간 물방울 핀 (32x42 좌표계). 흰 원 안에 순위 숫자, 0이면 체크 표시 */
+function rankPinSvgBody(rank: number) {
   const fontSize = rank > 9 ? 9 : 11;
-  const opacity = dimmed ? 0.5 : 1;
   const innerIcon =
     rank > 0
       ? `<text x="16" y="18" text-anchor="middle" font-size="${fontSize}" font-weight="bold" font-family="sans-serif" fill="#D32F2F">${rank}</text>`
       : `<polyline points="12,14 14.5,17 19.5,10.5" fill="none" stroke="#D32F2F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="42" viewBox="0 0 32 42" opacity="${opacity}">
-    <defs>
+  return `<defs>
       <radialGradient id="g" cx="40%" cy="30%" r="65%">
         <stop offset="0%" stop-color="#F08080"/>
         <stop offset="100%" stop-color="#B71C1C"/>
@@ -54,18 +49,46 @@ function createRankMarker(
     <path d="M16 2C9.4 2 4 7.4 4 14C4 23 16 40 16 40C16 40 28 23 28 14C28 7.4 22.6 2 16 2Z" fill="url(#g)" filter="url(#s)"/>
     <ellipse cx="11.5" cy="8.5" rx="3.5" ry="2.5" fill="white" opacity="0.25"/>
     <circle cx="16" cy="14" r="8" fill="white" opacity="0.92"/>
-    ${innerIcon}
-  </svg>`;
+    ${innerIcon}`;
+}
+
+function svgMarker(
+  map: kakao.maps.Map,
+  name: string,
+  svg: string,
+  size: [number, number],
+  tip: [number, number],
+  lat: number,
+  lng: number
+) {
   const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-  const image = new kakao.maps.MarkerImage(url, new kakao.maps.Size(32, 40), {
-    offset: new kakao.maps.Point(16, 40),
+  const image = new kakao.maps.MarkerImage(url, new kakao.maps.Size(size[0], size[1]), {
+    offset: new kakao.maps.Point(tip[0], tip[1]),
   });
-  return new kakao.maps.Marker({
-    map,
-    position: new kakao.maps.LatLng(lat, lng),
-    image,
-    title: store.name,
-  });
+  return new kakao.maps.Marker({ map, position: new kakao.maps.LatLng(lat, lng), image, title: name });
+}
+
+function createRankMarker(
+  map: kakao.maps.Map,
+  store: Pick<Store, "name">,
+  rank: number,
+  dimmed: boolean,
+  lat: number,
+  lng: number,
+  useMedal = false
+): kakao.maps.Marker {
+  // 네 픽 게시판 핀만 1~3위를 빨간 핀 안 금·은·동 메달로 그린다. 홈·내 픽만 보기는 빨간 숫자 핀
+  const medal = useMedal ? getMedalColors(rank) : null;
+  if (medal) {
+    const medalSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="42" viewBox="0 0 32 42" opacity="${dimmed ? 0.5 : 1}">
+    ${medalPinSvgBody(rank, medal)}
+  </svg>`;
+    return svgMarker(map, store.name, medalSvg, [32, 40], [16, 40], lat, lng);
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="42" viewBox="0 0 32 42" opacity="${dimmed ? 0.5 : 1}">
+    ${rankPinSvgBody(rank)}
+  </svg>`;
+  return svgMarker(map, store.name, svg, [32, 40], [16, 40], lat, lng);
 }
 
 // ── 겹치는 마커 나선형 오프셋 ────────────────────────────
@@ -176,8 +199,8 @@ function createLocationDot(map: kakao.maps.Map, lat: number, lng: number): kakao
 interface MapViewProps {
   initialPanel?: PanelView;
   /**
-   * 웹 사이드바의 네 픽 화면 자리(빈 요소)를 알려 준다. initialPanel이 "nepick"일 때 쓴다.
-   * 네 픽 화면은 ResponsiveNepickLayout이 그리고 이 자리로 옮겨 붙인다 (화면 모드가 바뀌어도 상태 유지)
+   * 웹 사이드바의 네 픽 화면 자리(빈 요소)를 알려 준다. initialPanel이 "board"일 때 쓴다.
+   * 네 픽 화면은 ResponsiveBoardLayout이 그리고 이 자리로 옮겨 붙인다 (화면 모드가 바뀌어도 상태 유지)
    */
   onPanelSlotChange?: (element: HTMLDivElement | null) => void;
 }
@@ -216,6 +239,8 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
   const [userPosition, setUserPosition] = useState<{ lat: number; lng: number } | null>(null);
   // tapMode: 지도 배경 탭으로 가게 선택 시 랭킹 마커 숨기고 단일 핀만 표시
   const [tapMode, setTapMode] = useState(false);
+  // 준비된 지도. 네 픽 게시판 핀(useBoardMapPins)이 지도 준비를 알아야 해서 상태로도 둔다
+  const [readyMap, setReadyMap] = useState<kakao.maps.Map | null>(null);
 
   const sheetDefaultSnap = cardOpenedRef.current ? "collapsed" : "half" as const;
   const isMapFull = snap === "collapsed";
@@ -279,7 +304,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
 
   useEffect(() => {
     // 네 픽 화면의 지도는 홈 패널 전환 이벤트를 받지 않는다 (홈으로 이동하기 전에 사이드바가 바뀌지 않도록)
-    if (initialPanel === "nepick") return;
+    if (initialPanel === "board") return;
     const handlePanelView = (event: Event) => {
       const nextView = (event as CustomEvent<PanelView>).detail;
       if (!["ranking", "mypick", "profile"].includes(nextView)) return;
@@ -308,7 +333,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
   }, [isAuthReady, isAuthenticated, panelView]);
 
   useEffect(() => {
-    if (initialPanel === "nepick") return;
+    if (initialPanel === "board") return;
     const handleHomeReset = () => {
       setPanelView("ranking");
       setIsMyPickMapMode(false);
@@ -455,7 +480,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
     }
   }, [getDesktopInsets, isDesktopLayout]);
 
-  const fitStoresToVisibleMap = useCallback((map: kakao.maps.Map, stores: Store[]) => {
+  const fitStoresToVisibleMap = useCallback((map: kakao.maps.Map, stores: Pick<Store, "lat" | "lng">[]) => {
     if (stores.length === 0) return;
 
     if (stores.length === 1) {
@@ -480,6 +505,49 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
       insets.left
     );
   }, [getFitInsets, panToVisible]);
+
+  // 웹 네 픽 게시판: 그 게시판 가게만 순위 핀으로 보인다 (boardPins가 null이 아니면 랭킹 핀 대신)
+  const createBoardMarker = useCallback(
+    (map: kakao.maps.Map, pin: BoardMapPin, dimmed: boolean) => createRankMarker(map, pin, pin.rank, dimmed, pin.lat, pin.lng, true),
+    []
+  );
+  const panToBoardPin = useCallback(
+    (map: kakao.maps.Map, pin: BoardMapPin) => panToVisible(map, pin.lat, pin.lng),
+    [panToVisible]
+  );
+  // 게시판 가게를 고르면(카드나 핀을 누름) 홈 지도처럼 지도 아래에 가게 카드를 띄운다. 가게 정보는 공용 stores에서 읽는다
+  const boardSelectIdRef = useRef(0);
+  const handleBoardPinSelect = useCallback(async (pin: BoardMapPin) => {
+    const selectId = ++boardSelectIdRef.current;
+    try {
+      const supabase = createClient();
+      const { data, error } = await supabase.from("stores").select("*").eq("id", pin.storeId).maybeSingle();
+      if (error) throw error;
+      if (!data || selectId !== boardSelectIdRef.current) return;
+      cardOpenedRef.current = true;
+      setTapMode(false);
+      setSelectedStore(data as Store);
+      setSelectedRank(pin.rank);
+    } catch {
+      // 카드를 못 띄워도 지도 이동과 목록 스크롤은 그대로 된다
+    }
+  }, []);
+  const { pins: boardPins, clearFocus: clearBoardFocus } = useBoardMapPins({
+    enabled: initialPanel === "board",
+    map: readyMap,
+    createMarker: createBoardMarker,
+    fitToPins: fitStoresToVisibleMap,
+    panToPin: panToBoardPin,
+    onSelect: handleBoardPinSelect,
+  });
+  const isBoardPinView = boardPins !== null;
+
+  // 게시판에 들어가거나 나가면 앞 화면에서 띄운 가게 카드를 닫는다 (게시판 순위와 랭킹 순위가 섞이지 않게)
+  const [cardBoardMode, setCardBoardMode] = useState(isBoardPinView);
+  if (cardBoardMode !== isBoardPinView) {
+    setCardBoardMode(isBoardPinView);
+    setSelectedStore(null);
+  }
 
   const loadMyPickStores = useCallback(async () => {
     setIsMyPickLoading(true);
@@ -546,6 +614,9 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
     markersRef.current.forEach((m) => m.setMap(null));
     markersRef.current = [];
 
+    // 네 픽 게시판 핀을 보이는 동안은 랭킹 핀을 그리지 않는다
+    if (isBoardPinView) return;
+
     if (tapMode) {
       // 지도 탭으로 선택된 경우 단일 마커만 표시
       if (selectedStore) {
@@ -582,6 +653,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
       markersRef.current = [];
     };
   }, [
+    isBoardPinView,
     isMyPickOnlyView,
     myPickStores,
     panelStores,
@@ -607,6 +679,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
     map.setCenter(new kakao.maps.LatLng(pos.lat, pos.lng));
     setSearchPosition({ lat: pos.lat, lng: pos.lng });
     geocoderRef.current = new kakao.maps.services.Geocoder();
+    setReadyMap(map);
 
     const refetch = () => {
       if (myPickModeRef.current) {
@@ -806,9 +879,11 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
   }, [isLocating, fetchStores, getBounds, fetchRegion]);
 
   const handleCloseCard = useCallback(() => {
+    boardSelectIdRef.current += 1;
     setSelectedStore(null);
     setTapMode(false);
-  }, []);
+    clearBoardFocus();
+  }, [clearBoardFocus]);
 
   // 시트 푸터의 "지도보기" 버튼 핸들러
   const handleCollapse = useCallback(() => {
@@ -939,7 +1014,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
 
   // 플로팅 버튼 위치: 카드 열림 → 카드 위, collapsed → 시트(88px)+gap(8px) 위
   // 랭킹과 네 픽은 비로그인도 볼 수 있다
-  const isPublicPanel = panelView === "ranking" || panelView === "nepick";
+  const isPublicPanel = panelView === "ranking" || panelView === "board";
 
   if (!isAuthReady && !isPublicPanel) {
     return (
@@ -993,7 +1068,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
                     {isMyPickOnlyView ? "내 픽 지도" : "맛집 랭킹"}
                   </p>
                   <p className="mt-0.5 truncate text-[18px] font-[800] leading-snug text-text-primary">
-                    {isMyPickOnlyView ? "내가 기록한 맛집" : rankingRegionName || "불러오는 중..."}
+                    {isMyPickOnlyView ? "내가 기록한 맛집" : rankingRegionName || "불러오는 중…"}
                   </p>
                 </div>
                 {isAuthenticated && (
@@ -1041,7 +1116,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
                     {isMyPickOnlyView ? "아직 내가 픽한 맛집이 없어요" : "이 지역에 기록된 가게가 없어요"}
                   </p>
                   <p className="mt-1 text-[13px]">
-                    {isMyPickOnlyView ? "내 픽을 추가하면 지도에 표시됩니다" : "지도를 이동하거나 첫 기록을 남겨보세요!"}
+                    {isMyPickOnlyView ? "내 픽을 추가하면 지도에 표시돼요" : "지도를 이동하거나 첫 기록을 남겨 보세요"}
                   </p>
                 </div>
               ) : (
@@ -1055,7 +1130,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
               )}
             </div>
           </>
-        ) : panelView === "nepick" ? (
+        ) : panelView === "board" ? (
           <div ref={onPanelSlotChange} className="flex min-h-0 flex-1 flex-col" />
         ) : (
           <HomePanelContent
@@ -1113,7 +1188,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
           style={{ bottom: "96px", transition: "bottom 0.3s ease-out" }}
         >
           <span>🏆</span>
-          <span>랭킹보기</span>
+          <span>랭킹 보기</span>
         </button>
       ) : !isMapFull && !selectedStore && !isMyPickOnlyView && (
         <button
@@ -1125,7 +1200,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
           }}
         >
           <span>🗺️</span>
-          <span>지도보기</span>
+          <span>지도 보기</span>
         </button>
       )}
 
@@ -1186,7 +1261,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
         isOpen={showNoPickModal}
         onClose={() => setShowNoPickModal(false)}
         variant="dialog"
-        title="아직 내 픽이 없어요!"
+        title="아직 내 픽이 없어요"
         footer={
           <div className="flex gap-2">
             <Button variant="secondary" size="md" fullWidth onClick={() => setShowNoPickModal(false)}>
@@ -1198,7 +1273,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
           </div>
         }
       >
-        <p className="text-[14px] text-text-secondary">내 픽을 기록하러 가볼까요?</p>
+        <p className="text-[14px] text-text-secondary">내 픽을 기록하러 가 볼까요?</p>
       </Modal>
 
     </>

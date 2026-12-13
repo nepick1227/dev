@@ -51,9 +51,9 @@ export interface Record {
 
 // ── 네 픽 게시판 ────────────────────────────────────────
 // 브라우저에서 직접 읽거나 쓸 수 없는 테이블입니다.
-// app/api 서버 라우트가 service_role로 nepick_* 함수를 호출합니다.
+// app/api 서버 라우트가 service_role로 board_* 함수를 호출합니다.
 
-export interface NepickBoard {
+export interface Board {
   id: number;
   slug: string; // 주소용 이름 (영문 소문자, 숫자, 하이픈)
   food_name: string;
@@ -62,18 +62,18 @@ export interface NepickBoard {
   created_at: string;
 }
 
-export interface NepickBoardStore {
+export interface BoardStore {
   id: number;
-  board_id: number; // → nepick_boards.id
+  board_id: number; // → yourpick_boards.id
   store_id: number; // → stores.id
   created_by: string | null; // UUID → profiles.id
   is_hidden: boolean; // 운영자 숨김
   created_at: string;
 }
 
-export interface NepickPost {
+export interface BoardPost {
   id: number;
-  board_store_id: number; // → nepick_board_stores.id
+  board_store_id: number; // → yourpick_stores.id
   user_id: string; // UUID → profiles.id
   body: string; // 1~200자
   is_hidden: boolean; // 운영자 숨김
@@ -81,23 +81,23 @@ export interface NepickPost {
   created_at: string;
 }
 
-export interface NepickPick {
+export interface BoardPick {
   id: number;
-  board_id: number; // → nepick_boards.id (게시판마다 한 사람 한 곳)
-  board_store_id: number; // → nepick_board_stores.id
+  board_id: number; // → yourpick_boards.id (게시판마다 한 사람 한 곳)
+  board_store_id: number; // → yourpick_stores.id
   user_id: string; // UUID → profiles.id
-  reason_post_id: number; // → nepick_posts.id
+  reason_post_id: number; // → yourpick_posts.id
   created_at: string;
 }
 
-export interface NepickVote {
-  board_store_id: number; // → nepick_board_stores.id
+export interface BoardVote {
+  board_store_id: number; // → yourpick_stores.id
   user_id: string; // UUID → profiles.id
   value: 1 | -1; // 추천 / 비추천
   created_at: string;
 }
 
-export interface NepickReport {
+export interface BoardReport {
   id: number;
   reporter_id: string; // UUID → profiles.id
   board_store_id: number | null; // 가게 신고일 때
@@ -106,7 +106,7 @@ export interface NepickReport {
   created_at: string;
 }
 
-export interface NepickSuggestion {
+export interface BoardSuggestion {
   id: number;
   user_id: string; // UUID → profiles.id
   food_name: string;
@@ -116,8 +116,8 @@ export interface NepickSuggestion {
 
 // ── 네 픽 함수 결과 타입 ────────────────────────────────
 
-/** nepick_list_boards() */
-export interface NepickBoardSummary {
+/** yourpick_list() */
+export interface BoardSummary {
   board_id: number;
   slug: string;
   food_name: string;
@@ -127,8 +127,8 @@ export interface NepickBoardSummary {
   top_nepick_index: number | null;
 }
 
-/** nepick_list_board_stores(p_board_id, p_viewer_id) */
-export interface NepickBoardStoreItem {
+/** yourpick_list_stores(p_board_id, p_viewer_id) */
+export interface BoardStoreItem {
   board_store_id: number;
   store_id: number;
   name: string;
@@ -143,26 +143,34 @@ export interface NepickBoardStoreItem {
   my_vote: 1 | 0 | -1;
 }
 
-/** nepick_list_posts(p_board_id, p_viewer_id, p_board_store_id, p_per_store) */
-export interface NepickPostItem {
+/** yourpick_list_posts(p_board_id, p_viewer_id, p_board_store_id, p_per_store) */
+export interface BoardPostItem {
   post_id: number;
   board_store_id: number;
   nickname: string | null; // 탈퇴한 사용자는 null
   body: string;
   is_picker: boolean; // [추천완료] 딱지
   is_mine: boolean;
+  /** 답글이면 원 댓글 id. 일반 댓글은 null */
+  parent_post_id: number | null;
+  /** 원 댓글이 지워졌지만 답글이 남아 자리만 보여 줄 때. 이때 nickname·body는 비어 있다 */
+  removed: "deleted" | "hidden" | null;
+  /** 일반 댓글에 달린 보이는 답글 수 (답글은 0) */
+  reply_count: number;
   created_at: string;
+  /** 본인이 고친 시각. 화면에 (수정됨) 표시 */
+  edited_at: string | null;
 }
 
-/** nepick_list_store_badges(p_store_id) */
-export interface NepickStoreBadge {
+/** yourpick_list_store_badges(p_store_id) */
+export interface BoardStoreBadge {
   slug: string;
   food_name: string;
   nepick_index: number;
 }
 
-/** nepick_pick_store(...) */
-export interface NepickPickResult {
+/** yourpick_pick_store(...) */
+export interface BoardPickResult {
   board_store_id: number;
   post_id: number;
   previous_board_store_id: number | null;
@@ -173,26 +181,27 @@ export interface NepickPickResult {
   edited_post?: boolean;
 }
 
-// nepick_begin_write, nepick_insert_post, nepick_clean_text,
-// nepick_board_store_is_writable, nepick_board_store_is_visible은
+// yourpick_begin_write, yourpick_insert_post, yourpick_clean_text,
+// yourpick_store_is_writable, yourpick_store_is_visible은
 // 다른 DB 함수 안에서만 쓰므로 서버에서 직접 부르지 않는다.
 
 /** 네 픽 쓰기 함수가 내는 오류 이름. 서버 라우트에서 안내 문구로 바꾼다 */
-export type NepickErrorCode =
-  | "nepick_authentication_required"
-  | "nepick_profile_inactive"
-  | "nepick_invalid_text"
-  | "nepick_rate_limited"
-  | "nepick_board_not_found"
-  | "nepick_store_not_found"
-  | "nepick_store_hidden"
-  | "nepick_already_picked"
-  | "nepick_switch_required"
-  | "nepick_post_not_found"
-  | "nepick_invalid_vote"
-  | "nepick_vote_on_my_pick"
-  | "nepick_invalid_report"
-  | "nepick_already_reported";
+export type BoardErrorCode =
+  | "board_authentication_required"
+  | "board_profile_inactive"
+  | "board_invalid_text"
+  | "board_rate_limited"
+  | "board_not_found"
+  | "board_store_not_found"
+  | "board_store_hidden"
+  | "board_already_picked"
+  | "board_switch_required"
+  | "board_post_not_found"
+  | "board_invalid_vote"
+  | "board_vote_on_my_pick"
+  | "board_invalid_report"
+  | "board_already_reported"
+  | "board_report_reason_required";
 
 // ── 조인 타입 ───────────────────────────────────────────
 

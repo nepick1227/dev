@@ -104,12 +104,12 @@ export default function TermsContent({ content, className = "" }: TermsContentPr
 
         return (
           <div key={index} className="my-1 overflow-hidden rounded-[14px] border border-border">
-            <table className="w-full table-fixed border-collapse text-left text-[12.5px] leading-[1.55] md:text-[13px]">
+            <table className="w-full table-fixed border-collapse text-left text-[12px] leading-relaxed md:text-[13px]">
               <colgroup>
                 <col className="w-[36%]" />
                 <col className="w-[64%]" />
               </colgroup>
-              <thead className="bg-[#F6F7F9] text-text-primary">
+              <thead className="bg-bg-soft text-text-primary">
                 <tr>
                   {block.headers.map((header) => (
                     <th key={header} scope="col" className="px-3 py-2.5 font-bold md:px-4 md:py-3">

@@ -18,10 +18,10 @@ export default function WithdrawalDonePage() {
           <div className="flex h-[60px] w-[60px] items-center justify-center rounded-full bg-bg-soft text-[26px] text-success md:h-16 md:w-16 md:text-[28px]">
             ✓
           </div>
-          <h1 className="mt-5 text-[18px] font-[800] text-text-primary md:text-[19px]">
+          <h1 className="mt-5 text-[18px] font-[800] text-text-primary md:text-[20px]">
             탈퇴가 완료되었어요
           </h1>
-          <p className="mt-2 text-[13.5px] text-text-description md:text-[14px]">
+          <p className="mt-2 text-[13px] text-text-description md:text-[14px]">
             그동안 네픽을 이용해 주셔서 감사합니다.
           </p>
           <Link

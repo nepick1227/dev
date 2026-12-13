@@ -60,21 +60,21 @@ export default function ImageUpload({ value, onChange, onError }: ImageUploadPro
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={previewUrl}
-            alt="업로드 이미지 미리보기"
+            alt="업로드한 사진 미리보기"
             className="h-52.5 w-full object-cover"
           />
           <div className="absolute right-3 top-3 flex flex-col gap-2">
             <button
               onClick={() => inputRef.current?.click()}
               className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 shadow-[0_2px_8px_rgba(17,24,39,0.10)] transition-colors"
-              aria-label="이미지 변경"
+              aria-label="사진 변경"
             >
               <EditIcon size={18} color="var(--color-text-body)" />
             </button>
             <button
               onClick={handleRemove}
               className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 shadow-[0_2px_8px_rgba(17,24,39,0.10)] transition-colors"
-              aria-label="이미지 제거"
+              aria-label="사진 제거"
             >
               <TrashIcon size={18} color="var(--color-text-body)" />
             </button>
@@ -84,7 +84,7 @@ export default function ImageUpload({ value, onChange, onError }: ImageUploadPro
         <div>
           <button
             onClick={() => inputRef.current?.click()}
-            className="flex h-24 w-full flex-col items-center justify-center gap-1.5 rounded-[13px] border-[1.5px] border-dashed border-[#D8DADE] transition-colors active:bg-bg"
+            className="flex h-24 w-full flex-col items-center justify-center gap-1.5 rounded-[13px] border-[1.5px] border-dashed border-border-strong transition-colors active:bg-bg"
           >
             <CameraIcon size={26} color="var(--color-text-tertiary)" />
             <span className="text-[13px] text-text-tertiary">

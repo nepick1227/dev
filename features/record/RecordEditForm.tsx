@@ -139,7 +139,7 @@ export default function RecordEditForm({
     try {
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error("로그인이 필요합니다");
+      if (!user) throw new Error("로그인이 필요해요");
 
       let imageUrl: string | null = record.image_url;
 
@@ -251,11 +251,11 @@ export default function RecordEditForm({
         footer={
           <div className="flex gap-2.5">
             <Button variant="secondary" fullWidth onClick={() => setShowImageDeleteModal(false)}>취소</Button>
-            <Button fullWidth onClick={handleConfirmImageDelete}>삭제</Button>
+            <Button variant="danger" fullWidth onClick={handleConfirmImageDelete}>삭제</Button>
           </div>
         }
       >
-        <p className="text-[14px] leading-relaxed text-text-secondary">저장 시 기존 사진이 삭제됩니다.</p>
+        <p className="text-[14px] leading-relaxed text-text-secondary">저장하면 기존 사진이 삭제돼요.</p>
       </Modal>
 
       <Modal
@@ -275,7 +275,7 @@ export default function RecordEditForm({
         }
       >
         <p className="text-[14px] leading-relaxed text-text-secondary">
-          삭제된 기록은 복구할 수 없습니다.
+          삭제한 기록은 복구할 수 없어요.
         </p>
       </Modal>
 
@@ -294,19 +294,19 @@ export default function RecordEditForm({
             {previewUrl ? (
               <div className="relative overflow-hidden rounded-[13px]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={previewUrl} alt="이미지 미리보기" className="h-52.5 w-full object-cover" />
+                <img src={previewUrl} alt="사진 미리보기" className="h-52.5 w-full object-cover" />
                 <div className="absolute right-3 top-3 flex flex-col gap-2">
                   <button
                     onClick={() => imageInputRef.current?.click()}
                     className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 shadow-[0_2px_8px_rgba(17,24,39,0.10)] transition-colors"
-                    aria-label="이미지 변경"
+                    aria-label="사진 변경"
                   >
                     <EditIcon size={18} color="var(--color-text-body)" />
                   </button>
                   <button
                     onClick={handleRemoveImage}
                     className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 shadow-[0_2px_8px_rgba(17,24,39,0.10)] transition-colors"
-                    aria-label="이미지 제거"
+                    aria-label="사진 제거"
                   >
                     <TrashIcon size={18} color="var(--color-text-body)" />
                   </button>
@@ -315,11 +315,11 @@ export default function RecordEditForm({
             ) : (
               <button
                 onClick={() => imageInputRef.current?.click()}
-                className="flex h-24 w-full flex-col items-center justify-center gap-1.5 rounded-[13px] border-[1.5px] border-dashed border-[#D8DADE] transition-colors active:bg-bg"
+                className="flex h-24 w-full flex-col items-center justify-center gap-1.5 rounded-[13px] border-[1.5px] border-dashed border-border-strong transition-colors active:bg-bg"
               >
                 <CameraIcon size={26} color="var(--color-text-tertiary)" />
                 <span className="text-[13px] text-text-tertiary">사진을 추가해 보세요</span>
-                <span className="text-[11px] text-text-secondary opacity-70">JPG, PNG, WebP, HEIC · 최대 5MB</span>
+                <span className="text-[11px] text-text-secondary opacity-70">JPG, PNG, WebP, HEIC, HEIF · 최대 5MB</span>
               </button>
             )}
           </section>
@@ -339,8 +339,9 @@ export default function RecordEditForm({
 
           {/* 방문 일시 */}
           <section className="mb-6 md:mb-5">
-            <label className="mb-[9px] block text-[14.5px] font-bold text-text-primary">
+            <label className="mb-[9px] block text-[14px] font-bold text-text-primary">
               방문일시
+              <span className="ml-1 text-primary">*</span>
             </label>
             <div className="flex gap-2">
               <div className="min-w-0 flex-1 md:flex-[1.4]">
@@ -358,16 +359,18 @@ export default function RecordEditForm({
 
           {/* 추천 여부 */}
           <section className="mb-6 md:mb-5">
-            <p className="mb-[9px] text-[14.5px] font-bold text-text-primary">
+            <p className="mb-[9px] text-[14px] font-bold text-text-primary">
               내 입맛엔 어땠나요?
+              <span className="ml-1 text-primary">*</span>
             </p>
             <RatingSelector value={recommendation} onChange={setRecommendation} />
           </section>
 
           {/* 코멘트 */}
           <section className="mb-6">
-            <label className="mb-[9px] block text-[14.5px] font-bold text-text-primary">
+            <label className="mb-[9px] block text-[14px] font-bold text-text-primary">
               코멘트
+              <span className="ml-1 text-primary">*</span>
             </label>
             <Textarea
               value={comment}

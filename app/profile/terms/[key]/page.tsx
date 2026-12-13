@@ -31,7 +31,7 @@ export default async function TermsViewPage({ params }: Props) {
           <div className="p-5 md:p-0">
             <TermsContent
               content={terms.content}
-              className="w-full rounded-[18px] bg-surface text-[14px] leading-7 md:rounded-[20px] md:border md:border-divider md:p-8"
+              className="w-full rounded-[18px] bg-surface text-[14px] leading-prose md:rounded-[20px] md:border md:border-divider md:p-8"
             />
           </div>
         </div>

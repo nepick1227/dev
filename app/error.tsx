@@ -48,7 +48,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
             <path d="M23 4v6h-6" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             <path d="M20.49 15a9 9 0 11-2.12-9.36L23 10" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          새로고침 하기
+          새로고침하기
         </Button>
       </div>
     </div>

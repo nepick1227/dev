@@ -137,7 +137,7 @@ export async function POST(req: NextRequest) {
 
   if (!KAKAO_REST_API_KEY) {
     return NextResponse.json(
-      { error: "장소 검증 설정이 누락되었습니다." },
+      { error: "장소 검증 설정이 누락됐어요" },
       { status: 503 }
     );
   }
@@ -150,19 +150,19 @@ export async function POST(req: NextRequest) {
     !isValidCoordinate(body.x, 124, 132) ||
     !isValidCoordinate(body.y, 33, 39)
   ) {
-    return NextResponse.json({ error: "잘못된 가게 정보입니다." }, { status: 400 });
+    return NextResponse.json({ error: "잘못된 가게 정보예요" }, { status: 400 });
   }
 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) {
-    return NextResponse.json({ error: "로그인이 필요합니다." }, { status: 401 });
+    return NextResponse.json({ error: "로그인이 필요해요" }, { status: 401 });
   }
 
   try {
     const place = await findVerifiedKakaoPlace(body);
     if (!place) {
-      return NextResponse.json({ error: "카카오에서 확인된 가게만 저장할 수 있습니다." }, { status: 400 });
+      return NextResponse.json({ error: "카카오에서 확인된 가게만 저장할 수 있어요" }, { status: 400 });
     }
 
     const storeData: StoreInsert = {
@@ -184,7 +184,7 @@ export async function POST(req: NextRequest) {
     console.error("[StoreResolve]", message);
     if (message === "store_admin_config_missing") {
       return NextResponse.json(
-        { error: "가게 저장 설정이 누락되었습니다." },
+        { error: "가게 저장 설정이 누락됐어요" },
         { status: 503 }
       );
     }
@@ -194,6 +194,6 @@ export async function POST(req: NextRequest) {
         { status: 429 }
       );
     }
-    return NextResponse.json({ error: "가게 정보를 확인하지 못했습니다." }, { status: 500 });
+    return NextResponse.json({ error: "가게 정보를 확인하지 못했어요" }, { status: 500 });
   }
 }

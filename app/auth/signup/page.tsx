@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import type { User } from "@supabase/supabase-js";
 
 import { createClient } from "@/lib/supabase/client";
 import { pushGtmEvent } from "@/lib/analytics/gtm";
@@ -9,8 +10,9 @@ import { useToast } from "@/hooks/use-toast";
 import Toast from "@/components/ui/Toast";
 import Spinner from "@/components/ui/Spinner";
 import Button from "@/components/ui/Button";
+import OptionalMark from "@/components/ui/OptionalMark";
 import Textarea from "@/components/ui/Textarea";
-import { NepickLogo } from "@/components/ui/icons";
+import { CircleCheckIcon, CircleErrorIcon, NepickLogo } from "@/components/ui/icons";
 import { validateNickname } from "@/utils/validation";
 import DatePicker from "@/components/ui/DatePicker";
 import { getSafeAuthNextPath } from "@/lib/auth-redirect";
@@ -18,6 +20,14 @@ import { getSafeAuthNextPath } from "@/lib/auth-redirect";
 // ── 타입 ─────────────────────────────────────────────
 type Gender = "male" | "female" | "unknown";
 type NicknameStatus = null | "checking" | "ok" | "taken" | "error";
+
+// 소셜 계정 이름을 기본 닉네임으로 사용 (영숫자+한글만, 최대 12자).
+// 닉네임 규칙(길이·금칙어 등)에 맞지 않으면 유저+아이디 끝 4자리
+function getDefaultNickname(user: User): string {
+  const rawName = (user.user_metadata?.full_name as string | undefined) ?? "";
+  const cleanName = rawName.replace(/[^가-힣a-zA-Z0-9]/g, "").slice(0, 12);
+  return validateNickname(cleanName).isValid ? cleanName : `유저${user.id.slice(-4)}`;
+}
 
 // ── 메인: 회원가입 프로필 입력 ───────────────────────
 function SignupContent() {
@@ -36,6 +46,10 @@ function SignupContent() {
   const [intro, setIntro] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const nicknameTouchedRef = useRef(false);
+  // 마지막으로 시작한 확인 요청 번호. 늦게 도착한 이전 응답이 결과를 덮어쓰지 않게 한다
+  const checkSeqRef = useRef(0);
+  const [checkedNickname, setCheckedNickname] = useState("");
 
   // 뒤로가기 → 에러 페이지로 강제 이동 (회원가입 중단 방지)
   useEffect(() => {
@@ -47,6 +61,7 @@ function SignupContent() {
 
   // ── 닉네임 실시간 검증 + 중복 확인 ─────────────────
   const checkNickname = useCallback(async (value: string) => {
+    const seq = ++checkSeqRef.current;
     const result = validateNickname(value);
     if (!result.isValid) {
       setNicknameStatus("error");
@@ -62,14 +77,16 @@ function SignupContent() {
       "is_active_nickname_available",
       { p_nickname: value.trim() }
     );
+    if (seq !== checkSeqRef.current) return;
 
     if (error) {
       setNicknameStatus("error");
-      setNicknameMessage("닉네임 확인에 실패했습니다. 다시 시도해 주세요.");
+      setNicknameMessage("닉네임 확인에 실패했어요. 다시 시도해 주세요.");
     } else if (!isAvailable) {
       setNicknameStatus("taken");
       setNicknameMessage("이미 사용 중인 닉네임이에요");
     } else {
+      setCheckedNickname(value);
       setNicknameStatus("ok");
       setNicknameMessage("사용 가능한 닉네임이에요");
     }
@@ -78,7 +95,13 @@ function SignupContent() {
   const handleNicknameChange = useCallback(
     (value: string) => {
       if (value.length > 12) return;
+      nicknameTouchedRef.current = true;
       setNickname(value);
+
+      // 값이 바뀌면 이전 확인 결과와 대기 중인 확인을 모두 무효로 한다 (확인 전 값으로 가입 방지)
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+      checkSeqRef.current += 1;
+      setCheckedNickname("");
 
       if (!value) {
         setNicknameStatus(null);
@@ -86,21 +109,36 @@ function SignupContent() {
         return;
       }
 
-      if (debounceRef.current) clearTimeout(debounceRef.current);
+      setNicknameStatus("checking");
+      setNicknameMessage("중복 확인 중");
       debounceRef.current = setTimeout(() => checkNickname(value), 500);
     },
     [checkNickname]
   );
 
+  // 기본 닉네임을 입력칸에 미리 채워 두고 바로 중복 확인 (사용자가 이미 입력했으면 건드리지 않음)
+  useEffect(() => {
+    let cancelled = false;
+    void createClient().auth.getUser().then(({ data: { user } }) => {
+      if (cancelled || !user || nicknameTouchedRef.current) return;
+      const defaultNickname = getDefaultNickname(user);
+      setNickname(defaultNickname);
+      void checkNickname(defaultNickname);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [checkNickname]);
+
   // ── 저장 ────────────────────────────────────────────
   const handleSubmit = useCallback(async () => {
-    if (nicknameStatus !== "ok" || isSaving) return;
+    if (nicknameStatus !== "ok" || checkedNickname !== nickname || isSaving) return;
     setIsSaving(true);
 
     try {
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error("로그인 정보를 확인할 수 없습니다");
+      if (!user) throw new Error("로그인 정보를 확인할 수 없어요");
 
       const { error } = await supabase.from("profiles").upsert({
         id: user.id,
@@ -126,11 +164,11 @@ function SignupContent() {
       setTimeout(() => router.push(nextPath), 800);
     } catch (err) {
       console.error("[Signup]", err instanceof Error ? err.message : "unknown error");
-      showToast("저장에 실패했습니다. 다시 시도해 주세요.");
+      showToast("저장에 실패했어요. 다시 시도해 주세요.");
     } finally {
       setIsSaving(false);
     }
-  }, [nickname, nicknameStatus, birthDate, gender, intro, marketingAgree, isSaving, nextPath, router, showToast]);
+  }, [nickname, nicknameStatus, checkedNickname, birthDate, gender, intro, marketingAgree, isSaving, nextPath, router, showToast]);
 
   // ── 나중에 입력 ──────────────────────────────────────
   const handleSkip = useCallback(async () => {
@@ -142,10 +180,7 @@ function SignupContent() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error();
 
-      // 소셜 계정 display_name을 닉네임 기본값으로 사용 (영숫자+한글만, 최대 12자)
-      const rawName = (user.user_metadata?.full_name as string | undefined) ?? "";
-      const cleanName = rawName.replace(/[^가-힣a-zA-Z0-9]/g, "").slice(0, 12);
-      const defaultNickname = cleanName.length >= 2 ? cleanName : `유저${user.id.slice(-4)}`;
+      const defaultNickname = getDefaultNickname(user);
       const { error } = await supabase.from("profiles").upsert({
         id: user.id,
         nickname: defaultNickname,
@@ -154,7 +189,7 @@ function SignupContent() {
       });
       if (error) {
         if (error.code === "23505") {
-          showToast("기본 닉네임이 이미 사용 중입니다. 닉네임을 직접 입력해 주세요.");
+          showToast("기본 닉네임이 이미 사용 중이에요. 닉네임을 직접 입력해 주세요.");
           return;
         }
         throw error;
@@ -165,7 +200,7 @@ function SignupContent() {
       setTimeout(() => router.push(nextPath), 800);
     } catch (err) {
       console.error("[SignupSkip]", err instanceof Error ? err.message : "unknown error");
-      showToast("오류가 발생했습니다. 다시 시도해 주세요.");
+      showToast("오류가 발생했어요. 다시 시도해 주세요.");
     } finally {
       setIsSaving(false);
     }
@@ -184,7 +219,7 @@ function SignupContent() {
     : nicknameStatus === "checking" ? "text-text-secondary"
     : "text-primary";
 
-  const canSubmit = nicknameStatus === "ok" && !isSaving;
+  const canSubmit = nicknameStatus === "ok" && checkedNickname === nickname && !isSaving;
 
   return (
     <div className="page-container auth-form-page">
@@ -197,13 +232,13 @@ function SignupContent() {
           <h2 className="mt-5 text-[20px] font-[800] text-text-primary md:mt-[22px] md:text-[22px]">
             프로필을 설정해 주세요
           </h2>
-          <p className="mt-[7px] text-[13.5px] leading-relaxed text-text-description md:mt-2 md:text-[14px]">
+          <p className="mt-[7px] text-[13px] leading-relaxed text-text-description md:mt-2 md:text-[14px]">
             나중에 프로필 탭에서 수정할 수 있어요.
           </p>
         </div>
 
         <div className="nepick-fade-in mt-[26px] [animation-delay:50ms] md:mt-7">
-          <label className="mb-[9px] block text-[14.5px] font-bold text-text-primary">
+          <label className="mb-[9px] block text-[14px] font-bold text-text-primary">
             닉네임 <span className="text-primary">*</span>
           </label>
           <div className="relative">
@@ -211,7 +246,7 @@ function SignupContent() {
               type="text"
               value={nickname}
               onChange={(e) => handleNicknameChange(e.target.value)}
-              placeholder="2~12자, 특수문자는 _ . 만 가능"
+              placeholder="2~12자, 특수문자는 _와 .만 가능"
               className={[
                 "h-[52px] w-full rounded-[12px] border-[1.5px] bg-surface px-[15px] pr-12 text-[15px] text-text-primary outline-none transition-colors duration-200 placeholder:text-text-muted",
                 inputBorderClass,
@@ -222,33 +257,27 @@ function SignupContent() {
             <div className="absolute right-3.5 top-1/2 -translate-y-1/2">
               {nicknameStatus === "checking" && <Spinner size={16} />}
               {nicknameStatus === "ok" && (
-                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-                  <circle cx="9" cy="9" r="9" fill="var(--color-success)" />
-                  <path d="M5 9.5L7.5 12L13 6.5" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
+                <CircleCheckIcon />
               )}
               {(nicknameStatus === "error" || nicknameStatus === "taken") && (
-                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-                  <circle cx="9" cy="9" r="9" fill="var(--color-primary)" />
-                  <path d="M6 6L12 12M12 6L6 12" stroke="white" strokeWidth="2" strokeLinecap="round" />
-                </svg>
+                <CircleErrorIcon />
               )}
             </div>
           </div>
           <div className="mt-1.5 flex items-center justify-between px-1">
-            <span className={["text-[12.5px] font-semibold", nicknameMessage ? msgColorClass : "text-transparent"].join(" ")}>
-              {nicknameMessage || "ㅤ"}
+            <span className={["min-h-[1lh] text-[12px] font-semibold", msgColorClass].join(" ")} aria-live="polite">
+              {nicknameMessage}
             </span>
-            <span className="ml-auto shrink-0 text-[12.5px] font-semibold text-text-description">
+            <span className="ml-auto shrink-0 text-[12px] font-semibold text-text-description">
               {nickname.length}/12
             </span>
           </div>
         </div>
 
         <div className="nepick-fade-in mt-[18px] [animation-delay:100ms] md:mt-5">
-          <label className="mb-[9px] block text-[14.5px] font-bold text-text-primary">
-            생년월일{" "}
-            <span className="font-medium text-text-tertiary">선택</span>
+          <label className="mb-[9px] block text-[14px] font-bold text-text-primary">
+            생년월일
+            <OptionalMark />
           </label>
           <DatePicker
             value={birthDate}
@@ -259,9 +288,9 @@ function SignupContent() {
         </div>
 
         <div className="nepick-fade-in mt-[18px] [animation-delay:150ms] md:mt-5">
-          <label className="mb-[9px] block text-[14.5px] font-bold text-text-primary">
-            성별{" "}
-            <span className="font-medium text-text-tertiary">선택</span>
+          <label className="mb-[9px] block text-[14px] font-bold text-text-primary">
+            성별
+            <OptionalMark />
           </label>
           <div className="flex gap-2">
             {([
@@ -273,7 +302,7 @@ function SignupContent() {
                 key={opt.value}
                 type="button"
                 onClick={() => setGender(opt.value)}
-                className={`h-11 flex-1 rounded-[12px] border-[1.5px] text-[13.5px] font-semibold transition-colors md:text-[14px] ${
+                className={`h-11 flex-1 rounded-[12px] border-[1.5px] text-[13px] font-semibold transition-colors md:text-[14px] ${
                   gender === opt.value
                     ? "border-primary-border bg-primary-soft text-primary"
                     : "border-border bg-surface text-text-secondary"
@@ -286,9 +315,9 @@ function SignupContent() {
         </div>
 
         <div className="nepick-fade-in mt-[18px] [animation-delay:200ms] md:mt-5">
-          <label className="mb-[9px] block text-[14.5px] font-bold text-text-primary">
-            한줄소개{" "}
-            <span className="font-medium text-text-tertiary">선택</span>
+          <label className="mb-[9px] block text-[14px] font-bold text-text-primary">
+            한줄소개
+            <OptionalMark />
           </label>
           <Textarea
             value={intro}

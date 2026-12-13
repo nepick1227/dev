@@ -39,7 +39,7 @@ async function resolveStoreId(place: KakaoPlace) {
 
   if (!response.ok) {
     const data = await response.json().catch(() => null) as { error?: string } | null;
-    throw new Error(data?.error ?? "가게 정보를 확인하지 못했습니다.");
+    throw new Error(data?.error ?? "가게 정보를 확인하지 못했어요");
   }
 
   const data = await response.json() as { storeId?: number };
@@ -70,7 +70,7 @@ function getRecordCreateErrorMessage(error: unknown) {
     message.includes("mime") ||
     message.includes("size")
   ) {
-    return "사진 업로드에 실패했어요. 이미지 형식과 용량을 확인해 주세요.";
+    return "사진 업로드에 실패했어요. 사진 형식과 용량을 확인해 주세요.";
   }
   if (
     message.includes("row-level security") ||
@@ -130,7 +130,7 @@ export default function RecordForm({
       const supabase = createClient();
       const { data: { session } } = await supabase.auth.getSession();
       const user = session?.user;
-      if (!user) throw new Error("로그인이 필요합니다");
+      if (!user) throw new Error("로그인이 필요해요");
 
       const storeId = await resolveStoreId(selectedPlace);
 
@@ -148,7 +148,7 @@ export default function RecordForm({
 
       // 가게 검증·이미지 업로드 사이 세션이 만료됐을 수 있어 저장 직전 사용자를 다시 확인한다.
       const { data: { user: currentUser } } = await supabase.auth.getUser();
-      if (!currentUser) throw new Error("로그인이 필요합니다");
+      if (!currentUser) throw new Error("로그인이 필요해요");
 
       const recordData: RecordInsert = {
         user_id: currentUser.id,
@@ -212,7 +212,7 @@ export default function RecordForm({
 
           {/* 가게 선택 */}
           <section className="mb-6 md:mb-5">
-            <p className="mb-[9px] text-[14.5px] font-bold text-text-primary">
+            <p className="mb-[9px] text-[14px] font-bold text-text-primary">
               맛집 이름
               <span className="ml-1 text-primary">*</span>
             </p>
@@ -239,7 +239,7 @@ export default function RecordForm({
 
           {/* 방문 일시 */}
           <section className="mb-6 md:mb-5">
-            <label className="mb-[9px] block text-[14.5px] font-bold text-text-primary">
+            <label className="mb-[9px] block text-[14px] font-bold text-text-primary">
               방문일시
               <span className="ml-1 text-primary">*</span>
             </label>
@@ -259,7 +259,7 @@ export default function RecordForm({
 
           {/* 추천 여부 */}
           <section className="mb-6 md:mb-5">
-            <p className="mb-[9px] text-[14.5px] font-bold text-text-primary">
+            <p className="mb-[9px] text-[14px] font-bold text-text-primary">
               내 입맛엔 어땠나요?
               <span className="ml-1 text-primary">*</span>
             </p>
@@ -274,7 +274,7 @@ export default function RecordForm({
 
           {/* 코멘트 */}
           <section className="mb-6">
-            <label className="mb-[9px] block text-[14.5px] font-bold text-text-primary">
+            <label className="mb-[9px] block text-[14px] font-bold text-text-primary">
               코멘트
               <span className="ml-1 text-primary">*</span>
             </label>

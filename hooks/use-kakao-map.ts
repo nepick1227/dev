@@ -78,7 +78,7 @@ export function useKakaoMap({
       .catch((err) => {
         console.error("[useKakaoMap] SDK 로드 실패:", err);
         if (mounted) {
-          setError("지도를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
+          setError("지도를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.");
         }
       });
 
