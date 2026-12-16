@@ -35,6 +35,9 @@ export async function unlikeStore(userId: string, storeId: number) {
   if (error) throw error;
 }
 
+/** 기록완료 확인 때 한 번에 묻는 가게 수. 가게 id가 요청 주소에 들어가므로 주소가 너무 길어지지 않게 나눈다 */
+const RECORD_CHECK_CHUNK_SIZE = 200;
+
 /** 좋아요 메모 최대 길이. DB의 store_likes.memo 제약과 같다 */
 export const LIKE_MEMO_MAX_LENGTH = 100;
 
@@ -60,14 +63,21 @@ export async function fetchMyLikedStores(userId: string): Promise<LikedStoreItem
     .filter((row): row is { memo: string | null; stores: Store } => row.stores !== null);
   if (rows.length === 0) return [];
 
-  // 좋아요한 가게 중 내가 기록한 가게 (records는 본인 행만 읽힌다)
-  const { data: recordRows, error: recordError } = await supabase
-    .from("records")
-    .select("store_id")
-    .eq("user_id", userId)
-    .in("store_id", rows.map((row) => row.stores.id));
-  if (recordError) throw recordError;
-  const recordedIds = new Set((recordRows ?? []).map((row) => row.store_id as number));
+  // 좋아요한 가게 중 내가 기록한 가게 (records는 본인 행만 읽힌다).
+  // 가게 id 목록이 요청 주소에 들어가므로, 좋아요가 많아도 주소 길이 제한에 걸리지 않게 나눠 묻는다
+  const storeIds = rows.map((row) => row.stores.id);
+  const chunks: number[][] = [];
+  for (let i = 0; i < storeIds.length; i += RECORD_CHECK_CHUNK_SIZE) {
+    chunks.push(storeIds.slice(i, i + RECORD_CHECK_CHUNK_SIZE));
+  }
+  const recordResults = await Promise.all(
+    chunks.map((ids) => supabase.from("records").select("store_id").eq("user_id", userId).in("store_id", ids))
+  );
+  const recordedIds = new Set<number>();
+  for (const { data: recordRows, error: recordError } of recordResults) {
+    if (recordError) throw recordError;
+    (recordRows ?? []).forEach((row) => recordedIds.add(row.store_id as number));
+  }
 
   return rows.map((row) => ({ store: row.stores, memo: row.memo, hasRecord: recordedIds.has(row.stores.id) }));
 }

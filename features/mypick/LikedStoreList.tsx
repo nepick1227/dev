@@ -6,7 +6,7 @@ import Spinner from "@/components/ui/Spinner";
 import { HeartIcon } from "@/components/ui/icons";
 import { focusStoreOnMap, homeStorePath, showLikedStoresOnMap } from "@/features/home/map-events";
 import { fetchMyLikedStores, type LikedStoreItem } from "@/features/like/api";
-import { useLikedStoreIds } from "@/features/like/like-store";
+import { mergeLikedIds, useLikedStoreIds } from "@/features/like/like-store";
 import { pushGtmEvent } from "@/lib/analytics/gtm";
 import { createClient } from "@/lib/supabase/client";
 import LikedStoreRow from "./LikedStoreRow";
@@ -36,7 +36,10 @@ export default function LikedStoreList({ desktopPanel = false, onShowToast }: Li
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("로그인이 필요해요");
-      setItems(await fetchMyLikedStores(user.id));
+      const nextItems = await fetchMyLikedStores(user.id);
+      // 다른 탭·기기에서 누른 좋아요도 하트 목록에 넣어야 아래 거르기에서 빠지지 않는다
+      mergeLikedIds(user.id, nextItems.map((item) => item.store.id));
+      setItems(nextItems);
     } catch {
       setHasError(true);
       setItems([]);

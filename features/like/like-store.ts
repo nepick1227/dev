@@ -28,6 +28,8 @@ const SERVER_STATE: LikeState = { status: "idle", likedIds: EMPTY_SET, pendingId
 let state: LikeState = SERVER_STATE;
 let userId: string | null = null;
 let loadPromise: Promise<void> | null = null;
+/** 로그인 사용자가 바뀔 때마다 1씩 올린다. 받는 도중 바뀌었으면 그 결과는 버린다 */
+let loadGeneration = 0;
 let isAuthWatched = false;
 const listeners = new Set<() => void>();
 
@@ -43,32 +45,49 @@ function subscribe(listener: () => void) {
   };
 }
 
-async function load() {
+async function load(generation: number) {
+  // 받는 동안 사용자가 바뀌었으면(로그인·로그아웃) 결과를 버린다. 바뀐 사용자로 새로 받는 중이다
+  const isStale = () => generation !== loadGeneration;
   setState({ status: "loading" });
   try {
     const supabase = createClient();
     const { data: { user } } = await supabase.auth.getUser();
+    if (isStale()) return;
     userId = user?.id ?? null;
     if (!user) {
       setState({ status: "anonymous", likedIds: EMPTY_SET });
       return;
     }
     const ids = await fetchMyLikedStoreIds(user.id);
-    // 받는 동안 사용자가 바뀌었으면 버린다 (바뀐 사용자로 다시 받는 중)
-    if (userId !== user.id) return;
+    if (isStale()) return;
     setState({ status: "ready", likedIds: new Set(ids) });
   } catch {
+    if (isStale()) return;
     setState({ status: "error", likedIds: EMPTY_SET });
   }
 }
 
 function startLoad() {
   if (!loadPromise) {
-    loadPromise = load().finally(() => {
-      loadPromise = null;
+    const promise = load(loadGeneration).finally(() => {
+      // 그 사이 새로 시작한 불러오기가 있으면 그것을 지우지 않는다
+      if (loadPromise === promise) loadPromise = null;
     });
+    loadPromise = promise;
   }
   return loadPromise;
+}
+
+/** 진행 중인 불러오기가 있어도 버리고 새로 받는다 (로그인 사용자가 바뀌었을 때) */
+function restartLoad() {
+  loadGeneration += 1;
+  loadPromise = null;
+  return startLoad();
+}
+
+/** 불러오기가 끝날 때까지 기다린다. 기다리는 사이 다시 시작했으면 그것까지 기다린다 */
+async function waitForLoad() {
+  while (loadPromise) await loadPromise;
 }
 
 function watchAuth() {
@@ -78,11 +97,13 @@ function watchAuth() {
   supabase.auth.onAuthStateChange((event, session) => {
     if (event === "INITIAL_SESSION") return;
     const nextUserId = session?.user?.id ?? null;
-    if (nextUserId === userId || state.status === "idle") return;
+    if (state.status === "idle") return;
+    // 받는 중에는 누구의 목록을 받고 있는지 아직 확정되지 않았으므로 같은 사용자여도 새로 받는다
+    if (state.status !== "loading" && nextUserId === userId) return;
     // 콜백 안에서 Supabase를 다시 부르면 막힐 수 있어 다음 차례로 미룬다
     setTimeout(() => {
       setState({ status: "idle", likedIds: EMPTY_SET, pendingIds: EMPTY_SET });
-      void startLoad();
+      void restartLoad();
     }, 0);
   });
 }
@@ -104,11 +125,23 @@ export function unlike(storeId: number): Promise<ToggleLikeResult> {
   return setLiked(storeId, false);
 }
 
+/**
+ * DB에서 새로 받은 내 좋아요 가게를 하트 목록에 채운다 (내 픽 좋아요 목록).
+ * 하트 목록은 한 번만 받으므로, 다른 탭·기기에서 누른 하트는 이렇게 받아야 이 탭에서도 눌린 상태가 된다.
+ * 저장 중인 가게는 지금 화면 상태가 더 최신이라 건드리지 않는다.
+ */
+export function mergeLikedIds(forUserId: string, storeIds: readonly number[]) {
+  if (state.status !== "ready" || userId !== forUserId) return;
+  const missing = storeIds.filter((id) => !state.likedIds.has(id) && !state.pendingIds.has(id));
+  if (missing.length === 0) return;
+  setState({ likedIds: new Set([...state.likedIds, ...missing]) });
+}
+
 /** 내 로그인 사용자 id (메모 저장 등 store_likes를 직접 고칠 때). 비로그인·아직 모름은 null */
 export async function getLikeUserId() {
   if (state.status !== "ready" && state.status !== "anonymous") {
     ensureLikesLoaded();
-    await loadPromise;
+    await waitForLoad();
   }
   return state.status === "ready" ? userId : null;
 }
@@ -117,7 +150,7 @@ export async function getLikeUserId() {
 async function setLiked(storeId: number, next: boolean | null): Promise<ToggleLikeResult> {
   if (state.status !== "ready" && state.status !== "anonymous") {
     ensureLikesLoaded();
-    await loadPromise;
+    await waitForLoad();
   }
   if (state.status === "anonymous") {
     openLoginPrompt(`${window.location.pathname}${window.location.search}`);

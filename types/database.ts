@@ -42,6 +42,8 @@ export interface StoreLike {
   user_id: string;
   store_id: number;
   created_at: string;
+  /** 본인만 보는 100자 메모. 없으면 null (20261218000000_store_likes_memo.sql) */
+  memo: string | null;
 }
 
 export interface Record {

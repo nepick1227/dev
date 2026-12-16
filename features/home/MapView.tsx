@@ -918,10 +918,14 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
       setSelectedStore(null);
       setTapMode(false);
       const map = mapRef.current;
-      const target = stores ?? accumulatedStoresRef.current;
-      if (map && myPickModeRef.current && target.length > 0) {
-        window.setTimeout(() => fitStoresToVisibleMap(map, target), 0);
-      }
+      if (!map) return;
+      // 내 픽 패널을 떠날 때도 좋아요 목록이 사라지며 null을 보내는데, 이 이벤트는 MapView가 모드를 바꾸기 전에 온다.
+      // 그래서 지도를 맞추는 시점에 내 픽 모드인지와 맞출 가게를 다시 읽는다 (랭킹으로 갔으면 지도를 그대로 둔다)
+      window.setTimeout(() => {
+        if (!myPickModeRef.current) return;
+        const target = likedMapStoresRef.current ?? accumulatedStoresRef.current;
+        if (target.length > 0) fitStoresToVisibleMap(map, target);
+      }, 0);
     };
     window.addEventListener(LIKED_STORES_MAP_EVENT, handleLikedStores);
     return () => window.removeEventListener(LIKED_STORES_MAP_EVENT, handleLikedStores);

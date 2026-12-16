@@ -50,7 +50,10 @@ export default function StoreCard({ store, rank, onClick, userPosition }: StoreC
       data-gtm-event="ranking_store_click"
       role="button"
       tabIndex={0}
-      onKeyDown={(e) => e.key === "Enter" && handleClick()}
+      onKeyDown={(e) => {
+        // 행 안의 하트에서 누른 Enter는 하트만 바꾸므로, 행 자체에 초점이 있을 때만 연다
+        if (e.key === "Enter" && e.target === e.currentTarget) handleClick();
+      }}
     >
       {/* 순위: 홈은 빨간 숫자 유지(1~3위 빨강, 4위부터 회색). 메달은 네 픽 게시판에서만 쓴다 */}
       {rank !== undefined && (
