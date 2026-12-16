@@ -90,14 +90,12 @@ export default function BoardStoreCard({
           <div className="mt-[3px] flex min-w-0 items-center gap-1.5">
             {address && <p className="break-keep text-[13px] leading-snug text-text-secondary">{address}</p>}
           </div>
-          {/* 가게 정보(주소) 다음 줄에 이 게시판의 지표. 메달과 같이 1~3위에만 둔다. 가게명 줄은 이름이 최대한 보이도록 비워 둔다 */}
-          {medal && (
-            <NepickIndexBadge
-              label={`네픽지수 ${store.nepick_index}`}
-              muted={store.nepick_index <= 0}
-              className="mt-1.5"
-            />
-          )}
+          {/* 가게 정보(주소) 다음 줄에 이 게시판의 지표. 가게명 줄은 이름이 최대한 보이도록 비워 둔다 */}
+          <NepickIndexBadge
+            label={`네픽지수 ${store.nepick_index}`}
+            muted={store.nepick_index <= 0}
+            className="mt-1.5"
+          />
         </div>
         {/* 카드 오른쪽 맨 위: 나도 추천 / 추천 철회, 그 아래 가운데에 하트 + 하트 수.
             하트 수는 가게 전체 기준(홈·내 픽에서 누른 하트 포함)이고, 네픽지수 다음 순위 기준이다 */}
