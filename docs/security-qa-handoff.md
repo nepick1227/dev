@@ -23,7 +23,7 @@
 
 - F12 Network에 보여도 되는 것: Supabase URL, Supabase anon key, Kakao JS key, 본인 요청/응답, signed image URL.
 - F12 Network에 보이면 안 되는 것: `SUPABASE_SERVICE_ROLE_KEY`, `NAVER_CLIENT_SECRET`, `KAKAO_REST_API_KEY`, `GEMINI_API_KEY`, `SLACK_WEBHOOK_URL`, URL query의 `token_hash`.
-- 네 픽 신고·음식 제안 슬랙 알림(`lib/notify/admin-notify.ts`)은 서버 라우트에서만 보냅니다. Vercel 서버 환경변수 `SLACK_WEBHOOK_URL`(비밀, `NEXT_PUBLIC_` 금지)이 없으면 알림 없이 접수만 됩니다. 알림 실패는 접수를 막지 않습니다. 개발·운영 DB가 같은 채널로 보내므로 알림 제목 앞에 `[네픽·운영]`/`[네픽·개발]`을 붙입니다(`NEXT_PUBLIC_SUPABASE_URL`의 프로젝트 ref로 판단, 목록에 없으면 `알 수 없음`). 사용자 글은 슬랙 서식 문자(`&`, `<`, `>`)를 바꿔 보내므로 `@channel` 호출이나 링크로 바뀌지 않습니다. 웹훅 주소가 새면 슬랙에서 그 웹훅을 지우고 새로 만듭니다.
+- 네 픽 신고·음식 제안 슬랙 알림(`lib/notify/admin-notify.ts`)은 서버 라우트에서만 보냅니다. Vercel 서버 환경변수 `SLACK_WEBHOOK_URL`(비밀, `NEXT_PUBLIC_` 금지)이 없으면 알림 없이 접수만 됩니다. 알림 실패는 접수를 막지 않습니다. 개발·운영 DB가 같은 채널로 보내므로 알림 제목 앞에 `[네픽·운영]`/`[네픽·개발]`을 붙입니다(`NEXT_PUBLIC_SUPABASE_URL`의 프로젝트 ref로 판단, 목록에 없으면 `알 수 없음`과 서버 로그 경고). Supabase 프로젝트를 새로 만들거나 바꾸면 `admin-notify.ts`의 `SUPABASE_DB_LABELS`도 함께 고칩니다. 신고 알림의 게시판 링크(`nepick.kr/yourpick/<slug>`)는 운영 DB일 때만 붙고, 개발 DB면 slug만 적습니다. 사용자 글은 슬랙 서식 문자(`&`, `<`, `>`)를 바꿔 보내므로 `@channel` 호출이나 링크로 바뀌지 않습니다. 웹훅 주소가 새면 슬랙에서 그 웹훅을 지우고 새로 만듭니다.
 - 브라우저에서 `stores.insert/update`를 직접 허용하지 않습니다.
 - 프로필 테이블은 본인 row만 조회 가능해야 합니다.
 - 닉네임 중복 확인은 프로필 row 조회가 아니라 `is_active_nickname_available` RPC를 사용합니다.
