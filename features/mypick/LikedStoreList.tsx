@@ -4,12 +4,12 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Spinner from "@/components/ui/Spinner";
 import { HeartIcon } from "@/components/ui/icons";
-import StoreCard from "@/features/home/StoreCard";
 import { focusStoreOnMap, homeStorePath } from "@/features/home/map-events";
 import { fetchMyLikedStores } from "@/features/like/api";
 import { useLikedStoreIds } from "@/features/like/like-store";
 import { createClient } from "@/lib/supabase/client";
 import type { Store } from "@/types/database";
+import LikedStoreRow from "./LikedStoreRow";
 
 interface LikedStoreListProps {
   /** 웹 사이드바: 가게를 누르면 오른쪽 지도에 띄운다. 모바일은 홈으로 가서 띄운다 */
@@ -17,7 +17,7 @@ interface LikedStoreListProps {
 }
 
 /**
- * 내 픽 좋아요 목록: 하트를 누른 가게를 홈 순위 리스트와 같은 행(순위 숫자 없이)으로 최근 누른 순으로 보여 준다.
+ * 내 픽 좋아요 목록: 하트를 누른 가게를 기록 카드와 같은 아이콘·글자 크기의 행(LikedStoreRow)으로 최근 누른 순으로 보여 준다.
  * 여기서 하트를 떼도 행은 남고(빈 하트), 다음에 들어올 때 빠진다. 실수로 뗐을 때 바로 다시 누를 수 있게.
  * 하트 수는 보여 주지 않는다(네 픽에서만).
  */
@@ -92,12 +92,12 @@ export default function LikedStoreList({ desktopPanel = false }: LikedStoreListP
 
   return (
     <div className={desktopPanel ? "" : "app-content-readable md:px-0"}>
-      <p className={`pb-1 pt-3 text-[13px] font-semibold text-text-secondary ${desktopPanel ? "px-[22px]" : "px-5"}`}>
+      <p className={`pb-1.5 pt-3 text-[13px] font-semibold text-text-secondary ${desktopPanel ? "px-5" : "px-5 md:px-0"}`}>
         좋아요한 가게 {likedCount}곳
       </p>
-      <div className="divide-y divide-divider">
+      <div>
         {stores.map((store) => (
-          <StoreCard key={store.id} store={store} onClick={handleStoreClick} gtmEvent="liked_store_click" />
+          <LikedStoreRow key={store.id} store={store} onClick={handleStoreClick} compact={desktopPanel} />
         ))}
       </div>
     </div>
