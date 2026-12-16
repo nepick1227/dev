@@ -13,6 +13,9 @@ const nextConfig: NextConfig = {
     return [
       { source: "/nepick", destination: "/yourpick", permanent: true },
       { source: "/nepick/:slug", destination: "/yourpick/:slug", permanent: true },
+      // 예전 신고 슬랙 알림에 남은 nepick.kr/board/<slug> 링크를 살린다
+      { source: "/board", destination: "/yourpick", permanent: true },
+      { source: "/board/:slug", destination: "/yourpick/:slug", permanent: true },
     ];
   },
   ...(!isDev && {

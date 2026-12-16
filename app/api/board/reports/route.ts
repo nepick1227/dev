@@ -1,6 +1,6 @@
 import { after, NextRequest, NextResponse } from "next/server";
 import { BOARD_POST_MAX_LENGTH } from "@/lib/board";
-import { formatKoreanTime, noticeSafeText, sendAdminNotice } from "@/lib/notify/admin-notify";
+import { formatKoreanTime, isProductionDb, noticeSafeText, sendAdminNotice } from "@/lib/notify/admin-notify";
 import { checkRateLimit, readJsonBody } from "@/lib/security/http";
 import {
   badRequest,
@@ -39,6 +39,12 @@ async function notifyReport(client: BoardClient, postId: number, reason: string,
 
   const board = post?.yourpick_stores?.yourpick_boards;
   const storeName = post?.yourpick_stores?.stores?.name;
+  // 운영 DB일 때만 운영 게시판 링크를 붙인다. 개발 DB면 이름과 slug만 적는다
+  const boardText = board
+    ? isProductionDb()
+      ? `${noticeSafeText(board.food_name)} (https://nepick.kr/yourpick/${board.slug})`
+      : `${noticeSafeText(board.food_name)} (slug: ${noticeSafeText(board.slug)})`
+    : "(확인 못 함)";
 
   await sendAdminNotice({
     // 예: (글 #123) 신고 접수: 햄버거 > 포온스수제버거. 게시판·가게를 못 찾으면 번호만 적는다
@@ -48,7 +54,7 @@ async function notifyReport(client: BoardClient, postId: number, reason: string,
     lines: [
       "네 픽에 글 신고가 접수됐어요.",
       "",
-      `게시판: ${board ? `${noticeSafeText(board.food_name)} (https://nepick.kr/board/${board.slug})` : "(확인 못 함)"}`,
+      `게시판: ${boardText}`,
       `가게: ${noticeSafeText(storeName)}`,
       `글 번호: ${postId}`,
       `글 내용: ${noticeSafeText(post?.body)}`,
