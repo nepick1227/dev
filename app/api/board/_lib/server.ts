@@ -94,8 +94,6 @@ const WRITE_ERRORS: Record<BoardErrorCode, { status: number; message: string }> 
   board_already_picked: { status: 409, message: "이미 이 가게를 추천했어요" },
   board_switch_required: { status: 409, message: "이 게시판에 이미 추천한 가게가 있어요" },
   board_post_not_found: { status: 404, message: "댓글을 찾을 수 없어요" },
-  board_invalid_vote: { status: 400, message: "잘못된 요청이에요" },
-  board_vote_on_my_pick: { status: 409, message: "내가 추천한 가게에는 누를 수 없어요" },
   board_invalid_report: { status: 400, message: "잘못된 신고예요" },
   board_already_reported: { status: 409, message: "이미 신고한 내용이에요" },
   board_report_reason_required: { status: 400, message: "신고 이유를 써 주세요" },

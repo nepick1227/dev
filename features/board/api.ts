@@ -124,15 +124,6 @@ export async function deleteBoardPost(postId: number) {
   await sendJson<{ deleted: boolean }>(`/api/board/posts/${postId}`, "DELETE");
 }
 
-/** 추천(1) / 비추천(-1) / 취소(0) */
-export async function voteBoardStore(slug: string, boardStoreId: number, value: 1 | 0 | -1) {
-  await sendJson<{ value: number }>(
-    `/api/board/boards/${encodeURIComponent(slug)}/vote`,
-    "POST",
-    { boardStoreId, value }
-  );
-}
-
 /** 글 신고. 이유는 필수(1~200자) */
 export async function reportBoardPost(postId: number, reason: string) {
   await sendJson<{ reported: boolean }>("/api/board/reports", "POST", { postId, reason });

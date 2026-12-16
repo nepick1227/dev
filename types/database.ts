@@ -37,6 +37,15 @@ export interface Store {
   created_at: string;
 }
 
+/** 좋아요(하트). 사용자 × 가게 하나에 하나. RLS로 본인 행만 읽고 넣고 지운다 */
+export interface StoreLike {
+  user_id: string;
+  store_id: number;
+  created_at: string;
+  /** 본인만 보는 100자 메모. 없으면 null (20261218000000_store_likes_memo.sql) */
+  memo: string | null;
+}
+
 export interface Record {
   id: number;
   user_id: string; // UUID → profiles.id
@@ -137,10 +146,12 @@ export interface BoardStoreItem {
   address: string;
   road_address: string | null;
   nepick_index: number;
-  up_count: number; // 비추천 수는 내려 주지 않는다
+  /** 이 가게의 하트 수 (가게 전체 기준, 탈퇴한 사람 제외). 네 픽에서만 보여 준다 */
+  like_count: number;
   post_count: number;
   is_my_pick: boolean;
-  my_vote: 1 | 0 | -1;
+  /** 보는 사람이 하트를 눌렀는지 (비로그인은 false) */
+  is_liked: boolean;
 }
 
 /** yourpick_list_posts(p_board_id, p_viewer_id, p_board_store_id, p_per_store) */
@@ -197,8 +208,6 @@ export type BoardErrorCode =
   | "board_already_picked"
   | "board_switch_required"
   | "board_post_not_found"
-  | "board_invalid_vote"
-  | "board_vote_on_my_pick"
   | "board_invalid_report"
   | "board_already_reported"
   | "board_report_reason_required";

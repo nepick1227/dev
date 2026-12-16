@@ -8,6 +8,7 @@ import MapOverlay from "./MapOverlay";
 import HomePanelContent, { type PanelView } from "./HomePanelContent";
 import MyPickMapToggle from "./MyPickMapToggle";
 import SelectedStoreCard from "./SelectedStoreCard";
+import { FOCUS_STORE_EVENT, LIKED_STORES_MAP_EVENT } from "./map-events";
 import type { BoardMapPin } from "@/features/board/board-map-events";
 import { useBoardMapPins } from "@/features/board/use-board-map-pins";
 import StoreCard from "./StoreCard";
@@ -234,6 +235,9 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
   const [showNoPickModal, setShowNoPickModal] = useState(false);
   const router = useRouter();
   const [myPickStores, setMyPickStores] = useState<Store[]>([]);
+  // 웹 내 픽 패널에서 좋아요 목록을 보는 동안 내 기록 가게 대신 그릴 가게. null이면 내 기록 가게
+  const [likedMapStores, setLikedMapStores] = useState<Store[] | null>(null);
+  const likedMapStoresRef = useRef<Store[] | null>(null);
   const [isMyPickLoading, setIsMyPickLoading] = useState(false);
   const [searchPosition, setSearchPosition] = useState<{ lat: number; lng: number } | undefined>(undefined);
   const [userPosition, setUserPosition] = useState<{ lat: number; lng: number } | null>(null);
@@ -628,7 +632,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
 
     // 지도 핀은 랭킹 리스트에 노출된 가게와 항상 동일한 집합·순서를 공유한다.
     const storesForMarkers = isMyPickOnlyView
-      ? myPickStores
+      ? likedMapStores ?? myPickStores
       : panelStores.slice(0, RANKING_DISPLAY_LIMIT);
 
     // 겹치는 마커 나선형 오프셋 적용 후 랭킹 마커 렌더링
@@ -655,6 +659,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
   }, [
     isBoardPinView,
     isMyPickOnlyView,
+    likedMapStores,
     myPickStores,
     panelStores,
     selectedStore,
@@ -743,7 +748,8 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
 
         map.relayout();
         if (panelView === "mypick") {
-          if (myPickStores.length > 0) fitStoresToVisibleMap(map, myPickStores);
+          const fitTarget = likedMapStoresRef.current ?? myPickStores;
+          if (fitTarget.length > 0) fitStoresToVisibleMap(map, fitTarget);
         } else {
           fetchStores(getBounds(map), categoryRef.current);
         }
@@ -878,6 +884,73 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
     }
   }, [isLocating, fetchStores, getBounds, fetchRegion]);
 
+  // 가게 하나를 지도에 띄운다 (내 픽 좋아요 목록에서 고름). 검색 결과를 고른 것과 같이 그 가게 핀 하나만 보인다
+  const focusStore = useCallback((store: Store) => {
+    const map = mapRef.current;
+    if (!map) return;
+    rankingRef.current?.collapse();
+    cardOpenedRef.current = true;
+    setTapMode(true);
+    setSelectedStore(store);
+    setSelectedRank(0);
+    panToVisible(map, store.lat, store.lng);
+  }, [panToVisible]);
+
+  // 웹 내 픽 패널: 좋아요 목록에서 가게를 누르면 오른쪽 지도에 띄운다
+  useEffect(() => {
+    if (initialPanel === "board") return;
+    const handleFocusStore = (event: Event) => focusStore((event as CustomEvent<Store>).detail);
+    window.addEventListener(FOCUS_STORE_EVENT, handleFocusStore);
+    return () => window.removeEventListener(FOCUS_STORE_EVENT, handleFocusStore);
+  }, [focusStore, initialPanel]);
+
+  // 웹 내 픽 패널: 좋아요 목록을 보는 동안 내 기록 가게 대신 좋아요한 가게 핀을 그린다
+  useEffect(() => {
+    if (initialPanel === "board") return;
+    const handleLikedStores = (event: Event) => {
+      const stores = (event as CustomEvent<Store[] | null>).detail;
+      const isSourceChanged = (likedMapStoresRef.current === null) !== (stores === null);
+      likedMapStoresRef.current = stores;
+      setLikedMapStores(stores);
+      if (!isSourceChanged) return; // 목록 안에서 좋아요를 하나 뗄 때는 지도를 그대로 둔다
+
+      // 기록 ↔ 좋아요를 바꾸면 띄운 카드를 닫고 새 핀이 다 보이게 맞춘다
+      setSelectedStore(null);
+      setTapMode(false);
+      const map = mapRef.current;
+      if (!map) return;
+      // 내 픽 패널을 떠날 때도 좋아요 목록이 사라지며 null을 보내는데, 이 이벤트는 MapView가 모드를 바꾸기 전에 온다.
+      // 그래서 지도를 맞추는 시점에 내 픽 모드인지와 맞출 가게를 다시 읽는다 (랭킹으로 갔으면 지도를 그대로 둔다)
+      window.setTimeout(() => {
+        if (!myPickModeRef.current) return;
+        const target = likedMapStoresRef.current ?? accumulatedStoresRef.current;
+        if (target.length > 0) fitStoresToVisibleMap(map, target);
+      }, 0);
+    };
+    window.addEventListener(LIKED_STORES_MAP_EVENT, handleLikedStores);
+    return () => window.removeEventListener(LIKED_STORES_MAP_EVENT, handleLikedStores);
+  }, [fitStoresToVisibleMap, initialPanel]);
+
+  // 모바일 내 픽 좋아요 목록 → /home?store=가게번호: 지도가 준비되면 그 가게 카드를 띄우고 주소에서 지운다
+  useEffect(() => {
+    if (!readyMap || initialPanel === "board") return;
+    const url = new URL(window.location.href);
+    const storeId = Number(url.searchParams.get("store"));
+    if (!Number.isSafeInteger(storeId) || storeId <= 0) return;
+    url.searchParams.delete("store");
+    window.history.replaceState(window.history.state, "", url.toString());
+
+    // 주소에서 이미 지웠으므로 한 번만 실행된다. 받는 사이 화면을 떠났으면 focusStore가 지도 없이 끝난다
+    void createClient()
+      .from("stores")
+      .select("*")
+      .eq("id", storeId)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data) focusStore(data as Store);
+      });
+  }, [focusStore, initialPanel, readyMap]);
+
   const handleCloseCard = useCallback(() => {
     boardSelectIdRef.current += 1;
     setSelectedStore(null);
@@ -992,7 +1065,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
     const timer = window.setTimeout(() => {
       (map as kakao.maps.Map & { relayout?: () => void }).relayout?.();
       if (isMyPickOnlyView) {
-        fitStoresToVisibleMap(map, myPickStores);
+        fitStoresToVisibleMap(map, likedMapStoresRef.current ?? myPickStores);
         fetchRegion();
         return;
       }

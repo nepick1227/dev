@@ -7,9 +7,9 @@ export const BOARD_PREVIEW_POST_COUNT = 2;
 /** 글(추천 이유, 댓글) 최대 길이. DB의 yourpick_posts.body 제약과 같다 */
 export const BOARD_POST_MAX_LENGTH = 200;
 
-/** 가볼래요(추천 버튼) 수. 99까지는 그대로, 100부터는 "99+" */
-export function formatVoteCount(count: number) {
-  return count >= 100 ? "99+" : String(count);
+/** 네 픽 가게 카드의 하트 수. 999까지는 그대로, 1000부터는 "999+" */
+export function formatLikeCount(count: number) {
+  return count >= 1000 ? "999+" : String(Math.max(0, count));
 }
 
 /** 게시판 목록 카드의 추천 수·가게 수. 999까지는 그대로, 1000부터는 "999+" */
