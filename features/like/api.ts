@@ -42,6 +42,8 @@ export interface LikedStoreItem {
   store: Store;
   /** 본인만 보는 메모. 없으면 null */
   memo: string | null;
+  /** 내가 이 가게를 기록한 적이 있으면 true (기록완료 체크) */
+  hasRecord: boolean;
 }
 
 /** 내 픽 좋아요 목록: 하트를 누른 가게와 메모, 최근 누른 순 */
@@ -54,9 +56,20 @@ export async function fetchMyLikedStores(userId: string): Promise<LikedStoreItem
     .order("created_at", { ascending: false });
 
   if (error) throw error;
-  return ((data ?? []) as unknown as { memo: string | null; stores: Store | null }[])
-    .filter((row): row is { memo: string | null; stores: Store } => row.stores !== null)
-    .map((row) => ({ store: row.stores, memo: row.memo }));
+  const rows = ((data ?? []) as unknown as { memo: string | null; stores: Store | null }[])
+    .filter((row): row is { memo: string | null; stores: Store } => row.stores !== null);
+  if (rows.length === 0) return [];
+
+  // 좋아요한 가게 중 내가 기록한 가게 (records는 본인 행만 읽힌다)
+  const { data: recordRows, error: recordError } = await supabase
+    .from("records")
+    .select("store_id")
+    .eq("user_id", userId)
+    .in("store_id", rows.map((row) => row.stores.id));
+  if (recordError) throw recordError;
+  const recordedIds = new Set((recordRows ?? []).map((row) => row.store_id as number));
+
+  return rows.map((row) => ({ store: row.stores, memo: row.memo, hasRecord: recordedIds.has(row.stores.id) }));
 }
 
 /**

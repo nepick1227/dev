@@ -5,6 +5,7 @@ import MoreMenu from "@/components/ui/MoreMenu";
 import { BookmarkIcon, CafeIcon, ChevronDownIcon, EditIcon, HeartIcon, PlusIcon, RestaurantIcon, TrashIcon } from "@/components/ui/icons";
 import { getLikeUserId, unlike } from "@/features/like/like-store";
 import { updateLikeMemo, type LikedStoreItem } from "@/features/like/api";
+import PickerBadge from "@/features/board/picker-badge";
 import LikeMemoInput from "./LikeMemoInput";
 
 interface LikedStoreRowProps {
@@ -98,8 +99,9 @@ export default function LikedStoreRow({
       </div>
 
       <div className="min-w-0 flex-1">
-        {/* 가게명 + 전체 기록 수 + ⋮. 가게명이 길면 가게명만 줄인다 */}
+        {/* [기록완료] + 가게명 + 전체 기록 수 + ⋮. 가게명이 길면 가게명만 줄인다 */}
         <div className="flex min-h-[22px] items-center gap-1.5">
+          {item.hasRecord && <PickerBadge label="기록완료" />}
           <span className={`min-w-0 truncate font-bold text-text-primary ${compact ? "text-[14px]" : "text-[15px]"}`}>
             {store.name}
           </span>

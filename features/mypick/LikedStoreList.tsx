@@ -7,6 +7,7 @@ import { HeartIcon } from "@/components/ui/icons";
 import { focusStoreOnMap, homeStorePath, showLikedStoresOnMap } from "@/features/home/map-events";
 import { fetchMyLikedStores, type LikedStoreItem } from "@/features/like/api";
 import { useLikedStoreIds } from "@/features/like/like-store";
+import { pushGtmEvent } from "@/lib/analytics/gtm";
 import { createClient } from "@/lib/supabase/client";
 import LikedStoreRow from "./LikedStoreRow";
 
@@ -110,6 +111,17 @@ export default function LikedStoreList({ desktopPanel = false, onShowToast }: Li
           <p className="text-[15px] font-bold text-text-body">아직 좋아요한 가게가 없어요</p>
           <p className="mt-1 text-[13px] text-text-tertiary">마음에 드는 가게에 하트를 눌러 보세요</p>
         </div>
+        {/* 타임라인 빈 화면의 `첫 맛집 픽하기`와 같은 버튼. 하트를 가장 많이 누르는 네 픽으로 안내한다 */}
+        <button
+          type="button"
+          onClick={() => {
+            pushGtmEvent("liked_empty_to_yourpick");
+            router.push("/yourpick");
+          }}
+          className="mt-2 h-[52px] rounded-[14px] bg-primary px-7 text-[15px] font-[800] text-white"
+        >
+          네 픽 둘러보기
+        </button>
       </div>
     );
   }
