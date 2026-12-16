@@ -14,7 +14,7 @@ interface LikeButtonProps {
   /**
    * round: 아이콘만 있는 원형(목록·기록 카드)
    * square: 46px 테두리 사각형(홈 가게 카드 CTA 왼쪽, H1안)
-   * count: 하트 + 하트 수 글자 버튼(네 픽 게시판 카드). serverCount가 있어야 한다
+   * count: [하트 좋아요 N] 박스(네픽지수 배지와 같은 모양, 네 픽 게시판 카드). serverCount가 있어야 한다
    */
   variant?: "round" | "square" | "count";
   /** count: 서버가 준 하트 수(내 하트 포함 여부는 serverLiked) */
@@ -65,17 +65,21 @@ export default function LikeButton({
           type="button"
           onClick={handleClick}
           aria-pressed={liked}
-          aria-label={`${label}, 하트 ${Math.max(0, count)}개`}
+          aria-label={`${label}, 좋아요 ${Math.max(0, count)}개`}
           data-store-id={storeId}
           className={[
-            "-mx-2 flex min-h-10 shrink-0 items-center gap-1 whitespace-nowrap rounded-[10px] px-2 text-[13px] transition-transform active:scale-[0.97] active:bg-bg-soft",
-            liked ? "font-bold text-primary" : "font-semibold text-text-secondary",
+            // 네픽지수 배지(NepickIndexBadge)와 같은 박스. 박스는 작지만 before로 누르는 영역을 40px 넘게 넓힌다
+            "relative inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-[7px] px-[7px] py-[3px] text-[11px] font-bold ring-1 ring-inset transition-transform active:scale-[0.97]",
+            "before:absolute before:-inset-x-1 before:-inset-y-[9px] before:content-['']",
+            liked
+              ? "bg-primary-soft text-primary ring-primary-border"
+              : "bg-bg-soft text-text-secondary ring-border",
             isPending ? "opacity-70" : "",
             className,
           ].join(" ")}
         >
           <HeartIcon size={size} filled={liked} />
-          {formatLikeCount(count)}
+          좋아요 {formatLikeCount(count)}
         </button>
         {toastElement}
       </>
