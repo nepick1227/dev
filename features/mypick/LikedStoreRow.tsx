@@ -82,7 +82,7 @@ export default function LikedStoreRow({
         if (e.key === "Enter" && e.target === e.currentTarget) handleClick();
       }}
       data-gtm-event="liked_store_click"
-      className={`flex gap-3 py-2.5 text-left transition-colors ${isEditing ? "" : "hover:bg-bg-soft active:bg-bg"} ${compact ? "px-5" : "px-5 md:px-0"}`}
+      className={`group flex gap-3 py-2.5 text-left transition-colors ${isEditing ? "" : "hover:bg-bg-soft active:bg-bg"} ${compact ? "px-5" : "px-5 md:px-0"}`}
     >
       {/* 카테고리 아이콘: 기록 카드 왼쪽 아이콘과 같은 모양 */}
       <div className={[
@@ -124,7 +124,8 @@ export default function LikedStoreRow({
           <p className="mt-0.5 truncate text-[12px] font-semibold text-text-tertiary">{address}</p>
         )}
 
-        {/* 메모: 기록 카드 코멘트와 같은 회색 칸. 고치는 중이면 그 자리에 입력칸 */}
+        {/* 메모: 기록 카드 코멘트와 같은 회색 칸. 행에 마우스를 올리면 행이 회색이 되므로 칸은 흰색으로 바꿔 구분한다.
+            고치는 중이면 그 자리에 입력칸 */}
         {isEditing ? (
           <LikeMemoInput
             storeId={store.id}
@@ -134,7 +135,7 @@ export default function LikedStoreRow({
             onError={onShowToast}
           />
         ) : memo && (
-          <p className={`mt-2 whitespace-pre-wrap break-words bg-bg-soft text-[13px] leading-normal text-text-body ${compact ? "rounded-[11px] px-3 py-2" : "rounded-[12px] px-[13px] py-2.5"}`}>
+          <p className={`mt-2 whitespace-pre-wrap break-words bg-bg-soft text-[13px] transition-colors group-hover:bg-surface group-active:bg-surface leading-normal text-text-body ${compact ? "rounded-[11px] px-3 py-2" : "rounded-[12px] px-[13px] py-2.5"}`}>
             {memo}
           </p>
         )}
