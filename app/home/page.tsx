@@ -55,7 +55,11 @@ function HomeViewportHeightSync() {
     const updateHeight = () => {
       window.cancelAnimationFrame(frame);
       frame = window.requestAnimationFrame(() => {
-        const height = Math.round(viewport?.height ?? window.innerHeight);
+        // 마우스를 쓰는 웹은 반올림하면 실제 화면보다 1px 커져 스크롤바가 생겼다 사라지기를 반복할 수 있어 내림한다.
+        // 터치 기기는 내림하면 소수 배율(DPR 2.625 등)에서 하단에 1px 미만 틈이 생기므로 값을 그대로 쓴다
+        const rawHeight = viewport?.height ?? window.innerHeight;
+        const isFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+        const height = isFinePointer ? Math.floor(rawHeight) : rawHeight;
         document.documentElement.style.setProperty("--home-viewport-height", `${height}px`);
       });
     };

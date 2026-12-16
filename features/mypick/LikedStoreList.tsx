@@ -112,7 +112,7 @@ export default function LikedStoreList({ desktopPanel = false, onShowToast }: Li
         {!desktopPanel && <HeartIcon size={40} className="text-primary-border" />}
         <div className="text-center">
           <p className="text-[15px] font-bold text-text-body">아직 좋아요한 가게가 없어요</p>
-          <p className="mt-1 text-[13px] text-text-tertiary">다른 사람이 추천한 가게에 하트를 눌러 보세요</p>
+          <p className="mt-1 text-[13px] text-text-tertiary">가보고 싶은 곳에 하트를 눌러 보세요</p>
         </div>
         {/* 타임라인 빈 화면의 `첫 맛집 픽하기`와 같은 버튼. 하트를 가장 많이 누르는 네 픽으로 안내한다 */}
         <button

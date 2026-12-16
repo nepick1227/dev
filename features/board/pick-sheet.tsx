@@ -20,8 +20,6 @@ interface PickSheetProps {
   stores: BoardStoreItem[];
   /** 가게마다 내가 쓴 가장 최근 글. 그 가게를 고르면 이유 칸에 미리 채운다 (고쳐서 보내면 그 글이 고쳐진다) */
   myPosts: BoardMyPost[];
-  /** 가게 카드의 "나도 추천"으로 열었을 때 미리 골라 둘 가게 */
-  initialStoreId: number | null;
   onClose: () => void;
   onPicked: (result: BoardPickResult) => void;
 }
@@ -35,15 +33,12 @@ function findMyPost(myPosts: BoardMyPost[], choice: PickChoice | null) {
  * 추천하기 시트. 열릴 때마다 새로 그려지도록 부모가 열려 있을 때만 렌더링한다.
  * 이미 추천한 게시판이면 "바꾸시겠어요?" 확인을 받은 뒤에만 바꾼다.
  */
-export default function PickSheet({ slug, foodName, stores, myPosts, initialStoreId, onClose, onPicked }: PickSheetProps) {
+export default function PickSheet({ slug, foodName, stores, myPosts, onClose, onPicked }: PickSheetProps) {
   const myPick = stores.find((store) => store.is_my_pick) ?? null;
   const boardStores = stores.filter((store) => !store.is_my_pick);
 
-  const [choice, setChoice] = useState<PickChoice | null>(() => {
-    const initialStore = boardStores.find((store) => store.store_id === initialStoreId);
-    return initialStore ? boardStoreToChoice(initialStore) : null;
-  });
-  const [reason, setReason] = useState(() => findMyPost(myPosts, choice) ?? "");
+  const [choice, setChoice] = useState<PickChoice | null>(null);
+  const [reason, setReason] = useState("");
   const [step, setStep] = useState<"form" | "confirm">("form");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");

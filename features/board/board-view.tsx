@@ -25,8 +25,6 @@ interface BoardViewProps {
   slug: string;
 }
 
-/** 추천하기 시트 상태. null이면 닫힘, storeId는 카드에서 열었을 때 미리 고를 가게 */
-type SheetState = { initialStoreId: number | null } | null;
 
 /** 게시판 페이지. 글 읽기부터 추천까지 모두 이 한 페이지에서 한다 */
 export default function BoardView({ slug }: BoardViewProps) {
@@ -36,7 +34,7 @@ export default function BoardView({ slug }: BoardViewProps) {
   const { data, error, reload } = useBoardResource(load);
   const focusStoreOnMap = useBoardMapSync(isPanel, data);
   const { toast, showToast } = useToast();
-  const [sheet, setSheet] = useState<SheetState>(null);
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [withdrawingId, setWithdrawingId] = useState<number | null>(null);
   // 철회 확인창을 띄운 가게
   const [withdrawTarget, setWithdrawTarget] = useState<BoardStoreItem | null>(null);
@@ -79,17 +77,13 @@ export default function BoardView({ slug }: BoardViewProps) {
     handleError: handleCardError,
   }), [ensureLogin, handleCardError, reload, showToast]);
 
-  const openSheet = useCallback((initialStoreId: number | null) => {
+  const openSheet = useCallback(() => {
     if (!ensureLogin()) return;
-    setSheet({ initialStoreId });
+    setIsSheetOpen(true);
   }, [ensureLogin]);
 
-  const handlePickStore = useCallback((store: BoardStoreItem) => {
-    openSheet(store.store_id);
-  }, [openSheet]);
-
   const handlePicked = useCallback((result: BoardPickResult) => {
-    setSheet(null);
+    setIsSheetOpen(false);
     // 토스트 문장부호는 기존 화면과 같게: 한 문장이면 마침표 없이, 두 문장이면 마침표
     const action = result.previous_board_store_id ? "추천 가게를 바꿨어요" : "추천했어요";
     showToast(result.record_created ? `${action}. 내 기록에도 저장했어요.` : action);
@@ -170,9 +164,6 @@ export default function BoardView({ slug }: BoardViewProps) {
                       store={store}
                       previewPosts={postsByStore.get(store.board_store_id) ?? []}
                       actions={cardActions}
-                      onPick={handlePickStore}
-                      onWithdraw={setWithdrawTarget}
-                      isWithdrawing={withdrawingId === store.board_store_id}
                       onFocusMap={focusStoreOnMap}
                       elementId={boardStoreElementId(store.store_id)}
                     />
@@ -184,23 +175,40 @@ export default function BoardView({ slug }: BoardViewProps) {
         )}
       </div>
 
-      {/* 추천 버튼은 화면 아래에 고정한다. 모바일은 하단 탭 바로 위, 웹은 왼쪽 패널 맨 아래 */}
+      {/* 추천 버튼은 화면 아래에 고정한다. 모바일은 하단 탭 바로 위, 웹은 왼쪽 패널 맨 아래.
+          내 추천이 있으면 [다른 가게로 바꾸기] [추천 철회] 두 개로 나눈다 (가게 카드에는 추천 버튼이 없다) */}
       {data && (
-        <div className={`border-t border-divider bg-surface py-3 ${isPanel ? "px-4" : "px-5 md:px-6"}`}>
-          <Button variant={myPick ? "secondary" : "primary"} fullWidth onClick={() => openSheet(null)}>
+        <div className={`flex gap-2.5 border-t border-divider bg-surface py-3 ${isPanel ? "px-4" : "px-5 md:px-6"}`}>
+          {/* 버튼 두 개일 때는 좁은 폰(320px)에서도 한 줄에 들어가도록 좌우 여백을 줄인다.
+              Button 기본 px-7과 겹치므로 ! 로 확실히 덮어쓴다 */}
+          <Button
+            variant={myPick ? "secondary" : "primary"}
+            fullWidth
+            className={myPick ? "min-w-0 whitespace-nowrap px-4!" : ""}
+            onClick={openSheet}
+          >
             {pickButtonLabel}
           </Button>
+          {myPick && (
+            <Button
+              variant="secondary"
+              className="shrink-0 whitespace-nowrap px-5!"
+              onClick={() => setWithdrawTarget(myPick)}
+              isLoading={withdrawingId === myPick.board_store_id}
+            >
+              추천 철회
+            </Button>
+          )}
         </div>
       )}
 
-      {sheet && data && (
+      {isSheetOpen && data && (
         <PickSheet
           slug={slug}
           foodName={data.board.food_name}
           stores={data.stores}
           myPosts={data.myPosts ?? []}
-          initialStoreId={sheet.initialStoreId}
-          onClose={() => setSheet(null)}
+          onClose={() => setIsSheetOpen(false)}
           onPicked={handlePicked}
         />
       )}
