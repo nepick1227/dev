@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import MoreMenu from "@/components/ui/MoreMenu";
-import { BookmarkIcon, CafeIcon, EditIcon, HeartIcon, PlusIcon, RestaurantIcon, TrashIcon } from "@/components/ui/icons";
+import { BookmarkIcon, CafeIcon, ChevronDownIcon, EditIcon, HeartIcon, PlusIcon, RestaurantIcon, TrashIcon } from "@/components/ui/icons";
 import { getLikeUserId, unlike } from "@/features/like/like-store";
 import { updateLikeMemo, type LikedStoreItem } from "@/features/like/api";
 import LikeMemoInput from "./LikeMemoInput";
@@ -39,6 +39,9 @@ export default function LikedStoreRow({
 }: LikedStoreRowProps) {
   const { store, memo } = item;
   const [isEditing, setIsEditing] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  // 기록 카드 코멘트와 같은 기준: 60자 넘거나 세 줄 이상이면 두 줄로 접는다
+  const memoOverflow = !!memo && (memo.length > 60 || memo.split("\n").length > 2);
   const address = store.road_address || store.address;
 
   const handleClick = useCallback(() => {
@@ -82,7 +85,7 @@ export default function LikedStoreRow({
         if (e.key === "Enter" && e.target === e.currentTarget) handleClick();
       }}
       data-gtm-event="liked_store_click"
-      className={`flex gap-3 py-2.5 text-left transition-colors ${isEditing ? "" : "hover:bg-bg-soft active:bg-bg"} ${compact ? "px-5" : "px-5 md:px-0"}`}
+      className={`group flex gap-3 py-2.5 text-left transition-colors ${isEditing ? "" : "hover:bg-bg-soft active:bg-bg"} ${compact ? "px-5" : "px-5 md:px-0"}`}
     >
       {/* 카테고리 아이콘: 기록 카드 왼쪽 아이콘과 같은 모양 */}
       <div className={[
@@ -94,8 +97,7 @@ export default function LikedStoreRow({
         {store.category === "cafe" ? <CafeIcon size={18} /> : <RestaurantIcon size={18} />}
       </div>
 
-      {/* 홈 순위 리스트와 같은 줄 간격(4px): 가게명 줄 / 주소(홈의 정보 줄 모양) / 메모(홈의 주소 줄 모양) */}
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
+      <div className="min-w-0 flex-1">
         {/* 가게명 + 전체 기록 수 + ⋮. 가게명이 길면 가게명만 줄인다 */}
         <div className="flex min-h-[22px] items-center gap-1.5">
           <span className={`min-w-0 truncate font-bold text-text-primary ${compact ? "text-[14px]" : "text-[15px]"}`}>
@@ -122,11 +124,11 @@ export default function LikedStoreRow({
           />
         </div>
         {address && (
-          <p className="truncate text-[12px] font-semibold text-text-secondary">{address}</p>
+          <p className="mt-0.5 truncate text-[12px] font-semibold text-text-tertiary">{address}</p>
         )}
 
-        {/* 메모: 홈 리스트 주소 줄과 같은 12px text-tertiary 한 줄(길면 말줄임).
-            고치는 중이면 그 자리에 입력칸(전체 내용이 보인다) */}
+        {/* 메모: 기록 카드 코멘트와 같은 회색 칸. 행에 마우스를 올리면 행이 같은 회색(bg-soft)이 되므로 칸은 한 단계 더 어두운 divider로 바꿔 구분한다.
+            고치는 중이면 그 자리에 입력칸 */}
         {isEditing ? (
           <LikeMemoInput
             storeId={store.id}
@@ -136,10 +138,26 @@ export default function LikedStoreRow({
             onError={onShowToast}
           />
         ) : memo && (
-          <p className="truncate text-[12px] text-text-tertiary" title={memo}>
-            <span className="sr-only">메모 </span>
-            {memo}
-          </p>
+          <div
+            className={`relative mt-2 whitespace-pre-wrap break-words bg-bg-soft text-[13px] leading-normal text-text-body transition-colors group-hover:bg-divider group-active:bg-divider ${compact ? "rounded-[11px] px-3 py-2.5" : "rounded-[12px] px-[13px] py-[11px]"} ${memoOverflow ? "pb-7" : ""}`}
+          >
+            {/* 기록 카드 코멘트처럼 접힌 상태는 두 줄, 펼치기 버튼은 아래 여백(pb-7)에 둔다 */}
+            <p className={!expanded && memoOverflow ? "line-clamp-2" : ""}>{memo}</p>
+            {memoOverflow && (
+              <button
+                type="button"
+                onClick={(event) => { event.stopPropagation(); setExpanded((prev) => !prev); }}
+                className="absolute bottom-1.5 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-bg-soft transition-colors before:absolute before:-inset-2 before:content-[''] group-hover:bg-divider group-active:bg-divider"
+                aria-label={expanded ? "접기" : "더보기"}
+              >
+                <ChevronDownIcon
+                  size={16}
+                  color="var(--color-text-secondary)"
+                  className={`transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
+                />
+              </button>
+            )}
+          </div>
         )}
       </div>
     </div>

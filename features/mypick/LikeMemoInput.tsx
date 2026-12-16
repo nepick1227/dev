@@ -36,7 +36,7 @@ export default function LikeMemoInput({ storeId, initialMemo, onSaved, onCancel,
 
   return (
     // 행 전체를 누르면 지도로 가므로, 입력칸 안의 누름은 행까지 올라가지 않게 막는다
-    <div className="mt-1" onClick={(event) => event.stopPropagation()}>
+    <div className="mt-2" onClick={(event) => event.stopPropagation()}>
       <PostTextForm
         value={text}
         onChange={setText}
