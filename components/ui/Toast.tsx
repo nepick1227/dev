@@ -1,5 +1,10 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
+
+const subscribeNothing = () => () => {};
+
 interface ToastProps {
   message: string;
   visible: boolean;
@@ -12,10 +17,18 @@ interface ToastProps {
   position?: "default" | "above-action-bar";
 }
 
+/**
+ * 화면 아래 가운데 안내. body에 띄워서, 부른 화면이 들어 있는 영역의 쌓임 순서와 상관없이 늘 맨 앞에 보인다
+ * (웹 왼쪽 패널 안에서 띄워도 지도 위 가게 카드 뒤로 숨지 않는다). 서버 렌더링과 첫 렌더링에서는 그리지 않는다.
+ */
 export default function Toast({ message, visible, position = "default" }: ToastProps) {
+  // 브라우저에서만 true (서버 렌더링과 hydration 중에는 false라 HTML이 어긋나지 않는다)
+  const isClient = useSyncExternalStore(subscribeNothing, () => true, () => false);
   const isRaised = position === "above-action-bar";
 
-  return (
+  if (!isClient) return null;
+
+  return createPortal(
     <div
       aria-live="polite"
       role="status"
@@ -26,6 +39,7 @@ export default function Toast({ message, visible, position = "default" }: ToastP
       } ${visible ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"}`}
     >
       {message}
-    </div>
+    </div>,
+    document.body
   );
 }

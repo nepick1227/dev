@@ -204,7 +204,7 @@ UI 작업 전 아래 순서로 판단한다.
 | `MoreMenu` | ⋮ 버튼과 펼침 메뉴. 폭 150px, radius 12px, 항목 40px(아이콘 18px + 13px semibold), 위험 동작(`danger`)은 구분선 아래 primary 글자. body에 띄우고 화면 아래쪽이면 위로 열며, 바깥 누름·스크롤·Esc로 닫는다. 네 픽 댓글(`수정하기`·`삭제하기`)과 내 픽 기록 카드(`수정하기`·`주소 복사`·`공유하기`·`삭제하기`), 내 픽 좋아요 행(`메모 수정`·`메모 삭제`·`좋아요 취소`)이 같이 쓴다. 바깥을 눌러 닫을 때도 누름이 뒤의 행까지 가지 않는다. 항목은 쓰는 쪽이 넘기므로 화면마다 메뉴가 다르다. 기록 카드 ⋮는 왼쪽 음수 여백 없이 하트 바로 오른쪽에 붙여 터치 영역이 겹치지 않게 한다(하트 40px + ⋮ 36px, 겹침 0) |
 | `Badge` | 추천은 primary-soft, 보통은 neutral-soft, 비추천은 orange 계열. compact는 11px·높이 22px, 기본은 12px·높이 28px. `leading-none`으로 고정 높이 안에서 가운데 맞추고, compact는 한글 글자가 위로 뜨는 만큼 `pt-[1.5px]`로 내려 가게명 글자 중심과 맞춘다(차이 0.25px 이내) |
 | `Modal` | `document.body`로 portal 렌더링해 부모 쌓임 맥락에 갇히지 않음. z-index 100. 모바일 dim 0.4, 웹 dim 0.45. 중앙 dialog 최대 380px, radius 20px |
-| `Toast` | 화면 하단 중앙, 최대 폭 `100vw - 32px`, radius 14px, 14px semibold. 가장 아래 고정 UI보다 20px 위에 뜬다. 모바일에서 하단 탭 위에 고정 버튼 줄이 더 있으면 `position="above-action-bar"` |
+| `Toast` | 화면 하단 중앙, 최대 폭 `100vw - 32px`, radius 14px, 14px semibold. 가장 아래 고정 UI보다 20px 위에 뜬다. 모바일에서 하단 탭 위에 고정 버튼 줄이 더 있으면 `position="above-action-bar"`. body에 띄워서(portal) 부른 영역의 쌓임 순서와 상관없이 늘 맨 앞에 보인다(웹 왼쪽 패널에서 띄워도 지도 위 가게 카드 뒤로 숨지 않는다) |
 | `Header` | 모바일 56px. 탭 첫 화면(내 픽·네 픽·프로필)의 큰 제목(`size="large"`)도 높이 56px에 제목 22px 800이다(웹도 22px). 웹 콘텐츠 폭 최대 720px. 뒤로가기 아이콘 24px |
 | `FloatingRecordButton` | primary pill, `+ 기록`, 13px semibold, `px-4 py-2.5`, hover primary-dark |
 | `BottomSheet` | collapsed 88px, half 50%, full 100%, 상단 radius 26px, z-index 30 |
