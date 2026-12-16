@@ -99,8 +99,9 @@ export default function BoardStoreCard({
             />
           )}
         </div>
-        {/* 카드 오른쪽 맨 위. 하트와 떨어뜨려 헷갈리지 않게 한다 */}
-        <div className="shrink-0">
+        {/* 카드 오른쪽 맨 위: 나도 추천 / 추천 철회, 그 아래 가운데에 하트 + 하트 수.
+            하트 수는 가게 전체 기준(홈·내 픽에서 누른 하트 포함)이고, 네픽지수 다음 순위 기준이다 */}
+        <div className="flex shrink-0 flex-col items-center gap-0.5">
           {store.is_my_pick ? (
             <Button variant="secondary" size="sm" className="whitespace-nowrap" onClick={() => onWithdraw(store)} isLoading={isWithdrawing}>
               추천 철회
@@ -110,19 +111,15 @@ export default function BoardStoreCard({
               나도 추천
             </Button>
           )}
+          <LikeButton
+            storeId={store.store_id}
+            size={15}
+            variant="count"
+            serverCount={store.like_count}
+            serverLiked={store.is_liked}
+            toastPosition="above-action-bar"
+          />
         </div>
-      </div>
-      {/* 하트 + 하트 수: 주소와 같은 크기의 글자 버튼. 왼쪽은 가게명(순위 22px + 간격 10px)에 맞춘다.
-          하트 수는 가게 전체 기준(홈·내 픽에서 누른 하트 포함)이고, 네픽지수 다음 순위 기준이다 */}
-      <div className="-mt-2 flex pl-8">
-        <LikeButton
-          storeId={store.store_id}
-          size={15}
-          variant="count"
-          serverCount={store.like_count}
-          serverLiked={store.is_liked}
-          toastPosition="above-action-bar"
-        />
       </div>
 
       <StorePosts slug={slug} store={store} previewPosts={previewPosts} actions={actions} />
