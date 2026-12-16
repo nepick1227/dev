@@ -2,7 +2,6 @@
 
 import { useState, useCallback } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { pushGtmEvent } from "@/lib/analytics/gtm";
 import { useSignedImageUrl } from "@/hooks/use-signed-image-url";
 import Modal from "@/components/ui/Modal";
@@ -39,14 +38,15 @@ function SocialIcons({ providers }: { providers: string[] }) {
 }
 
 export default function ProfileView({ profile, stats, providers, onNavigate, compact = false }: ProfileViewProps) {
-  const router = useRouter();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const profileImageUrl = useSignedImageUrl("profile-images", profile.profile_image);
 
   const handleLogout = useCallback(async () => {
     pushGtmEvent("logout");
-    router.replace("/auth/signout");
-  }, [router]);
+    // 로그아웃은 서버(/auth/signout)에서 하므로 브라우저는 로그아웃 이벤트를 받지 못한다.
+    // 화면 이동만 하면 하트 등 앱 전체가 같이 쓰는 이전 계정 상태가 남으니, 페이지를 새로 불러온다
+    window.location.replace("/auth/signout");
+  }, []);
 
   // 메뉴 섹션 구조
   const menuSections = [
