@@ -48,7 +48,10 @@ export default function LikeButton({
     // 카드 전체를 누르는 동작(가게 열기 등)과 겹치지 않게 한다
     e.stopPropagation();
     const result = await toggleLike(storeId);
-    if (result === "error") showToast("하트를 저장하지 못했어요. 다시 시도해 주세요.");
+    // 누르면 어디에 담겼는지, 떼면 취소됐는지 알려 준다 (내 픽 좋아요 목록의 취소 토스트와 같은 문구)
+    if (result === "liked") showToast("내 픽 좋아요에 담았어요");
+    else if (result === "unliked") showToast("좋아요를 취소했어요");
+    else if (result === "error") showToast("하트를 저장하지 못했어요. 다시 시도해 주세요.");
   }, [showToast, storeId]);
 
   const label = liked ? "좋아요 취소" : "좋아요";
