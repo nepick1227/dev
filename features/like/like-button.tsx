@@ -14,7 +14,7 @@ interface LikeButtonProps {
   /**
    * round: 아이콘만 있는 원형(목록·기록 카드)
    * square: 46px 테두리 사각형(홈 가게 카드 CTA 왼쪽, H1안)
-   * count: 하트 + "좋아요 N" 글자 버튼(네 픽 게시판 카드). serverCount가 있어야 한다
+   * count: 하트 + 수 글자 버튼(네 픽 게시판 카드). serverCount가 있어야 한다
    */
   variant?: "round" | "square" | "count";
   /** count: 서버가 준 하트 수(내 하트 포함 여부는 serverLiked) */
@@ -75,7 +75,7 @@ export default function LikeButton({
           ].join(" ")}
         >
           <HeartIcon size={size} filled={liked} />
-          좋아요 {formatLikeCount(count)}
+          {formatLikeCount(count)}
         </button>
         {toastElement}
       </>
