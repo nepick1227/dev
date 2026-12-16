@@ -5,39 +5,40 @@ import { useRouter } from "next/navigation";
 import Spinner from "@/components/ui/Spinner";
 import { HeartIcon } from "@/components/ui/icons";
 import { focusStoreOnMap, homeStorePath } from "@/features/home/map-events";
-import { fetchMyLikedStores } from "@/features/like/api";
+import { fetchMyLikedStores, type LikedStoreItem } from "@/features/like/api";
 import { useLikedStoreIds } from "@/features/like/like-store";
 import { createClient } from "@/lib/supabase/client";
-import type { Store } from "@/types/database";
 import LikedStoreRow from "./LikedStoreRow";
 
 interface LikedStoreListProps {
   /** 웹 사이드바: 가게를 누르면 오른쪽 지도에 띄운다. 모바일은 홈으로 가서 띄운다 */
   desktopPanel?: boolean;
+  /** 메모 저장 실패, 좋아요 취소 등 안내 (내 픽 화면의 토스트) */
+  onShowToast: (message: string) => void;
 }
 
 /**
  * 내 픽 좋아요 목록: 하트를 누른 가게를 기록 카드와 같은 아이콘·글자 크기의 행(LikedStoreRow)으로 최근 누른 순으로 보여 준다.
- * 여기서 하트를 떼도 행은 남고(빈 하트), 다음에 들어올 때 빠진다. 실수로 뗐을 때 바로 다시 누를 수 있게.
+ * 가게마다 본인만 보는 메모를 남길 수 있다. 좋아요를 취소하면(여기서든 다른 화면에서든) 목록에서 바로 빠진다.
  * 하트 수는 보여 주지 않는다(네 픽에서만).
  */
-export default function LikedStoreList({ desktopPanel = false }: LikedStoreListProps) {
+export default function LikedStoreList({ desktopPanel = false, onShowToast }: LikedStoreListProps) {
   const router = useRouter();
-  const [stores, setStores] = useState<Store[] | null>(null);
+  const [items, setItems] = useState<LikedStoreItem[] | null>(null);
   const [hasError, setHasError] = useState(false);
   const { likedIds, isReady } = useLikedStoreIds();
 
   const load = useCallback(async () => {
     setHasError(false);
-    setStores(null);
+    setItems(null);
     try {
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("로그인이 필요해요");
-      setStores(await fetchMyLikedStores(user.id));
+      setItems(await fetchMyLikedStores(user.id));
     } catch {
       setHasError(true);
-      setStores([]);
+      setItems([]);
     }
   }, []);
 
@@ -46,13 +47,21 @@ export default function LikedStoreList({ desktopPanel = false }: LikedStoreListP
   }, [load]);
 
   const handleStoreClick = useCallback((storeId: number) => {
-    const store = stores?.find((item) => item.id === storeId);
+    const store = items?.find((item) => item.store.id === storeId)?.store;
     if (!store) return;
     if (desktopPanel) focusStoreOnMap(store);
     else router.push(homeStorePath(store.id));
-  }, [desktopPanel, router, stores]);
+  }, [desktopPanel, items, router]);
 
-  if (!stores) {
+  const handleMemoChange = useCallback((storeId: number, memo: string | null) => {
+    setItems((prev) => prev?.map((item) => (item.store.id === storeId ? { ...item, memo } : item)) ?? prev);
+  }, []);
+
+  const handleUnliked = useCallback((storeId: number) => {
+    setItems((prev) => prev?.filter((item) => item.store.id !== storeId) ?? prev);
+  }, []);
+
+  if (!items) {
     return (
       <div className="flex flex-1 items-center justify-center">
         <Spinner size={28} />
@@ -75,7 +84,10 @@ export default function LikedStoreList({ desktopPanel = false }: LikedStoreListP
     );
   }
 
-  if (stores.length === 0) {
+  // 홈 카드 등 다른 곳에서 하트를 떼도 바로 빠지게 지금 하트 상태로 거른다
+  const visibleItems = isReady ? items.filter((item) => likedIds.has(item.store.id)) : items;
+
+  if (visibleItems.length === 0) {
     return (
       <div className="nepick-fade-in flex flex-col items-center justify-center gap-3 px-5 py-16">
         {!desktopPanel && <HeartIcon size={40} className="text-primary-border" />}
@@ -87,17 +99,22 @@ export default function LikedStoreList({ desktopPanel = false }: LikedStoreListP
     );
   }
 
-  // 하트를 뗀 행도 남기므로 개수는 지금 하트가 눌린 가게만 센다
-  const likedCount = isReady ? stores.filter((store) => likedIds.has(store.id)).length : stores.length;
-
   return (
     <div className={desktopPanel ? "" : "app-content-readable md:px-0"}>
       <p className={`pb-1.5 pt-3 text-[13px] font-semibold text-text-secondary ${desktopPanel ? "px-5" : "px-5 md:px-0"}`}>
-        좋아요한 가게 {likedCount}곳
+        좋아요한 가게 {visibleItems.length}곳
       </p>
       <div>
-        {stores.map((store) => (
-          <LikedStoreRow key={store.id} store={store} onClick={handleStoreClick} compact={desktopPanel} />
+        {visibleItems.map((item) => (
+          <LikedStoreRow
+            key={item.store.id}
+            item={item}
+            onClick={handleStoreClick}
+            onMemoChange={handleMemoChange}
+            onUnliked={handleUnliked}
+            onShowToast={onShowToast}
+            compact={desktopPanel}
+          />
         ))}
       </div>
     </div>

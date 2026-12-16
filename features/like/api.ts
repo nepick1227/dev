@@ -35,17 +35,45 @@ export async function unlikeStore(userId: string, storeId: number) {
   if (error) throw error;
 }
 
-/** 내 픽 좋아요 목록: 하트를 누른 가게, 최근 누른 순 */
-export async function fetchMyLikedStores(userId: string) {
+/** 좋아요 메모 최대 길이. DB의 store_likes.memo 제약과 같다 */
+export const LIKE_MEMO_MAX_LENGTH = 100;
+
+export interface LikedStoreItem {
+  store: Store;
+  /** 본인만 보는 메모. 없으면 null */
+  memo: string | null;
+}
+
+/** 내 픽 좋아요 목록: 하트를 누른 가게와 메모, 최근 누른 순 */
+export async function fetchMyLikedStores(userId: string): Promise<LikedStoreItem[]> {
   const supabase = createClient();
   const { data, error } = await supabase
     .from("store_likes")
-    .select("created_at, stores(*)")
+    .select("created_at, memo, stores(*)")
     .eq("user_id", userId)
     .order("created_at", { ascending: false });
 
   if (error) throw error;
-  return ((data ?? []) as unknown as { stores: Store | null }[])
-    .map((row) => row.stores)
-    .filter((store): store is Store => store !== null);
+  return ((data ?? []) as unknown as { memo: string | null; stores: Store | null }[])
+    .filter((row): row is { memo: string | null; stores: Store } => row.stores !== null)
+    .map((row) => ({ store: row.stores, memo: row.memo }));
+}
+
+/**
+ * 메모 저장. 빈 글이면 메모를 지운다(null).
+ * 그 사이 다른 화면에서 좋아요를 취소해 행이 없으면 오류로 본다.
+ */
+export async function updateLikeMemo(userId: string, storeId: number, memo: string) {
+  const trimmed = memo.trim().slice(0, LIKE_MEMO_MAX_LENGTH);
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from("store_likes")
+    .update({ memo: trimmed || null })
+    .eq("user_id", userId)
+    .eq("store_id", storeId)
+    .select("store_id");
+
+  if (error) throw error;
+  if (!data || data.length === 0) throw new Error("좋아요한 가게가 아니에요");
+  return trimmed || null;
 }

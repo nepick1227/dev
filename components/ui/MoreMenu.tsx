@@ -107,7 +107,7 @@ export default function MoreMenu({ items, label = "더보기", buttonClassName }
       </button>
       {position && createPortal(
         <>
-          <div className="fixed inset-0 z-40" onClick={close} />
+          <div className="fixed inset-0 z-40" onClick={(e) => { e.stopPropagation(); close(); }} />
           <div
             role="menu"
             // 버튼 위치에서 계산한 좌표라 클래스로 둘 수 없다

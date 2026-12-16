@@ -95,7 +95,26 @@ export function ensureLikesLoaded() {
 }
 
 /** 하트를 켜고 끈다. 화면에 먼저 반영하고, 저장에 실패하면 되돌린다. 비로그인이면 로그인 안내를 띄운다 */
-export async function toggleLike(storeId: number): Promise<ToggleLikeResult> {
+export function toggleLike(storeId: number): Promise<ToggleLikeResult> {
+  return setLiked(storeId, null);
+}
+
+/** 하트를 뗀다 (내 픽 좋아요 목록의 "좋아요 취소"). 이미 떼어져 있으면 그대로 성공 */
+export function unlike(storeId: number): Promise<ToggleLikeResult> {
+  return setLiked(storeId, false);
+}
+
+/** 내 로그인 사용자 id (메모 저장 등 store_likes를 직접 고칠 때). 비로그인·아직 모름은 null */
+export async function getLikeUserId() {
+  if (state.status !== "ready" && state.status !== "anonymous") {
+    ensureLikesLoaded();
+    await loadPromise;
+  }
+  return state.status === "ready" ? userId : null;
+}
+
+/** next가 null이면 지금 상태를 뒤집는다 */
+async function setLiked(storeId: number, next: boolean | null): Promise<ToggleLikeResult> {
   if (state.status !== "ready" && state.status !== "anonymous") {
     ensureLikesLoaded();
     await loadPromise;
@@ -109,6 +128,7 @@ export async function toggleLike(storeId: number): Promise<ToggleLikeResult> {
   if (state.pendingIds.has(storeId)) return "busy";
 
   const wasLiked = state.likedIds.has(storeId);
+  if (next !== null && next === wasLiked) return wasLiked ? "liked" : "unliked";
   const withLike = (ids: ReadonlySet<number>, liked: boolean) => {
     const next = new Set(ids);
     if (liked) next.add(storeId);

@@ -246,7 +246,7 @@ export default function Timeline({
       {/* 좋아요 목록 / 기록 목록 */}
       {showLikes ? (
         <div className="hide-scrollbar flex flex-1 flex-col overflow-y-auto">
-          <LikedStoreList desktopPanel={desktopPanel} />
+          <LikedStoreList desktopPanel={desktopPanel} onShowToast={showToast} />
           {/* 모바일은 떠 있는 + 기록 버튼이 마지막 행을 가리지 않도록 여백을 더 둔다 */}
           <div className="h-20 shrink-0 md:h-6" />
         </div>

@@ -14,7 +14,8 @@
 |---|---|---|
 | 9 | 하트 수 공개 | (2026-12-16 변경) **네 픽에서만 보인다.** 네 픽은 커뮤니티 기능이라 수를 보여 주고, 홈·내 픽은 하트만 둔다. 999까지 숫자, 1000부터 `999+` |
 | 10 | 가볼래요·안 가볼래요 제거와 기존 투표 데이터 | (2026-12-16) 가볼래요는 하트로 옮기고 투표 테이블·함수·API를 지운다 |
-| 11 | 좋아요한 가게 모아 보기 | (2026-12-16) 내 픽 `타임라인 · 월별 ┃ ♥ 좋아요` 칩(B안). 써 보고 별로면 맨 위 `기록 \| 좋아요` 탭(C안)으로 바꾼다. 행은 기록 카드처럼 `[아이콘] 가게명 N픽 / 주소 [하트]` |
+| 11 | 좋아요한 가게 모아 보기 | (2026-12-16) 내 픽 `타임라인 · 월별 ┃ ♥ 좋아요` 칩(B안). 써 보고 별로면 맨 위 `기록 \| 좋아요` 탭(C안)으로 바꾼다. 행은 기록 카드처럼 `[아이콘] 가게명 N픽 / 주소 / 메모`이고 오른쪽은 메모가 없으면 `+ 메모`, 있으면 ⋮(메모 수정·삭제, 좋아요 취소). 행에는 하트를 두지 않는다 |
+| 17 | 좋아요 메모 | (2026-12-16) 본인만 보는 100자 메모. 좋아요를 취소하면 같이 지워지고, 취소는 확인창 없이 `좋아요를 취소했어요` 토스트만 |
 | 12 | 비로그인 사용자가 하트를 누르면 | **기록하기처럼 로그인 안내를 띄운다**(`openLoginPrompt`). 하트 상태는 바뀌지 않는다 |
 | 13 | 하트 수 기준 | (2026-12-16) **가게 전체 기준**. 홈·내 픽에서 누른 하트도 네 픽 하트 수에 들어가고, 네 픽에서도 눌린 상태로 보인다 |
 | 14 | 네 픽 순위 | (2026-12-16) 네픽지수 → **하트 수**(가볼래요 수 대신) → 게시판에 올라온 순서 |
@@ -28,12 +29,12 @@
 | 1 | 홈 | 선택 가게 카드 (지도 핀·랭킹 행을 눌렀을 때 뜨는 카드) | 맨 아래 `내 픽 추가하기` 버튼 왼쪽, 46px 테두리 사각 버튼 (H1안, `variant="square"`) | `features/home/SelectedStoreCard.tsx` | 없음 |
 | 2 | 홈 | 랭킹 리스트 행 (모바일 바텀시트, 웹 왼쪽 패널) | 행 오른쪽 끝, 세로 가운데 (아이콘만) | `features/home/StoreCard.tsx` | 없음 |
 | 3 | 내 픽 | 타임라인 기록 카드 | 가게명 줄 오른쪽, ⋮ 버튼 왼쪽 | `features/mypick/RecordCard.tsx` | 없음 |
-| 4 | 내 픽 | 좋아요한 가게 목록 | `♥ 좋아요` 칩. 행은 기록 카드 모양(`LikedStoreRow`) | `features/mypick/LikedStoreList.tsx` | 없음 |
+| 4 | 내 픽 | 좋아요한 가게 목록 | `♥ 좋아요` 칩. 행(`LikedStoreRow`)에는 하트 대신 `+ 메모` / ⋮ 메뉴의 `좋아요 취소` | `features/mypick/LikedStoreList.tsx` | 없음 |
 | 5 | 네 픽 | 게시판 가게 카드 | 예전 `가볼래요 · 안 가볼래요` 줄 자리 (`variant="count"`) | `features/board/board-store-card.tsx` | 있음 |
 | 6 | 홈 | 검색 결과 행 | 행 오른쪽 끝 | `features/home/SearchResultList.tsx` | 후보 (stores에 아직 없는 카카오 가게는 저장 전에 resolve가 필요) |
 
 ## 구조
 
-- DB: `store_likes(user_id, store_id, created_at)`, PK `(user_id, store_id)`. RLS로 본인 행만 select/insert/delete. 네 픽 하트 수는 `yourpick_visible_stores.like_count`(서버 `service_role`만)로 센다.
+- DB: `store_likes(user_id, store_id, created_at, memo)`, PK `(user_id, store_id)`. RLS로 본인 행만 select/insert/delete, update는 `memo` 열만(`20261218000000_store_likes_memo.sql`). 네 픽 하트 수는 `yourpick_visible_stores.like_count`(서버 `service_role`만)로 센다.
 - 데이터: `features/like/api.ts`(조회·누르기·취소·목록), `features/like/like-store.ts`(내 하트 목록을 한 번 받아 `Set<storeId>`로 앱 전체가 같이 쓴다. 로그인 사용자가 바뀌면 다시 받는다).
 - 네 픽 카드의 하트 수는 서버 값에서 서버 기준 내 하트를 빼고 지금 내 하트를 더해 보여 준다. 다시 불러오지 않아도 누르는 즉시 맞는 수가 보인다.
