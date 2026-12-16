@@ -508,6 +508,21 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
       insets.bottom,
       insets.left
     );
+
+    // 핀이 확대 한계(MAX_ZOOM_OUT_LEVEL)에서도 여백 안에 다 들어가지 않으면 카카오가 여백을 무시하고
+    // 지도 전체(웹은 패널 밑까지)의 가운데에 핀 묶음을 놓는다. 웹에서는 (왼쪽 여백 - 오른쪽 여백) / 2만큼 오른쪽으로 치우친다.
+    // 그래서 핀 묶음 가운데를 실제로 재서, 여백을 뺀 보이는 영역 가운데와 어긋났으면 그만큼 지도 중심을 옮긴다
+    const rect = mapViewportRef.current?.getBoundingClientRect();
+    if (!rect || rect.width === 0 || rect.height === 0) return;
+    const projection = map.getProjection();
+    const southWest = projection.containerPointFromCoords(bounds.getSouthWest());
+    const northEast = projection.containerPointFromCoords(bounds.getNorthEast());
+    const offsetX = (southWest.x + northEast.x) / 2 - (insets.left + rect.width - insets.right) / 2;
+    const offsetY = (southWest.y + northEast.y) / 2 - (insets.top + rect.height - insets.bottom) / 2;
+    if (Math.abs(offsetX) <= 1 && Math.abs(offsetY) <= 1) return;
+    map.setCenter(
+      projection.coordsFromContainerPoint(new kakao.maps.Point(rect.width / 2 + offsetX, rect.height / 2 + offsetY))
+    );
   }, [getFitInsets, panToVisible]);
 
   // 웹 네 픽 게시판: 그 게시판 가게만 순위 핀으로 보인다 (boardPins가 null이 아니면 랭킹 핀 대신)
