@@ -113,9 +113,6 @@ const RANKING_DISPLAY_LIMIT = 50;
 const DESKTOP_NAV_WIDTH = 0;
 const DESKTOP_PANEL_WIDTH = 396;
 const DESKTOP_MARKER_SAFE_GAP = 48;
-/** 가게 카드를 열 때 이 단계 이상(전국이 보이는 축소)이면 CARD_FOCUS_LEVEL(도 단위)로 당긴다 */
-const CARD_ZOOM_OUT_LEVEL = 11;
-const CARD_FOCUS_LEVEL = 9;
 const GENERIC_REGION_NAME = "현재 보고 있는 지역";
 const REGION_MATCH_THRESHOLD = 0.8;
 
@@ -462,14 +459,8 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
     });
   }, [getBounds]);
 
-  // 선택한 장소가 사용자에게 보이는 영역의 정중앙에 오도록 panTo 오프셋 적용.
-  // 전국이 보일 만큼 축소된 상태면 먼저 도 단위로 당긴다. 그대로 옮기면 화면 끝이 카카오 지도 범위를 넘어 하얗게 나온다(제주 등)
+  // 선택한 장소가 사용자에게 보이는 영역의 정중앙에 오도록 panTo 오프셋 적용
   const panToVisible = useCallback((map: kakao.maps.Map, lat: number, lng: number) => {
-    const zoomedOut = map.getLevel() >= CARD_ZOOM_OUT_LEVEL;
-    if (zoomedOut) map.setLevel(CARD_FOCUS_LEVEL);
-    // 확대 단계를 바꿨으면 멀리 떨어진 곳으로 미끄러지지 않게 바로 옮긴다
-    const moveTo = (target: kakao.maps.LatLng) => (zoomedOut ? map.setCenter(target) : map.panTo(target));
-
     const bounds = map.getBounds();
     const latRange = bounds.getNorthEast().getLat() - bounds.getSouthWest().getLat();
     const lngRange = bounds.getNorthEast().getLng() - bounds.getSouthWest().getLng();
@@ -480,16 +471,16 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
       const insets = getDesktopInsets();
       const centerLat = lat + latRange * ((insets.top - insets.bottom) / (2 * height));
       const centerLng = lng - lngRange * ((insets.left - insets.right) / (2 * width));
-      moveTo(new kakao.maps.LatLng(centerLat, centerLng));
+      map.panTo(new kakao.maps.LatLng(centerLat, centerLng));
       return;
     }
 
     if (snapRef.current === "half") {
       // 가시 영역 = 지도 DOM 상단 50% → 가시 중앙 = 지도 중심 기준 25% 위
-      moveTo(new kakao.maps.LatLng(lat - latRange * 0.25, lng));
+      map.panTo(new kakao.maps.LatLng(lat - latRange * 0.25, lng));
     } else {
       // 가게 카드(~130px)가 하단을 가리므로 핀이 카드 위 가시 영역 중앙에 오도록 조정
-      moveTo(new kakao.maps.LatLng(lat - latRange * 0.09, lng));
+      map.panTo(new kakao.maps.LatLng(lat - latRange * 0.09, lng));
     }
   }, [getDesktopInsets, isDesktopLayout]);
 
@@ -517,22 +508,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
       insets.bottom,
       insets.left
     );
-
-    // 웹: 확대 단계는 setBounds에 맡기고, 핀 묶음의 가운데를 패널을 뺀 지도 영역 정중앙으로 다시 옮긴다.
-    // 확대 단계가 띄엄띄엄이라 전국처럼 크게 축소되면 setBounds만으로는 핀이 한쪽으로 치우친다.
-    if (isDesktopLayout()) {
-      const mapWidth = Math.max(mapViewportRef.current?.getBoundingClientRect().width ?? window.innerWidth, 1);
-      const panelWidth = isDesktopSidebarOpen ? DESKTOP_NAV_WIDTH + getDesktopPanelWidth() : DESKTOP_NAV_WIDTH;
-      const view = map.getBounds();
-      const lngRange = view.getNorthEast().getLng() - view.getSouthWest().getLng();
-      const southWest = bounds.getSouthWest();
-      const northEast = bounds.getNorthEast();
-      const centerLat = (southWest.getLat() + northEast.getLat()) / 2;
-      const centerLng = (southWest.getLng() + northEast.getLng()) / 2;
-      // 보이는 영역 가운데는 지도 가운데보다 패널 폭의 절반만큼 오른쪽이다
-      map.setCenter(new kakao.maps.LatLng(centerLat, centerLng - lngRange * (panelWidth / 2) / mapWidth));
-    }
-  }, [getFitInsets, isDesktopLayout, isDesktopSidebarOpen, panToVisible]);
+  }, [getFitInsets, panToVisible]);
 
   // 웹 네 픽 게시판: 그 게시판 가게만 순위 핀으로 보인다 (boardPins가 null이 아니면 랭킹 핀 대신)
   const createBoardMarker = useCallback(
