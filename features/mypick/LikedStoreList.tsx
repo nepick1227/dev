@@ -1,10 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Spinner from "@/components/ui/Spinner";
 import { HeartIcon } from "@/components/ui/icons";
-import { focusStoreOnMap, homeStorePath } from "@/features/home/map-events";
+import { focusStoreOnMap, homeStorePath, showLikedStoresOnMap } from "@/features/home/map-events";
 import { fetchMyLikedStores, type LikedStoreItem } from "@/features/like/api";
 import { useLikedStoreIds } from "@/features/like/like-store";
 import { createClient } from "@/lib/supabase/client";
@@ -61,6 +61,23 @@ export default function LikedStoreList({ desktopPanel = false, onShowToast }: Li
     setItems((prev) => prev?.filter((item) => item.store.id !== storeId) ?? prev);
   }, []);
 
+  // 홈 카드 등 다른 곳에서 하트를 떼도 바로 빠지게 지금 하트 상태로 거른다
+  const visibleItems = useMemo(
+    () => (items && isReady ? items.filter((item) => likedIds.has(item.store.id)) : items ?? []),
+    [isReady, items, likedIds]
+  );
+
+  // 웹: 좋아요 목록을 보는 동안 오른쪽 지도에 좋아요한 가게 핀을 그린다. 목록을 떠나면 내 기록 가게로 돌아간다
+  useEffect(() => {
+    if (!desktopPanel || !items) return;
+    showLikedStoresOnMap(visibleItems.map((item) => item.store));
+  }, [desktopPanel, items, visibleItems]);
+
+  useEffect(() => {
+    if (!desktopPanel) return;
+    return () => showLikedStoresOnMap(null);
+  }, [desktopPanel]);
+
   if (!items) {
     return (
       <div className="flex flex-1 items-center justify-center">
@@ -84,8 +101,6 @@ export default function LikedStoreList({ desktopPanel = false, onShowToast }: Li
     );
   }
 
-  // 홈 카드 등 다른 곳에서 하트를 떼도 바로 빠지게 지금 하트 상태로 거른다
-  const visibleItems = isReady ? items.filter((item) => likedIds.has(item.store.id)) : items;
 
   if (visibleItems.length === 0) {
     return (
