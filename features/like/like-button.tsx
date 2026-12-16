@@ -14,7 +14,7 @@ interface LikeButtonProps {
   /**
    * round: 아이콘만 있는 원형(목록·기록 카드)
    * square: 46px 테두리 사각형(홈 가게 카드 CTA 왼쪽, H1안)
-   * count: 하트 + 수 글자 버튼(네 픽 게시판 카드). serverCount가 있어야 한다
+   * count: 하트 + 수 테두리 박스 [♥ N](네 픽 게시판 카드 오른쪽 위). serverCount가 있어야 한다
    */
   variant?: "round" | "square" | "count";
   /** count: 서버가 준 하트 수(내 하트 포함 여부는 serverLiked) */
@@ -71,8 +71,11 @@ export default function LikeButton({
           aria-label={`${label}, 좋아요 ${Math.max(0, count)}개`}
           data-store-id={storeId}
           className={[
-            "-mx-2 flex min-h-10 shrink-0 items-center gap-1 whitespace-nowrap rounded-[10px] px-2 text-[13px] transition-transform active:scale-[0.97] active:bg-bg-soft",
-            liked ? "font-bold text-primary" : "font-semibold text-text-secondary",
+            // 테두리 박스 [♥ N]: 홈 카드 사각 하트(square)처럼 누르면 primary-soft 바탕 + primary-border 테두리
+            "flex h-10 min-w-14 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-[10px] border px-2.5 text-[13px] transition-transform active:scale-[0.97]",
+            liked
+              ? "border-primary-border bg-primary-soft font-bold text-primary"
+              : "border-border bg-surface font-semibold text-text-secondary active:bg-bg-soft",
             isPending ? "opacity-70" : "",
             className,
           ].join(" ")}

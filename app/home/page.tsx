@@ -55,7 +55,8 @@ function HomeViewportHeightSync() {
     const updateHeight = () => {
       window.cancelAnimationFrame(frame);
       frame = window.requestAnimationFrame(() => {
-        const height = Math.round(viewport?.height ?? window.innerHeight);
+        // 반올림하면 실제 화면보다 1px 커져 스크롤바가 생겼다 사라지기를 반복할 수 있다. 그래서 내림한다
+        const height = Math.floor(viewport?.height ?? window.innerHeight);
         document.documentElement.style.setProperty("--home-viewport-height", `${height}px`);
       });
     };

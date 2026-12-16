@@ -1,7 +1,6 @@
 "use client";
 
 import NepickIndexBadge from "@/components/ui/NepickIndexBadge";
-import Button from "@/components/ui/Button";
 import { MedalIcon } from "@/components/ui/icons";
 import { BOARD_MY_PICK_EMOJI } from "@/lib/board";
 import { getMedalColors } from "@/lib/rank-medal";
@@ -18,12 +17,6 @@ interface BoardStoreCardProps {
   /** 접었을 때 보여 주는 앞의 글 */
   previewPosts: BoardPostItem[];
   actions: BoardCardActions;
-  /** "나도 추천": 이 가게를 골라 둔 추천하기 시트를 연다 */
-  onPick: (store: BoardStoreItem) => void;
-  /** "추천 철회": 내 추천 가게에서만 보인다 */
-  onWithdraw: (store: BoardStoreItem) => void;
-  /** 철회 요청을 보내는 중이면 버튼을 막는다 */
-  isWithdrawing: boolean;
   /** 웹: 카드를 누르면 오른쪽 지도를 이 가게로 옮긴다 (버튼·입력칸을 누른 것은 제외) */
   onFocusMap?: (storeId: number) => void;
   /** 지도에서 핀을 누르면 이 카드로 스크롤할 때 쓰는 id */
@@ -32,16 +25,13 @@ interface BoardStoreCardProps {
 
 const INTERACTIVE_SELECTOR = "button, a, input, textarea, select, label";
 
-/** 게시판 안 가게 한 곳. 하트, 나도 추천, 댓글 읽기와 댓글을 모두 카드 안에서 한다 */
+/** 게시판 안 가게 한 곳. 하트, 댓글 읽기와 댓글을 모두 카드 안에서 한다 */
 export default function BoardStoreCard({
   slug,
   rank,
   store,
   previewPosts,
   actions,
-  onPick,
-  onWithdraw,
-  isWithdrawing,
   onFocusMap,
   elementId,
 }: BoardStoreCardProps) {
@@ -97,27 +87,17 @@ export default function BoardStoreCard({
             className="mt-1.5"
           />
         </div>
-        {/* 카드 오른쪽 맨 위: 나도 추천 / 추천 철회, 그 아래 가운데에 하트 + 하트 수.
-            하트 수는 가게 전체 기준(홈·내 픽에서 누른 하트 포함)이고, 네픽지수 다음 순위 기준이다 */}
-        <div className="flex shrink-0 flex-col items-center gap-0.5">
-          {store.is_my_pick ? (
-            <Button variant="secondary" size="sm" className="whitespace-nowrap" onClick={() => onWithdraw(store)} isLoading={isWithdrawing}>
-              추천 철회
-            </Button>
-          ) : (
-            <Button size="sm" className="whitespace-nowrap" onClick={() => onPick(store)}>
-              나도 추천
-            </Button>
-          )}
-          <LikeButton
-            storeId={store.store_id}
-            size={15}
-            variant="count"
-            serverCount={store.like_count}
-            serverLiked={store.is_liked}
-            toastPosition="above-action-bar"
-          />
-        </div>
+        {/* 카드 오른쪽 맨 위: 하트 + 하트 수 박스 [♥ N].
+            하트 수는 가게 전체 기준(홈·내 픽에서 누른 하트 포함)이고, 네픽지수 다음 순위 기준이다.
+            추천은 화면 아래 고정 버튼(추천하기 / 다른 가게로 바꾸기 · 추천 철회)에서 한다 */}
+        <LikeButton
+          storeId={store.store_id}
+          size={15}
+          variant="count"
+          serverCount={store.like_count}
+          serverLiked={store.is_liked}
+          toastPosition="above-action-bar"
+        />
       </div>
 
       <StorePosts slug={slug} store={store} previewPosts={previewPosts} actions={actions} />

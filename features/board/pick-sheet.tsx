@@ -20,7 +20,7 @@ interface PickSheetProps {
   stores: BoardStoreItem[];
   /** 가게마다 내가 쓴 가장 최근 글. 그 가게를 고르면 이유 칸에 미리 채운다 (고쳐서 보내면 그 글이 고쳐진다) */
   myPosts: BoardMyPost[];
-  /** 가게 카드의 "나도 추천"으로 열었을 때 미리 골라 둘 가게 */
+  /** 열 때 미리 골라 둘 가게 (지금은 하단 추천 버튼만 열어서 늘 null) */
   initialStoreId: number | null;
   onClose: () => void;
   onPicked: (result: BoardPickResult) => void;

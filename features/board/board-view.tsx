@@ -84,10 +84,6 @@ export default function BoardView({ slug }: BoardViewProps) {
     setSheet({ initialStoreId });
   }, [ensureLogin]);
 
-  const handlePickStore = useCallback((store: BoardStoreItem) => {
-    openSheet(store.store_id);
-  }, [openSheet]);
-
   const handlePicked = useCallback((result: BoardPickResult) => {
     setSheet(null);
     // 토스트 문장부호는 기존 화면과 같게: 한 문장이면 마침표 없이, 두 문장이면 마침표
@@ -170,9 +166,6 @@ export default function BoardView({ slug }: BoardViewProps) {
                       store={store}
                       previewPosts={postsByStore.get(store.board_store_id) ?? []}
                       actions={cardActions}
-                      onPick={handlePickStore}
-                      onWithdraw={setWithdrawTarget}
-                      isWithdrawing={withdrawingId === store.board_store_id}
                       onFocusMap={focusStoreOnMap}
                       elementId={boardStoreElementId(store.store_id)}
                     />
@@ -184,12 +177,23 @@ export default function BoardView({ slug }: BoardViewProps) {
         )}
       </div>
 
-      {/* 추천 버튼은 화면 아래에 고정한다. 모바일은 하단 탭 바로 위, 웹은 왼쪽 패널 맨 아래 */}
+      {/* 추천 버튼은 화면 아래에 고정한다. 모바일은 하단 탭 바로 위, 웹은 왼쪽 패널 맨 아래.
+          내 추천이 있으면 [다른 가게로 바꾸기] [추천 철회] 두 개로 나눈다 (가게 카드에는 추천 버튼이 없다) */}
       {data && (
-        <div className={`border-t border-divider bg-surface py-3 ${isPanel ? "px-4" : "px-5 md:px-6"}`}>
+        <div className={`flex gap-2.5 border-t border-divider bg-surface py-3 ${isPanel ? "px-4" : "px-5 md:px-6"}`}>
           <Button variant={myPick ? "secondary" : "primary"} fullWidth onClick={() => openSheet(null)}>
             {pickButtonLabel}
           </Button>
+          {myPick && (
+            <Button
+              variant="secondary"
+              className="shrink-0 whitespace-nowrap px-5"
+              onClick={() => setWithdrawTarget(myPick)}
+              isLoading={withdrawingId === myPick.board_store_id}
+            >
+              추천 철회
+            </Button>
+          )}
         </div>
       )}
 

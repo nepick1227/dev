@@ -9,7 +9,7 @@ interface NepickIndexBadgeProps {
 }
 
 /**
- * 네픽지수 배지: 노랑(warning) 바탕 + 트로피. 홈 가게 카드와 네 픽 게시판 카드가 같은 모양을 쓴다.
+ * 네픽지수 배지: 초록(success) 바탕 + 트로피. 홈 가게 카드와 네 픽 게시판 카드가 같은 모양을 쓴다.
  * 빨강(primary)은 버튼·순위와 겹쳐서 지표에는 쓰지 않는다.
  */
 export default function NepickIndexBadge({ label, muted = false, className = "" }: NepickIndexBadgeProps) {
@@ -19,7 +19,7 @@ export default function NepickIndexBadge({ label, muted = false, className = "" 
         "inline-flex max-w-full items-center gap-1 rounded-[7px] px-[7px] py-[3px] text-[11px] font-bold ring-1 ring-inset",
         muted
           ? "bg-bg-soft text-text-secondary ring-border"
-          : "bg-warning-soft text-warning-text ring-warning-border",
+          : "bg-success-soft text-success-text ring-success-border",
         className,
       ].join(" ")}
     >

@@ -99,7 +99,7 @@ export default function LikedStoreRow({
       </div>
 
       <div className="min-w-0 flex-1">
-        {/* 가게명 + 전체 기록 수 + [기록완료] + ⋮. 가게명이 길면 가게명만 줄인다 */}
+        {/* 가게명 + 전체 기록 수 + [✓ 내 픽](내 기록이 있는 가게) + ⋮. 가게명이 길면 가게명만 줄인다 */}
         <div className="flex min-h-[22px] items-center gap-1.5">
           <span className={`min-w-0 truncate font-bold text-text-primary ${compact ? "text-[14px]" : "text-[15px]"}`}>
             {store.name}
@@ -108,7 +108,7 @@ export default function LikedStoreRow({
             <BookmarkIcon size={13} className="text-primary" />
             {formatter.format(store.pick_count)}픽
           </span>
-          {item.hasRecord && <PickerBadge label="기록완료" />}
+          {item.hasRecord && <PickerBadge label="내 픽" showLabel />}
           <MoreMenu
             label="좋아요 더보기"
             buttonClassName={`-my-3 -mr-2 ml-auto flex h-11 w-9 shrink-0 items-center justify-center text-text-tertiary transition-colors active:bg-bg ${compact ? "rounded-[7px]" : "rounded-full"}`}
