@@ -9,12 +9,47 @@
  */
 
 const SLACK_WEBHOOK_PREFIX = "https://hooks.slack.com/";
+
+const PRODUCTION_DB_LABEL = "운영";
+const UNKNOWN_DB_LABEL = "알 수 없음";
+
+/**
+ * Supabase 프로젝트 ref(https://<ref>.supabase.co) → 알림 제목 앞에 붙이는 DB 이름.
+ * 개발·운영 DB가 같은 슬랙 채널로 알림을 보내므로 어느 DB에서 온 신고인지 구분한다. ref는 공개값이다.
+ * Supabase 프로젝트를 새로 만들거나 바꾸면 이 목록도 함께 고친다 (안 고치면 알림이 "알 수 없음"으로 온다)
+ */
+const SUPABASE_DB_LABELS: Record<string, string> = {
+  mgmckbmthnhdepdlbxpt: PRODUCTION_DB_LABEL,
+  naccuashlrdatyubgwtt: "개발",
+};
+
+/** 지금 서버가 쓰는 Supabase DB 이름. 목록에 없거나 주소를 읽지 못하면 "알 수 없음" */
+function getDbLabel() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  let ref = "";
+  try {
+    ref = url ? new URL(url).hostname.split(".")[0] : "";
+  } catch {
+    // 주소를 읽지 못하면 아래에서 "알 수 없음"으로 처리한다
+  }
+  const label = SUPABASE_DB_LABELS[ref];
+  if (!label) {
+    console.warn("[AdminNotice] Supabase 프로젝트를 알 수 없어요. admin-notify.ts의 SUPABASE_DB_LABELS를 확인해 주세요:", ref || "(주소 없음)");
+    return UNKNOWN_DB_LABEL;
+  }
+  return label;
+}
+
+/** 운영 DB에서 보내는 알림인지. 운영일 때만 nepick.kr 링크를 붙인다 (개발 DB에만 있는 게시판으로 잘못 안내하지 않게) */
+export function isProductionDb() {
+  return getDbLabel() === PRODUCTION_DB_LABEL;
+}
 const SEND_TIMEOUT_MS = 5_000;
 /** 알림에 넣는 사용자 글 최대 길이 (DB 제한 200자보다 넉넉하게) */
 const MAX_FIELD_LENGTH = 500;
 
 interface AdminNotice {
-  /** 메시지 첫 줄(굵게). 예: (글 #123) 신고 접수: 햄버거 > 포온스수제버거 */
+  /** 메시지 첫 줄(굵게). 앞에 [네픽·운영]/[네픽·개발]이 붙는다. 예: (글 #123) 신고 접수: 햄버거 > 포온스수제버거 */
   title: string;
   /** 본문 줄. 사용자 입력이 들어가므로 각 값은 noticeSafeText로 감싼다 */
   lines: string[];
@@ -48,7 +83,7 @@ export async function sendAdminNotice({ title, lines }: AdminNotice) {
   }
 
   const text = [
-    `*[네픽] ${title}*`,
+    `*[네픽·${getDbLabel()}] ${title}*`,
     ...lines,
     "",
     `접수 시각: ${formatKoreanTime(new Date())}`,
