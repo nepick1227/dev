@@ -94,7 +94,8 @@ export default function LikedStoreRow({
         {store.category === "cafe" ? <CafeIcon size={18} /> : <RestaurantIcon size={18} />}
       </div>
 
-      <div className="min-w-0 flex-1">
+      {/* 홈 순위 리스트와 같은 줄 간격(4px): 가게명 줄 / 주소(홈의 정보 줄 모양) / 메모(홈의 주소 줄 모양) */}
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
         {/* 가게명 + 전체 기록 수 + ⋮. 가게명이 길면 가게명만 줄인다 */}
         <div className="flex min-h-[22px] items-center gap-1.5">
           <span className={`min-w-0 truncate font-bold text-text-primary ${compact ? "text-[14px]" : "text-[15px]"}`}>
@@ -121,10 +122,10 @@ export default function LikedStoreRow({
           />
         </div>
         {address && (
-          <p className="mt-0.5 truncate text-[12px] font-semibold text-text-tertiary">{address}</p>
+          <p className="truncate text-[12px] font-semibold text-text-secondary">{address}</p>
         )}
 
-        {/* 메모: 주소와 같은 12px 한 줄 글자(길면 말줄임). 주소와 헷갈리지 않게 앞에 연필 아이콘, 글자는 한 단계 진하게.
+        {/* 메모: 홈 리스트 주소 줄과 같은 12px text-tertiary 한 줄(길면 말줄임).
             고치는 중이면 그 자리에 입력칸(전체 내용이 보인다) */}
         {isEditing ? (
           <LikeMemoInput
@@ -135,10 +136,9 @@ export default function LikedStoreRow({
             onError={onShowToast}
           />
         ) : memo && (
-          <p className="mt-0.5 flex min-w-0 items-center gap-1 text-[12px] font-semibold text-text-secondary" title={memo}>
-            <EditIcon size={12} className="shrink-0 text-text-tertiary" />
+          <p className="truncate text-[12px] text-text-tertiary" title={memo}>
             <span className="sr-only">메모 </span>
-            <span className="min-w-0 truncate">{memo}</span>
+            {memo}
           </p>
         )}
       </div>
