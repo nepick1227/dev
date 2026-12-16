@@ -9,12 +9,33 @@
  */
 
 const SLACK_WEBHOOK_PREFIX = "https://hooks.slack.com/";
+
+/**
+ * Supabase 프로젝트 ref(https://<ref>.supabase.co) → 알림 제목 앞에 붙이는 DB 이름.
+ * 개발·운영 DB가 같은 슬랙 채널로 알림을 보내므로 어느 DB에서 온 신고인지 구분한다. ref는 공개값이다.
+ */
+const SUPABASE_DB_LABELS: Record<string, string> = {
+  mgmckbmthnhdepdlbxpt: "운영",
+  naccuashlrdatyubgwtt: "개발",
+};
+
+/** 지금 서버가 쓰는 Supabase DB 이름. 목록에 없거나 주소를 읽지 못하면 "알 수 없음" */
+function getDbLabel() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  if (!url) return "알 수 없음";
+  try {
+    const ref = new URL(url).hostname.split(".")[0];
+    return SUPABASE_DB_LABELS[ref] ?? "알 수 없음";
+  } catch {
+    return "알 수 없음";
+  }
+}
 const SEND_TIMEOUT_MS = 5_000;
 /** 알림에 넣는 사용자 글 최대 길이 (DB 제한 200자보다 넉넉하게) */
 const MAX_FIELD_LENGTH = 500;
 
 interface AdminNotice {
-  /** 메시지 첫 줄(굵게). 예: (글 #123) 신고 접수: 햄버거 > 포온스수제버거 */
+  /** 메시지 첫 줄(굵게). 앞에 [네픽·운영]/[네픽·개발]이 붙는다. 예: (글 #123) 신고 접수: 햄버거 > 포온스수제버거 */
   title: string;
   /** 본문 줄. 사용자 입력이 들어가므로 각 값은 noticeSafeText로 감싼다 */
   lines: string[];
@@ -48,7 +69,7 @@ export async function sendAdminNotice({ title, lines }: AdminNotice) {
   }
 
   const text = [
-    `*[네픽] ${title}*`,
+    `*[네픽·${getDbLabel()}] ${title}*`,
     ...lines,
     "",
     `접수 시각: ${formatKoreanTime(new Date())}`,
