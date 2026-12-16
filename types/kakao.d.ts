@@ -33,12 +33,6 @@ declare namespace kakao.maps {
     coordsFromContainerPoint(point: Point): LatLng;
   }
 
-  class Point {
-    constructor(x: number, y: number);
-    x: number;
-    y: number;
-  }
-
   class LatLngBounds {
     getSouthWest(): LatLng;
     getNorthEast(): LatLng;
@@ -75,6 +69,8 @@ declare namespace kakao.maps {
 
   class Point {
     constructor(x: number, y: number);
+    x: number;
+    y: number;
   }
 
   interface MapOptions {
