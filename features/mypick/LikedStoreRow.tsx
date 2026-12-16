@@ -95,7 +95,7 @@ export default function LikedStoreRow({
       </div>
 
       <div className="min-w-0 flex-1">
-        {/* 가게명 + 전체 기록 수 + 메모 버튼/⋮. 가게명이 길면 가게명만 줄인다 */}
+        {/* 가게명 + 전체 기록 수 + ⋮. 가게명이 길면 가게명만 줄인다 */}
         <div className="flex min-h-[22px] items-center gap-1.5">
           <span className={`min-w-0 truncate font-bold text-text-primary ${compact ? "text-[14px]" : "text-[15px]"}`}>
             {store.name}
