@@ -48,7 +48,7 @@ async function notifyReport(client: BoardClient, postId: number, reason: string,
     lines: [
       "네 픽에 글 신고가 접수됐어요.",
       "",
-      `게시판: ${board ? `${noticeSafeText(board.food_name)} (https://nepick.kr/board/${board.slug})` : "(확인 못 함)"}`,
+      `게시판: ${board ? `${noticeSafeText(board.food_name)} (https://nepick.kr/yourpick/${board.slug})` : "(확인 못 함)"}`,
       `가게: ${noticeSafeText(storeName)}`,
       `글 번호: ${postId}`,
       `글 내용: ${noticeSafeText(post?.body)}`,
