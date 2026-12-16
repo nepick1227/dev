@@ -30,7 +30,7 @@
 | 2 | 홈 | 랭킹 리스트 행 (모바일 바텀시트, 웹 왼쪽 패널) | 행 오른쪽 끝, 세로 가운데 (아이콘만) | `features/home/StoreCard.tsx` | 없음 |
 | 3 | 내 픽 | 타임라인 기록 카드 | 가게명 줄 오른쪽, ⋮ 버튼 왼쪽 | `features/mypick/RecordCard.tsx` | 없음 |
 | 4 | 내 픽 | 좋아요한 가게 목록 | `♥ 좋아요` 칩. 행(`LikedStoreRow`)에는 하트 대신 ⋮ 메뉴의 `좋아요 취소` | `features/mypick/LikedStoreList.tsx` | 없음 |
-| 5 | 네 픽 | 게시판 가게 카드 | 주소 아래 네픽지수 배지 오른쪽에 `[♡ 좋아요 N]` 박스 (`variant="count"`, 4위부터는 박스만) | `features/board/board-store-card.tsx` | 있음 |
+| 5 | 네 픽 | 게시판 가게 카드 | 주소·네픽지수 배지 아래 줄, 예전 `가볼래요 · 안 가볼래요` 자리에 `♡ 좋아요 N` (`variant="count"`) | `features/board/board-store-card.tsx` | 있음 |
 | 6 | 홈 | 검색 결과 행 | 행 오른쪽 끝 | `features/home/SearchResultList.tsx` | 후보 (stores에 아직 없는 카카오 가게는 저장 전에 resolve가 필요) |
 
 ## 구조

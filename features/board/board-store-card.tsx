@@ -90,25 +90,14 @@ export default function BoardStoreCard({
           <div className="mt-[3px] flex min-w-0 items-center gap-1.5">
             {address && <p className="break-keep text-[13px] leading-snug text-text-secondary">{address}</p>}
           </div>
-          {/* 가게 정보(주소) 다음 줄에 지표 박스: 네픽지수(메달과 같이 1~3위만) + 좋아요(누를 수 있음).
-              좋아요 수는 가게 전체 기준(홈·내 픽에서 누른 하트 포함)이고, 네픽지수 다음 순위 기준이다.
-              가게명 줄은 이름이 최대한 보이도록 비워 둔다 */}
-          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-            {medal && (
-              <NepickIndexBadge
-                label={`네픽지수 ${store.nepick_index}`}
-                muted={store.nepick_index <= 0}
-              />
-            )}
-            <LikeButton
-              storeId={store.store_id}
-              size={12}
-              variant="count"
-              serverCount={store.like_count}
-              serverLiked={store.is_liked}
-              toastPosition="above-action-bar"
+          {/* 가게 정보(주소) 다음 줄에 이 게시판의 지표. 메달과 같이 1~3위에만 둔다. 가게명 줄은 이름이 최대한 보이도록 비워 둔다 */}
+          {medal && (
+            <NepickIndexBadge
+              label={`네픽지수 ${store.nepick_index}`}
+              muted={store.nepick_index <= 0}
+              className="mt-1.5"
             />
-          </div>
+          )}
         </div>
         {/* 카드 오른쪽 맨 위. 하트와 떨어뜨려 헷갈리지 않게 한다 */}
         <div className="shrink-0">
@@ -122,6 +111,18 @@ export default function BoardStoreCard({
             </Button>
           )}
         </div>
+      </div>
+      {/* 하트 + 하트 수: 주소와 같은 크기의 글자 버튼. 왼쪽은 가게명(순위 22px + 간격 10px)에 맞춘다.
+          하트 수는 가게 전체 기준(홈·내 픽에서 누른 하트 포함)이고, 네픽지수 다음 순위 기준이다 */}
+      <div className="-mt-2 flex pl-8">
+        <LikeButton
+          storeId={store.store_id}
+          size={15}
+          variant="count"
+          serverCount={store.like_count}
+          serverLiked={store.is_liked}
+          toastPosition="above-action-bar"
+        />
       </div>
 
       <StorePosts slug={slug} store={store} previewPosts={previewPosts} actions={actions} />

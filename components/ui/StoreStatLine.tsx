@@ -12,7 +12,7 @@ const formatter = new Intl.NumberFormat("ko-KR");
 
 /**
  * 가게 정보 줄: `음식점 · [북마크] N픽`. 홈 선택 가게 카드와 순위 리스트가 같은 모양을 쓴다.
- * N픽은 칩이 아닌 글자 줄로 둔다 (칩은 네픽지수 배지와 네 픽 좋아요 박스에만 쓴다).
+ * N픽은 칩이 아닌 글자 줄로 둔다 (칩은 네픽지수 배지에만 쓴다).
  */
 export default function StoreStatLine({ category, pickCount, distance, className = "" }: StoreStatLineProps) {
   return (
