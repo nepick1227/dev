@@ -363,20 +363,6 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
     };
   }, [isDesktopSidebarOpen]);
 
-  // 웹: (lat, lng)이 왼쪽 패널을 뺀 지도 영역의 정중앙에 오게 바로 옮긴다. 모바일은 지도 가운데
-  const setCenterVisible = useCallback((map: kakao.maps.Map, lat: number, lng: number) => {
-    if (!isDesktopLayout()) {
-      map.setCenter(new kakao.maps.LatLng(lat, lng));
-      return;
-    }
-    const mapWidth = Math.max(mapViewportRef.current?.getBoundingClientRect().width ?? window.innerWidth, 1);
-    const panelWidth = isDesktopSidebarOpen ? DESKTOP_NAV_WIDTH + getDesktopPanelWidth() : DESKTOP_NAV_WIDTH;
-    const view = map.getBounds();
-    const lngRange = view.getNorthEast().getLng() - view.getSouthWest().getLng();
-    // 보이는 영역 가운데는 지도 가운데보다 패널 폭의 절반만큼 오른쪽이다
-    map.setCenter(new kakao.maps.LatLng(lat, lng - lngRange * (panelWidth / 2) / mapWidth));
-  }, [isDesktopLayout, isDesktopSidebarOpen]);
-
   const getFitInsets = useCallback(() => {
     if (isDesktopLayout()) return getDesktopInsets();
 
@@ -535,15 +521,18 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
     // 웹: 확대 단계는 setBounds에 맡기고, 핀 묶음의 가운데를 패널을 뺀 지도 영역 정중앙으로 다시 옮긴다.
     // 확대 단계가 띄엄띄엄이라 전국처럼 크게 축소되면 setBounds만으로는 핀이 한쪽으로 치우친다.
     if (isDesktopLayout()) {
+      const mapWidth = Math.max(mapViewportRef.current?.getBoundingClientRect().width ?? window.innerWidth, 1);
+      const panelWidth = isDesktopSidebarOpen ? DESKTOP_NAV_WIDTH + getDesktopPanelWidth() : DESKTOP_NAV_WIDTH;
+      const view = map.getBounds();
+      const lngRange = view.getNorthEast().getLng() - view.getSouthWest().getLng();
       const southWest = bounds.getSouthWest();
       const northEast = bounds.getNorthEast();
-      setCenterVisible(
-        map,
-        (southWest.getLat() + northEast.getLat()) / 2,
-        (southWest.getLng() + northEast.getLng()) / 2
-      );
+      const centerLat = (southWest.getLat() + northEast.getLat()) / 2;
+      const centerLng = (southWest.getLng() + northEast.getLng()) / 2;
+      // 보이는 영역 가운데는 지도 가운데보다 패널 폭의 절반만큼 오른쪽이다
+      map.setCenter(new kakao.maps.LatLng(centerLat, centerLng - lngRange * (panelWidth / 2) / mapWidth));
     }
-  }, [getFitInsets, isDesktopLayout, panToVisible, setCenterVisible]);
+  }, [getFitInsets, isDesktopLayout, isDesktopSidebarOpen, panToVisible]);
 
   // 웹 네 픽 게시판: 그 게시판 가게만 순위 핀으로 보인다 (boardPins가 null이 아니면 랭킹 핀 대신)
   const createBoardMarker = useCallback(
@@ -716,7 +705,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
     } catch {
       setUserPosition(null);
     }
-    setCenterVisible(map, pos.lat, pos.lng); // 내 위치를 패널을 뺀 지도 영역 정중앙에
+    map.setCenter(new kakao.maps.LatLng(pos.lat, pos.lng));
     setSearchPosition({ lat: pos.lat, lng: pos.lng });
     geocoderRef.current = new kakao.maps.services.Geocoder();
     setReadyMap(map);
@@ -770,7 +759,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
 
     fetchStores(getBounds(map), categoryRef.current);
     fetchRegion();
-  }, [fetchStores, fitStoresToVisibleMap, getBounds, fetchRegion, loadMyPickStores, panelView, setCenterVisible]);
+  }, [fetchStores, fitStoresToVisibleMap, getBounds, fetchRegion, loadMyPickStores, panelView]);
 
   useEffect(() => {
     let resizeTimer = 0;
@@ -906,7 +895,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
       locationDotRef.current = createLocationDot(map, pos.lat, pos.lng);
       setUserPosition(pos);
       setSearchPosition({ lat: pos.lat, lng: pos.lng });
-      setCenterVisible(map, pos.lat, pos.lng);
+      map.setCenter(new kakao.maps.LatLng(pos.lat, pos.lng));
       setSelectedStore(null);
       setTapMode(false);
       setIsMyPickMapMode(false);
@@ -917,7 +906,7 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
     } finally {
       setIsLocating(false);
     }
-  }, [isLocating, fetchStores, getBounds, fetchRegion, setCenterVisible]);
+  }, [isLocating, fetchStores, getBounds, fetchRegion]);
 
   // 가게 하나를 지도에 띄운다 (내 픽 좋아요 목록에서 고름). 검색 결과를 고른 것과 같이 그 가게 핀 하나만 보인다
   const focusStore = useCallback((store: Store) => {
