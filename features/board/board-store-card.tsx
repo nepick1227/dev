@@ -5,10 +5,10 @@ import Button from "@/components/ui/Button";
 import { MedalIcon } from "@/components/ui/icons";
 import { BOARD_MY_PICK_EMOJI } from "@/lib/board";
 import { getMedalColors } from "@/lib/rank-medal";
+import LikeButton from "@/features/like/like-button";
 import type { BoardStoreItem, BoardPostItem } from "@/types/database";
 import { useIsBoardPanel } from "./panel-context";
 import StorePosts from "./store-posts";
-import StoreVoteButtons from "./store-vote-buttons";
 import type { BoardCardActions } from "./types";
 
 interface BoardStoreCardProps {
@@ -32,7 +32,7 @@ interface BoardStoreCardProps {
 
 const INTERACTIVE_SELECTOR = "button, a, input, textarea, select, label";
 
-/** 게시판 안 가게 한 곳. 추천/비추천, 나도 추천, 댓글 읽기와 댓글을 모두 카드 안에서 한다 */
+/** 게시판 안 가게 한 곳. 하트, 나도 추천, 댓글 읽기와 댓글을 모두 카드 안에서 한다 */
 export default function BoardStoreCard({
   slug,
   rank,
@@ -90,14 +90,16 @@ export default function BoardStoreCard({
           <div className="mt-[3px] flex min-w-0 items-center gap-1.5">
             {address && <p className="break-keep text-[13px] leading-snug text-text-secondary">{address}</p>}
           </div>
-          {/* 가게 정보(주소) 다음 줄에 이 게시판의 지표. 가게명 줄은 이름이 최대한 보이도록 비워 둔다 */}
-          <NepickIndexBadge
-            label={`네픽지수 ${store.nepick_index}`}
-            muted={store.nepick_index <= 0}
-            className="mt-1.5"
-          />
+          {/* 가게 정보(주소) 다음 줄에 이 게시판의 지표. 메달과 같이 1~3위에만 둔다. 가게명 줄은 이름이 최대한 보이도록 비워 둔다 */}
+          {medal && (
+            <NepickIndexBadge
+              label={`네픽지수 ${store.nepick_index}`}
+              muted={store.nepick_index <= 0}
+              className="mt-1.5"
+            />
+          )}
         </div>
-        {/* 카드 오른쪽 맨 위. 가볼래요/안 가볼래요와 떨어뜨려 헷갈리지 않게 한다 */}
+        {/* 카드 오른쪽 맨 위. 하트와 떨어뜨려 헷갈리지 않게 한다 */}
         <div className="shrink-0">
           {store.is_my_pick ? (
             <Button variant="secondary" size="sm" className="whitespace-nowrap" onClick={() => onWithdraw(store)} isLoading={isWithdrawing}>
@@ -110,9 +112,17 @@ export default function BoardStoreCard({
           )}
         </div>
       </div>
-      {/* 가볼래요 / 안 가볼래요: 주소와 같은 크기의 글자 버튼. 오른쪽 버튼과 겹치지 않게 카드 폭 전체를 쓰고, 왼쪽은 가게명(순위 22px + 간격 10px)에 맞춘다 */}
-      <div className="-mt-2 pl-8">
-        <StoreVoteButtons slug={slug} store={store} actions={actions} />
+      {/* 하트 + 하트 수: 주소와 같은 크기의 글자 버튼. 왼쪽은 가게명(순위 22px + 간격 10px)에 맞춘다.
+          하트 수는 가게 전체 기준(홈·내 픽에서 누른 하트 포함)이고, 네픽지수 다음 순위 기준이다 */}
+      <div className="-mt-2 flex pl-8">
+        <LikeButton
+          storeId={store.store_id}
+          size={15}
+          variant="count"
+          serverCount={store.like_count}
+          serverLiked={store.is_liked}
+          toastPosition="above-action-bar"
+        />
       </div>
 
       <StorePosts slug={slug} store={store} previewPosts={previewPosts} actions={actions} />

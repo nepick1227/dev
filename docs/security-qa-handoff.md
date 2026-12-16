@@ -52,6 +52,7 @@
 - `20261209000000_rename_nepick_to_board.sql`: 네 픽 DB 이름을 `nepick_*`에서 `boards`, `board_*`로 바꿈(테이블 7개, 뷰 2개, 함수 16개, 인덱스·제약·정책 이름 포함. 데이터는 그대로). 위 네 픽 migration을 모두 적용한 뒤에 적용. **이 migration과 `/api/board`를 쓰는 새 코드는 함께 나가야 함**: 둘 사이에는 네 픽 화면이 오류를 냄. 적용 직후 바로 배포하고, 순서를 바꿔 코드를 먼저 배포하지 않는다
 - `20261210000000_board_post_edit_reply.sql`: 네 픽 댓글 수정(`board_edit_post`), 답글(`board_posts.parent_post_id`, `board_add_reply`, 한 단계만), 신고 이유 필수(`board_report_reason_required`), 신고 당시 글 내용 보관(`board_reports.post_body`). `board_list_posts`의 반환 열이 바뀌므로 **이 migration과 새 코드는 함께 나가야 함**. `20261209000000` 다음에 적용. 원 댓글 외래 키의 `ON DELETE SET NULL (parent_post_id)`는 PostgreSQL 15 이상 문법
 - `20261211000000_rename_board_to_yourpick.sql`: 네 픽 DB 이름을 `boards`, `board_*`에서 `yourpick_boards`, `yourpick_*`로 바꿈(화면 주소 `/yourpick`과 맞춤. 테이블 7개, 뷰 2개, 함수 18개, 인덱스·제약·시퀀스·정책 이름 포함. 데이터·권한은 그대로). 열 이름(`board_id`, `board_store_id`)과 오류 코드(`board_*`), API 주소(`/api/board`)는 그대로. `20261210000000` 다음에 적용하고, **이 migration과 `yourpick_*`를 호출하는 새 코드는 함께 나가야 함**. 끝에서 옛 이름이 남았거나 브라우저 실행 권한이 열려 있으면 오류를 내고 전체가 되돌려짐
+- `20261217000000_store_likes.sql`: 좋아요(하트) 테이블 `store_likes`(RLS: 로그인 사용자가 본인 행만 select/insert/delete, anon 불가). 네 픽 가볼래요(`yourpick_votes` value 1)를 하트로 옮긴 뒤 `yourpick_votes`와 `yourpick_set_vote`를 **지움**(안 가볼래요 기록은 사라짐). 네 픽 순위의 둘째 기준을 가볼래요 수에서 하트 수로 바꾸고(`yourpick_visible_stores` 다시 만듦, `yourpick_list_stores` 반환 열 `up_count`·`my_vote` → `like_count`·`is_liked`), 추천하기가 가볼래요를 함께 누르던 동작을 뺌. `20261211000000` 다음에 적용하고, **이 migration과 새 코드는 함께 나가야 함**(옛 코드는 지운 `/vote`와 옛 열을 씀)
 
 ## 운영 DB 확인 SQL
 

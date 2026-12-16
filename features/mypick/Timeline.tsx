@@ -8,6 +8,8 @@ import { useToast } from "@/hooks/use-toast";
 import Toast from "@/components/ui/Toast";
 import MonthFilter from "./MonthFilter";
 import RecordCard from "./RecordCard";
+import LikedStoreList from "./LikedStoreList";
+import { HeartIcon } from "@/components/ui/icons";
 import Spinner from "@/components/ui/Spinner";
 import FloatingRecordButton from "@/components/ui/FloatingRecordButton";
 import { formatYearMonth, formatDateGroupLabel } from "@/utils/format";
@@ -49,6 +51,16 @@ export default function Timeline({
   const { toast, showToast } = useToast();
 
   const [viewMode, setViewMode] = useState<ViewMode>("timeline");
+  // 좋아요 목록을 보는 중. 기록 보기(viewMode)는 그대로 두어 돌아오면 보던 방식이 이어진다
+  const [showLikes, setShowLikes] = useState(false);
+  const chipClass = (isActive: boolean) =>
+    `${desktopPanel ? "h-[34px] text-[13px]" : "h-9 text-[14px]"} rounded-full px-[15px] transition-all duration-200 ${
+      isActive
+        ? "bg-primary font-bold text-white shadow-[0_3px_10px_rgba(211,47,47,0.28)]"
+        : desktopPanel
+          ? "bg-bg-soft font-semibold text-text-secondary"
+          : "border-[1.5px] border-border bg-surface font-semibold text-text-body"
+    }`;
   const [currentMonth, setCurrentMonth] = useState(() => new Date());
   const [records, setRecords] = useState<RecordWithStore[]>(initialRecords ?? []);
   const [searchQuery, setSearchQuery] = useState("");
@@ -136,32 +148,44 @@ export default function Timeline({
           ? "md:px-[22px] md:pb-3 md:pt-3"
           : "md:mt-2 md:rounded-[18px] md:border md:border-border md:px-6 md:py-5"
       }`}>
-        {/* 타임라인 / 월별 세그먼트 토글 + 추가 버튼 */}
+        {/* 타임라인 / 월별 세그먼트 토글 ┃ 좋아요 + 추가 버튼.
+            좋아요는 기록이 아니라 가게 목록이라 구분선과 하트로 떼어 둔다 (B안) */}
         <div className="flex items-center justify-between">
-          <div className="flex gap-2">
+          <div className="flex items-center gap-2">
             <button
-              onClick={() => setViewMode("timeline")}
-              className={`${desktopPanel ? "h-[34px] text-[13px]" : "h-9 text-[14px]"} rounded-full px-[15px] transition-all duration-200 ${
-                viewMode === "timeline"
-                  ? "bg-primary font-bold text-white shadow-[0_3px_10px_rgba(211,47,47,0.28)]"
-                  : desktopPanel
-                    ? "bg-bg-soft font-semibold text-text-secondary"
-                    : "border-[1.5px] border-border bg-surface font-semibold text-text-body"
-              }`}
+              type="button"
+              onClick={() => {
+                setShowLikes(false);
+                setViewMode("timeline");
+              }}
+              aria-pressed={!showLikes && viewMode === "timeline"}
+              className={chipClass(!showLikes && viewMode === "timeline")}
             >
               타임라인
             </button>
             <button
-              onClick={() => setViewMode("monthly")}
-              className={`${desktopPanel ? "h-[34px] text-[13px]" : "h-9 text-[14px]"} rounded-full px-[15px] transition-all duration-200 ${
-                viewMode === "monthly"
-                  ? "bg-primary font-bold text-white shadow-[0_3px_10px_rgba(211,47,47,0.28)]"
-                  : desktopPanel
-                    ? "bg-bg-soft font-semibold text-text-secondary"
-                    : "border-[1.5px] border-border bg-surface font-semibold text-text-body"
-              }`}
+              type="button"
+              onClick={() => {
+                setShowLikes(false);
+                setViewMode("monthly");
+              }}
+              aria-pressed={!showLikes && viewMode === "monthly"}
+              className={chipClass(!showLikes && viewMode === "monthly")}
             >
               월별
+            </button>
+            <span aria-hidden="true" className="mx-0.5 h-4 w-px bg-border" />
+            <button
+              type="button"
+              onClick={() => {
+                if (!showLikes) pushGtmEvent("mypick_likes_open");
+                setShowLikes(true);
+              }}
+              aria-pressed={showLikes}
+              className={`${chipClass(showLikes)} flex items-center gap-1`}
+            >
+              <HeartIcon size={14} filled={showLikes} />
+              좋아요
             </button>
           </div>
           {!desktopPanel && <button
@@ -182,8 +206,8 @@ export default function Timeline({
           </button>}
         </div>
 
-        {/* 검색 */}
-        <div className={`relative ${desktopPanel ? "mt-2.5" : "mt-3"}`}>
+        {/* 검색 (기록만. 좋아요 목록에서는 숨긴다) */}
+        {!showLikes && <div className={`relative ${desktopPanel ? "mt-2.5" : "mt-3"}`}>
           <svg
             className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-text-tertiary"
             width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"
@@ -209,18 +233,24 @@ export default function Timeline({
               </svg>
             </button>
           )}
-        </div>
+        </div>}
 
         {/* 월별 모드일 때 월 필터 */}
-        {viewMode === "monthly" && (
+        {!showLikes && viewMode === "monthly" && (
           <div className={`flex justify-center ${desktopPanel ? "mt-2.5" : "mt-3"}`}>
             <MonthFilter value={currentMonth} onChange={setCurrentMonth} compact={desktopPanel} />
           </div>
         )}
       </div>
 
-      {/* 기록 목록 */}
-      {isLoading ? (
+      {/* 좋아요 목록 / 기록 목록 */}
+      {showLikes ? (
+        <div className="hide-scrollbar flex flex-1 flex-col overflow-y-auto">
+          <LikedStoreList desktopPanel={desktopPanel} />
+          {/* 모바일은 떠 있는 + 기록 버튼이 마지막 행을 가리지 않도록 여백을 더 둔다 */}
+          <div className="h-20 shrink-0 md:h-6" />
+        </div>
+      ) : isLoading ? (
         <div className="flex flex-1 items-center justify-center">
           <Spinner size={28} />
         </div>

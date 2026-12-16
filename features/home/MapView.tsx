@@ -8,6 +8,7 @@ import MapOverlay from "./MapOverlay";
 import HomePanelContent, { type PanelView } from "./HomePanelContent";
 import MyPickMapToggle from "./MyPickMapToggle";
 import SelectedStoreCard from "./SelectedStoreCard";
+import { FOCUS_STORE_EVENT } from "./map-events";
 import type { BoardMapPin } from "@/features/board/board-map-events";
 import { useBoardMapPins } from "@/features/board/use-board-map-pins";
 import StoreCard from "./StoreCard";
@@ -877,6 +878,46 @@ export default function MapView({ initialPanel = "ranking", onPanelSlotChange }:
       setIsLocating(false);
     }
   }, [isLocating, fetchStores, getBounds, fetchRegion]);
+
+  // 가게 하나를 지도에 띄운다 (내 픽 좋아요 목록에서 고름). 검색 결과를 고른 것과 같이 그 가게 핀 하나만 보인다
+  const focusStore = useCallback((store: Store) => {
+    const map = mapRef.current;
+    if (!map) return;
+    rankingRef.current?.collapse();
+    cardOpenedRef.current = true;
+    setTapMode(true);
+    setSelectedStore(store);
+    setSelectedRank(0);
+    panToVisible(map, store.lat, store.lng);
+  }, [panToVisible]);
+
+  // 웹 내 픽 패널: 좋아요 목록에서 가게를 누르면 오른쪽 지도에 띄운다
+  useEffect(() => {
+    if (initialPanel === "board") return;
+    const handleFocusStore = (event: Event) => focusStore((event as CustomEvent<Store>).detail);
+    window.addEventListener(FOCUS_STORE_EVENT, handleFocusStore);
+    return () => window.removeEventListener(FOCUS_STORE_EVENT, handleFocusStore);
+  }, [focusStore, initialPanel]);
+
+  // 모바일 내 픽 좋아요 목록 → /home?store=가게번호: 지도가 준비되면 그 가게 카드를 띄우고 주소에서 지운다
+  useEffect(() => {
+    if (!readyMap || initialPanel === "board") return;
+    const url = new URL(window.location.href);
+    const storeId = Number(url.searchParams.get("store"));
+    if (!Number.isSafeInteger(storeId) || storeId <= 0) return;
+    url.searchParams.delete("store");
+    window.history.replaceState(window.history.state, "", url.toString());
+
+    // 주소에서 이미 지웠으므로 한 번만 실행된다. 받는 사이 화면을 떠났으면 focusStore가 지도 없이 끝난다
+    void createClient()
+      .from("stores")
+      .select("*")
+      .eq("id", storeId)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data) focusStore(data as Store);
+      });
+  }, [focusStore, initialPanel, readyMap]);
 
   const handleCloseCard = useCallback(() => {
     boardSelectIdRef.current += 1;

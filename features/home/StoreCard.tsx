@@ -15,6 +15,8 @@ interface StoreCardProps {
   rank?: number;
   onClick?: (storeId: number) => void;
   userPosition?: Coordinates | null;
+  /** 행을 눌렀을 때 GTM 이벤트 이름. 홈 순위가 기본이고, 내 픽 좋아요 목록은 따로 센다 */
+  gtmEvent?: string;
 }
 
 function getDistanceMeters(from: Coordinates, to: Coordinates): number {
@@ -34,7 +36,13 @@ function formatDistance(meters: number): string {
   return `${(meters / 1000).toFixed(meters < 10000 ? 1 : 0)}km`;
 }
 
-export default function StoreCard({ store, rank, onClick, userPosition }: StoreCardProps) {
+export default function StoreCard({
+  store,
+  rank,
+  onClick,
+  userPosition,
+  gtmEvent = "ranking_store_click",
+}: StoreCardProps) {
   const handleClick = useCallback(() => {
     onClick?.(store.id);
   }, [store.id, onClick]);
@@ -47,7 +55,7 @@ export default function StoreCard({ store, rank, onClick, userPosition }: StoreC
     <div
       className="flex w-full items-center gap-3 px-5 py-4 text-left transition-colors hover:bg-bg-soft active:bg-bg"
       onClick={handleClick}
-      data-gtm-event="ranking_store_click"
+      data-gtm-event={gtmEvent}
       role="button"
       tabIndex={0}
       onKeyDown={(e) => e.key === "Enter" && handleClick()}
