@@ -2,7 +2,6 @@
 
 import { useState, useCallback } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { pushGtmEvent } from "@/lib/analytics/gtm";
 import { useSignedImageUrl } from "@/hooks/use-signed-image-url";
 import Modal from "@/components/ui/Modal";
@@ -26,6 +25,9 @@ interface ProfileViewProps {
   compact?: boolean;
 }
 
+// 로그아웃 이벤트 전송을 기다리는 최대 시간
+const LOGOUT_GTM_TIMEOUT_MS = 500;
+
 // 소셜 아이콘 매핑
 function SocialIcons({ providers }: { providers: string[] }) {
   if (!providers.length) return null;
@@ -39,14 +41,23 @@ function SocialIcons({ providers }: { providers: string[] }) {
 }
 
 export default function ProfileView({ profile, stats, providers, onNavigate, compact = false }: ProfileViewProps) {
-  const router = useRouter();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const profileImageUrl = useSignedImageUrl("profile-images", profile.profile_image);
 
   const handleLogout = useCallback(async () => {
-    pushGtmEvent("logout");
-    router.replace("/auth/signout");
-  }, [router]);
+    // 로그아웃은 서버(/auth/signout)에서 하므로 브라우저는 로그아웃 이벤트를 받지 못한다.
+    // 화면 이동만 하면 하트 등 앱 전체가 같이 쓰는 이전 계정 상태가 남으니, 페이지를 새로 불러온다.
+    // 페이지를 바로 떠나면 GTM 전송이 끊길 수 있어, 전송이 끝나거나 제한 시간이 지난 뒤 이동한다
+    let hasLeft = false;
+    const leave = () => {
+      if (hasLeft) return;
+      hasLeft = true;
+      window.location.replace("/auth/signout");
+    };
+    pushGtmEvent("logout", { eventCallback: leave, eventTimeout: LOGOUT_GTM_TIMEOUT_MS });
+    // GTM이 없거나(광고 차단 등) 콜백을 부르지 않을 때를 대비
+    window.setTimeout(leave, LOGOUT_GTM_TIMEOUT_MS);
+  }, []);
 
   // 메뉴 섹션 구조
   const menuSections = [

@@ -24,6 +24,13 @@ declare namespace kakao.maps {
     ): void;
     getBounds(): LatLngBounds;
     relayout(): void;
+    getProjection(): MapProjection;
+  }
+
+  /** 지도 좌표 ↔ 지도 영역 안 픽셀 위치 변환 */
+  interface MapProjection {
+    containerPointFromCoords(latlng: LatLng): Point;
+    coordsFromContainerPoint(point: Point): LatLng;
   }
 
   class LatLngBounds {
@@ -62,6 +69,8 @@ declare namespace kakao.maps {
 
   class Point {
     constructor(x: number, y: number);
+    x: number;
+    y: number;
   }
 
   interface MapOptions {
