@@ -76,7 +76,7 @@ export default function BoardStoreCard({
           ) : rank}
         </span>
         <div className="min-w-0 flex-1">
-          {/* 압정(내 추천) + 가게명. 가게명이 길면 남는 폭에 맞춰 말줄임표로 줄인다 */}
+          {/* 압정(내 추천) + 가게명 + 하트·하트 수. 가게명이 길면 가게명만 남는 폭에 맞춰 말줄임표로 줄인다 */}
           <div className="flex min-w-0 items-center gap-1.5">
             {/* 내 추천 표시: 압정 이모지 (화면 읽기 프로그램에는 "내 추천"). 게시판 위 "내 추천 ○○ ›" 줄과 같은 아이콘이다 */}
             {store.is_my_pick && (
@@ -86,11 +86,24 @@ export default function BoardStoreCard({
               </span>
             )}
             <h2 className="min-w-0 truncate text-[16px] font-[800] text-text-primary" title={store.name}>{store.name}</h2>
+            {/* 하트 + 하트 수: 가게 전체 기준(홈·내 픽에서 누른 하트 포함)이고, 네픽지수 다음 순위 기준이다.
+                터치 영역(40px)은 유지하되 위아래 음수 여백으로 가게명 줄 높이를 늘리지 않는다 */}
+            <span className="flex shrink-0 pl-1">
+              <LikeButton
+                storeId={store.store_id}
+                size={15}
+                variant="count"
+                serverCount={store.like_count}
+                serverLiked={store.is_liked}
+                toastPosition="above-action-bar"
+                className="-my-3"
+              />
+            </span>
           </div>
           <div className="mt-[3px] flex min-w-0 items-center gap-1.5">
             {address && <p className="break-keep text-[13px] leading-snug text-text-secondary">{address}</p>}
           </div>
-          {/* 가게 정보(주소) 다음 줄에 이 게시판의 지표. 메달과 같이 1~3위에만 둔다. 가게명 줄은 이름이 최대한 보이도록 비워 둔다 */}
+          {/* 가게 정보(주소) 다음 줄에 이 게시판의 지표. 메달과 같이 1~3위에만 둔다. 가게명 줄은 이름과 하트만 둔다 */}
           {medal && (
             <NepickIndexBadge
               label={`네픽지수 ${store.nepick_index}`}
@@ -99,9 +112,8 @@ export default function BoardStoreCard({
             />
           )}
         </div>
-        {/* 카드 오른쪽 맨 위: 나도 추천 / 추천 철회, 그 아래 가운데에 하트 + 하트 수.
-            하트 수는 가게 전체 기준(홈·내 픽에서 누른 하트 포함)이고, 네픽지수 다음 순위 기준이다 */}
-        <div className="flex shrink-0 flex-col items-center gap-0.5">
+        {/* 카드 오른쪽 맨 위. 하트와 떨어뜨려 헷갈리지 않게 한다 */}
+        <div className="shrink-0">
           {store.is_my_pick ? (
             <Button variant="secondary" size="sm" className="whitespace-nowrap" onClick={() => onWithdraw(store)} isLoading={isWithdrawing}>
               추천 철회
@@ -111,14 +123,6 @@ export default function BoardStoreCard({
               나도 추천
             </Button>
           )}
-          <LikeButton
-            storeId={store.store_id}
-            size={15}
-            variant="count"
-            serverCount={store.like_count}
-            serverLiked={store.is_liked}
-            toastPosition="above-action-bar"
-          />
         </div>
       </div>
 
