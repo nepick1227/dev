@@ -123,16 +123,23 @@ body {
   height: var(--home-viewport-height, 100dvh);
 }
 
-/* 웹: 폭은 100vw(스크롤바 폭 포함) 대신 100%, 높이는 키보드가 없으니 JS로 맞춘 값 대신 100dvh.
+/* 768px 이상: 폭은 100vw(스크롤바 폭 포함) 대신 100%.
    100vw와 JS 높이를 함께 쓰면 화면 배율 125% 등에서 스크롤바가 생겼다 사라지기를 반복해 화면 전체가 흔들렸다 */
 @media (min-width: 768px) {
   .home-page-container {
     width: 100%;
-    height: 100dvh;
     max-width: none;
     margin: 0;
     border-left: 0;
     border-right: 0;
+  }
+}
+
+/* 마우스를 쓰는 웹은 키보드로 화면이 줄지 않으니 높이를 100dvh로 둔다.
+   iPad 등 터치 태블릿은 키보드가 열리면 줄어야 하므로 JS로 맞춘 높이를 그대로 쓴다 */
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  .home-page-container {
+    height: 100dvh;
   }
 }
 
